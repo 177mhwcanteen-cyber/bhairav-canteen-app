@@ -130,7 +130,7 @@ for f in ("package.json", "package-lock.json", "firestore.rules"):
     if f == "package.json": t = t.replace('"name": "177-mh', '"name": "bhairav')
     open(os.path.join(BH, f), "w", encoding="utf8").write(rename(t))
 G, MG = os.path.join(BH, ".github/workflows"), os.path.join(MH, ".github/workflows")
-for f in ("build.yml", "check.yml"):
+for f in ("build.yml", "check.yml", "design-check.yml"):  # 06-12: design-check = GitHub पर पूरी डिज़ाइन+टेस्ट जाँच
     t = open(os.path.join(MG, f), encoding="utf8").read()
     t = (t.replace("MH_KEYSTORE_B64", "BH_KEYSTORE_B64").replace("MH_KS_PASS", "BH_KS_PASS").replace("mh177-release.jks", "bhairav-release.jks")
           .replace("mh-wet-canteen", "bhairav-canteen"))
