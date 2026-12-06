@@ -1,4 +1,4 @@
-"""177 MH कैंटीन — 📦 GitHub खेप की जाँच (डेमो): data/items/index.json → नए सामान बनें, पुराने में सिर्फ़ खाली खाने भरें,
+"""भैरव कैंटीन — 📦 GitHub खेप की जाँच (डेमो): data/items/index.json → नए सामान बनें, पुराने में सिर्फ़ खाली खाने भरें,
 फोटो Pages (p/<id>.jpg) से, गिनती स्टॉक नहीं बने जब तक "चालू" न लिखा जाए, दोबारा चलाने पर कुछ दोबारा न बने।
 उपयोग: python3 tests/packs.py <www फ़ोल्डर> <स्क्रीनशॉट फ़ोल्डर>"""
 import asyncio, os, sys, json, shutil, threading, http.server, functools
@@ -76,7 +76,7 @@ async def main():
         assert pk["packOf"] == "g-test-pc" and pk["track"] is False
         e2 = await pg.evaluate(f"item('{ex}')")
         assert e2["rack"] == "9-9" and e2["mrp"] == 55, e2  # खाली खाना भरा, भरा हुआ भाव नहीं बदला
-        assert await pg.evaluate("SE.photoSrc(item('b8901786140503'))") == "p/b8901786140503.jpg?v=abc12345"
+        assert await pg.evaluate("SE.photoSrc(item('b8901786140503'))") == "p/b8901786140503.jpg?v=abc12345r2"
         ok = await pg.evaluate("new Promise(r=>{const i=new Image();i.onload=()=>r(i.width>0);i.onerror=()=>r(false);i.src=SE.photoSrc(item('b8901786140503'))})")
         assert ok
         # 📦→📊 नए सामान की गिनती अपने-आप स्टॉक (बिलिंग "चालू" नहीं)
@@ -89,8 +89,16 @@ async def main():
         # दोबारा चलाने पर कुछ नहीं
         r2 = await pg.evaluate("SPK.apply()")
         assert r2["packs"] == 0 and r2["stock"] == 0, r2
+        # 03-12: ऐप में बना सामान (id पता नहीं) — कोड+नाम से मिले, फोटो phid से; न मिले तो नया न बने
+        await pg.evaluate("S.items.push({id:'x7008',name:'BURGER',cat:'fast',unit:'pc',sale:60,code:'7008',active:true})")
+        json.dump({"app": "mh177-pack", "v": 5, "id": "S-TEST-02", "items": [{"id": "ff-burger", "name": "BURGER", "find": {"code": "7008", "name": "BURGER"}, "phid": "ff-burger", "ph": "bb12"},
+            {"id": "ff-ghost", "name": "GHOST", "find": {"code": "9999", "name": "GHOST"}, "phid": "ff-ghost", "ph": "cc12"}]}, open(os.path.join(WWW, "data/items/S-TEST-02.json"), "w"), ensure_ascii=False)
+        json.dump({"app": "mh177-packs", "v": 5, "packs": [{"id": "S-TEST-01", "n": 4, "sha": "x1"}, {"id": "S-TEST-02", "n": 2, "sha": "x2"}]}, open(os.path.join(WWW, "data/items/index.json"), "w"))
+        r3 = await pg.evaluate("SPK.apply()")
+        b = await pg.evaluate("(()=>{const i=item('x7008');return [i.ph,i.phid,SE.photoSrc(i),!!item('ff-burger'),!!item('ff-ghost')]})()")
+        assert b[0] == "bb12" and b[1] == "ff-burger" and "p/ff-burger.jpg" in b[2] and not b[3] and not b[4], (r3, b)
         # जिसका स्टॉक पहले से है: गिनती रुकी रहे, ▶ "चालू" से ही बदले
-        await pg.evaluate("window.__MOCK__['openings']=window.__MOCK__['openings']||{};window.__MOCK__['openings']['cnt_b8901786140503']={kind:'count',itemId:'b8901786140503',qty:7,done:false,pack:'X'}")
+        await pg.evaluate("window.__MOCK__['openings']=window.__MOCK__['openings']||{};window.__MOCK__['openings']['cnt_b8901786140503']={kind:'count',itemId:'b8901786140503',qty:7,done:false,pack:'X',ts:Date.now()+1000}")
         assert await pg.evaluate("SPK.autoStock()") == 0
         assert await pg.evaluate("S.pstock['b8901786140503'].qty") == 10
         await pg.evaluate("S.tab='set';showTab()"); await pg.wait_for_selector("#spkCard"); await pg.wait_for_timeout(300)
@@ -110,7 +118,7 @@ async def main():
         t = await pg.inner_text('[data-crow="b8901786140503"]'); assert "(-2)" in t, t
         await pg.screenshot(path=f"{SHOTS}/pk-count.png")
         # 📍 वही सामान दूसरे खाने में भी (xloc): स्टॉक में +5, खाने-वार हिसाब, दोबारा नहीं
-        json.dump({"app": "mh177-pack", "v": 5, "id": "S-TEST-02", "items": [{"id": "g-test-pc", "name": "X", "xloc": {"6-11": 5}}]},
+        json.dump({"app": "mh177-pack", "org": "mh177", "v": 5, "id": "S-TEST-02", "items": [{"id": "g-test-pc", "name": "X", "xloc": {"6-11": 5}}]},
                   open(os.path.join(WWW, "data/items/S-TEST-02.json"), "w"), ensure_ascii=False)
         json.dump({"app": "mh177-packs", "v": 5, "packs": [{"id": "S-TEST-01", "n": 4, "sha": "x1"}, {"id": "S-TEST-02", "n": 1, "sha": "x2"}]},
                   open(os.path.join(WWW, "data/items/index.json"), "w"))
@@ -119,6 +127,29 @@ async def main():
         assert await pg.evaluate("S.pstock['g-test-pc'].qty") == q0 + 5
         assert (await pg.evaluate("SRX.locs(item('g-test-pc')).map(l=>[l.k,l.q])"))[1] == ["6-11", 5]
         await pg.evaluate("SPK.apply(true)"); assert await pg.evaluate("S.pstock['g-test-pc'].qty") == q0 + 5
+        # 🧾 खरीद-बिल का माल (inq): मौजूदा स्टॉक में +12, खाली cost भरे, दोबारा नहीं
+        json.dump({"app": "mh177-pack", "org": "mh177", "v": 5, "id": "S-TEST-03", "items": [{"id": "g-test-pc", "name": "X", "inq": 12, "bill": "test-1", "barcode": "8906079599991"}]},
+                  open(os.path.join(WWW, "data/items/S-TEST-03.json"), "w"), ensure_ascii=False)
+        json.dump({"app": "mh177-packs", "v": 5, "packs": [{"id": "S-TEST-01", "n": 4, "sha": "x1"}, {"id": "S-TEST-02", "n": 1, "sha": "x2"}, {"id": "S-TEST-03", "n": 1, "sha": "x3"}]},
+                  open(os.path.join(WWW, "data/items/index.json"), "w"))
+        r4 = await pg.evaluate("SPK.apply()"); assert r4["packs"] == 1 and r4["inq"] == 1, r4
+        assert await pg.evaluate("S.pstock['g-test-pc'].qty") == q0 + 17
+        await pg.evaluate("SPK.apply(true)"); assert await pg.evaluate("S.pstock['g-test-pc'].qty") == q0 + 17, "माल दोबारा न जुड़े"
+        bcs = await pg.evaluate("item('g-test-pc').barcode")
+        assert bcs.split(",")[-1] == "8906079599991" and bcs.startswith("2"), bcs
+        assert await pg.evaluate("findByCode('8906079599991').id") == "g-test-pc"
+        # _upd: from सूची भी चले
+        s0 = await pg.evaluate("item('g-test-pc').sale")
+        n = await pg.evaluate(f"applyUpd({{_upd:{{items:{{'g-test-pc':{{sale:{{from:[-5,{s0}],to:{s0}+3}}}}}}}}}})")
+        assert n == 1 and await pg.evaluate("item('g-test-pc').sale") == s0 + 3
+        # 🆕 नई शुरुआत (भैरव): freshTs से पहले के सामान छिपें (मिटें नहीं), बाद वाले चालू; दूसरी बार कुछ नहीं; 177 (freshTs नहीं) में कुछ नहीं
+        f = await pg.evaluate("""async()=>{const o={};o.none=await SPK.fresh();const T=Date.now();const A=S.items.filter(i=>!i.virtual&&i.active!==false);
+          const nw=A[0];nw.addedTs=T+1000;const M=(window.__MOCK__.items||{})[nw.id];if(M)M.addedTs=T+1000;
+          window.SE_CONFIG.freshTs=T;o.n=await SPK.fresh();o.exp=A.length-1;o.nwOn=item(nw.id).active!==false;
+          const old=A[1];o.oldDb=(window.__MOCK__.items||{})[old.id];o.oldDb=o.oldDb?[o.oldDb.active,o.oldDb.hiddenBy]:null;o.again=await SPK.fresh();
+          o.set=((window.__MOCK__.settings||{}).main||{}).fresh;delete window.SE_CONFIG.freshTs;return o}""")
+        print("fresh", {k:v for k,v in f.items() if k!="set"}, f.get("set",{}).get("n"))
+        assert f["none"] == 0 and f["n"] == f["exp"] and f["n"] > 3 and f["nwOn"] and f["oldDb"] == [False, "fresh-" + str(f["set"]["id"]).split("-")[1]] and f["again"] == 0, f
         await br.close()
     assert not errs, errs
     print("✅ खेप टेस्ट पास")

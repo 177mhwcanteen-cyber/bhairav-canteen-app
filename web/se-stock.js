@@ -1,5 +1,5 @@
 /* भैरव कैंटीन — 📦 स्टॉक: कम स्टॉक, एक्सपायरी (खेप-वार), गिनती, खराब माल
-   गिनती में कर्मचारी को ऐप वाला स्टॉक नहीं दिखता — वो सिर्फ़ गिनकर लिखते हैं; फर्क की रिपोर्ट सिर्फ़ मालिक को। */
+   गिनती में साथी को ऐप वाला स्टॉक नहीं दिखता — वो सिर्फ़ गिनकर लिखते हैं; फर्क की रिपोर्ट सिर्फ़ मालिक को। */
 (function(){
 "use strict";
 const SK=window.SK={};
@@ -26,7 +26,7 @@ SK.onDb=function(db){
 /* ---------- मुख्य स्क्रीन ---------- */
 SK.render=function(){
   const el=$("#p-stock");if(!el)return;
-  if(window.SO&&SO.active())return SO.soft?SO.soft():SO.render();
+  if(window.SO&&SO.active())return SO.render();
   if(C)return renderCount(el);
   if(el.contains(document.activeElement)&&document.activeElement.id==="skq")return drawList();
   const T=tracked(),low=T.filter(isLow),xp=T.filter(it=>qOf(it)>0&&expInfo(it)).sort((a,b)=>(expInfo(a).d??999)-(expInfo(b).d??999));
@@ -35,14 +35,15 @@ SK.render=function(){
   el.innerHTML=`<h2 class="sec">📦 स्टॉक</h2>
   <div class="skstats"><div><i class="ic">📦</i><b>${T.length}</b><span>सामान</span></div><div class="${low.length?"bad":""}"><i class="ic">⚠️</i><b>${low.length}</b><span>कम स्टॉक</span></div><div class="${xp.length?"warn":""}"><i class="ic">⏰</i><b>${xp.length}</b><span>एक्सपायरी</span></div>
   ${S.isOwner?`<div><i class="ic">💰</i><b style="font-size:clamp(13px,4.2vw,18px)">${rs(Math.round(val))}</b><span>माल की लागत</span></div>`:""}</div>
-  ${S.isOwner&&T.some(it=>qOf(it)>0&&!costOf(it))?`<p class="note" style="margin:-4px 0 6px;color:var(--chili)">⚠ ${T.filter(it=>qOf(it)>0&&!costOf(it)).length} सामान का खरीद भाव नहीं भरा — "रेट व सेटिंग" में "खरीद ₹" भरें, या अगली बार "माल आया" में भाव लिखें</p>`:""}
+  ${S.isOwner&&T.some(it=>qOf(it)>0&&!costOf(it))?`<p class="note" style="margin:-4px 0 6px;color:var(--chili)">⚠ ${T.filter(it=>qOf(it)>0&&!costOf(it)).length} सामान का खरीद भाव नहीं भरा — "सेटिंग" में "खरीद ₹" भरें, या अगली बार "माल आया" में भाव लिखें</p>`:""}
   ${S.isOwner&&mrpVal>0?`<p class="note" style="margin:-4px 0 10px">इसी माल की MRP कीमत ${rs(mrpVal)} · बिकने पर लगभग फायदा ${rs(r2(T.reduce((a,it)=>a+Math.max(0,qOf(it))*((+it.sale||0)-costOf(it)),0)))}</p>`:""}
   <button class="big" data-skstart>🔢 गिनती शुरू करें</button>
-  ${window.SBH?SBH.btnHTML():""}${window.SO?SO.btnHTML():""}${window.SFI?SFI.btnHTML():""}
+  ${window.SO?SO.btnHTML():""}
   <div class="row2" style="margin:8px 0 0"><button class="big ghost" data-skwaste>🗑️ खराब / एक्सपायर हटाएँ</button><button class="big ghost" data-skin>📦 माल आया</button></div>
   ${S.isOwner&&S.counts.length?`<div class="card2"><h3>📋 गिनती की रिपोर्ट ${fresh?`<span class="pill red">${fresh} नई</span>`:""}</h3><div class="list" style="margin:0">${S.counts.slice(0,6).map(c=>`<button class="li" data-skview="${esc(c.id)}"><div class="mid"><b>${fdate(c.date)} · ${esc(c.byName||"")}</b><span>${c.n} सामान गिने · ${c.nDiff?c.nDiff+" में फर्क":"सब मिला 👍"}</span></div><div class="rt" style="color:${c.nDiff?"var(--chili)":"var(--leaf)"}">${c.short>0?"−"+rs(c.short):c.nDiff?"फर्क":"✓"}<small>${c.extra>0?"ज़्यादा "+rs(c.extra):""}</small></div></button>`).join("")}</div></div>`:""}
   <div class="card2"><h3>⚠ कम स्टॉक — मँगाना है (${low.length})</h3>
-  ${low.length?`<div class="list" style="margin:0">${low.map(it=>`<div class="li"><div class="mid"><b>${esc(SE.capNm(it.name))}</b><span>#${esc(it.code||"")}${it.supplier?" · "+esc(it.supplier):""}</span></div><div class="rt" style="color:var(--chili)">${qOf(it)<=0?"खत्म":"बचे "+fq(qOf(it),it.unit)}<small>मँगाएँ ~${need(it)}</small></div></div>`).join("")}</div>
+  ${low.length?`${(()=>{/* 04-12 (#52): 27 पंक्तियाँ एक साथ नहीं — पहले 8, बाकी "देखें" से */const row=it=>`<div class="li"><div class="mid"><b>${esc(SE.capNm(it.name))}</b><span>#${esc(it.code||"")}${it.supplier?" · "+esc(it.supplier):""}</span></div><div class="rt" style="color:var(--chili)">${qOf(it)<=0?"खत्म":"बचे "+fq(qOf(it),it.unit)}<small>मँगाएँ ~${need(it)}</small></div></div>`;
+    return `<div class="list" style="margin:0">${low.slice(0,8).map(row).join("")}${low.length>8?`<details class="spl-more"><summary>▾ बाकी ${low.length-8} सामान देखें</summary>${low.slice(8).map(row).join("")}</details>`:""}</div>`})()}
   <button class="big" style="margin-top:8px" data-sodopen>🏪 दुकान-वार ऑर्डर — हर दुकान को उसकी सूची</button>
   <a class="big ghost" style="text-align:center;text-decoration:none;display:block;margin-top:8px" target="_blank" rel="noopener" href="${waLink(orderText(low),ownerPh())}">🟢 पूरी लिस्ट विक्रम जी को</a>`:'<p class="note" style="margin:0">सब सामान पूरा है 👍</p>'}</div>
   <div class="card2"><h3>⏰ एक्सपायरी पास / जाँचना है (${xp.length})</h3>
@@ -93,8 +94,10 @@ function setCnt(id,v){if(v==null||v==="")delete C.n[id];else{C.n[id]=Math.max(0,
 const racks=()=>[...new Set(S.items.map(i=>{const r=String(i.rack||""),m=/^(\d{1,2})-\d/.exec(r);return m?m[1]:r}).filter(Boolean).concat(C&&C.rack?[C.rack]:[]))].sort((a,b)=>(/^\d+$/.test(a)&&/^\d+$/.test(b))?a-b:String(a).localeCompare(b));/* 📍 11-23 जैसे खाने = रैक 11 की चिप */
 function setRack(it){if(!C.rack||it.rack===C.rack)return;if(/^\d{1,2}$/.test(C.rack)&&String(it.rack||"").startsWith(C.rack+"-"))return;/* 📍 "11" गिनते समय 11-23 वाला खाना नहीं बिगड़ता */C.rk=C.rk||{};C.rk[it.id]=C.rack;it.rack=C.rack;if(!S.demo&&S.db)S.db.doc("items/"+it.id).update({rack:C.rack}).catch(()=>{})}
 SK.scanCount=function(it){
+  /* 📦 23-11: पैकेट (packOf) का बारकोड स्कैन = उसके पीस वाले सामान में perPack पीस (पहले "गिनती नहीं रखी जाती" आता था) */
+  let add=1;if(!it.track&&it.packOf&&+it.perPack>0){const pa=item(it.packOf);if(pa&&pa.track){add=+it.perPack;toast("📦 "+it.name+" = "+add+" पीस "+SE.capNm(pa.name)+" में");it=pa}}
   if(!it.track){toast(it.name+" की गिनती नहीं रखी जाती");return}
-  C.n[it.id]=(+C.n[it.id]||0)+1;setRack(it);saveC();toast("✓ "+it.name+" · गिने: "+C.n[it.id]+(C.rack?" · 🗄️ "+C.rack:""));
+  C.n[it.id]=(+C.n[it.id]||0)+add;setRack(it);saveC();toast("✓ "+it.name+" · गिने: "+C.n[it.id]+(C.rack?" · 🗄️ "+C.rack:""));
   let inp=document.querySelector(`[data-cn="${CSS.escape(it.id)}"]`);if(!inp){drawCount();inp=document.querySelector(`[data-cn="${CSS.escape(it.id)}"]`)}
   if(inp){inp.value=C.n[it.id];updD(it.id);const r=inp.closest(".cntrow");r.classList.add("ok","flash");setTimeout(()=>r.classList.remove("flash"),500);try{r.scrollIntoView({block:"nearest"})}catch(e){}}
   const d=$("#ckdone");if(d)d.textContent=Object.keys(C.n).length+" / "+tracked().length;
@@ -142,8 +145,10 @@ function dayNums(){
   const noCost=sum(sale,b=>(b.lines||[]).reduce((y,l)=>y+(lc(l,b)>0||l.free?0:(+l.amt||0)),0));
   const P=(S.purch||[]).filter(p=>!p.cancelled);
   const W=((S.stock&&S.stock.wlog)||[]);
+  /* ↩️ 23-11: आज की ग्राहक-वापसी का असर मुनाफ़े पर — लौटाई रकम, माल ठीक होकर स्टॉक में लौटा तो उसकी लागत वापस (पहले मुनाफ़ा बिना वापसी घटाए दिखता था) */
+  const rl=window.SV&&SV.day?r2(SV.day(S.billsDate).filter(r=>r.kind==="sale").reduce((a,r)=>a+(+r.total||0)-(r.good?(+r.cost||0):0),0)):0;
   return {n:sale.length,tot:sum(sale,b=>b.total),cash:sum(sale,b=>b.pay&&b.pay.cash),upi:sum(sale,b=>b.pay&&b.pay.upi),ud:sum(sale,b=>b.pay&&b.pay.udhar),
-    pend:sale.filter(b=>b.settled===false).length,inst:sum(inst,b=>b.total),nInst:inst.length,cost,noCost,gm:r2(sum(sale,b=>b.total)-noCost-cost),
+    pend:sale.filter(b=>b.settled===false&&!(window.SF&&SF.crOf&&SF.crOf(b.no))).length,inst:sum(inst,b=>b.total),nInst:inst.length,cost,noCost,rl,gm:r2(sum(sale,b=>b.total)-noCost-cost-rl),
     saved:sum(sale,b=>typeof savedOf==="function"?savedOf(b):0),cancel:all.filter(b=>b.cancelled),
     buy:sum(P.filter(p=>p.src!=="mh"),p=>p.total),mh:sum(P.filter(p=>p.src==="mh"),p=>p.total),mhUnsent:P.filter(p=>p.src==="mh"&&!p.mhSent).length,
     waste:r2(W.reduce((a,w)=>a+(+w.qty||0)*(+w.cost||0),0)),nWaste:W.length,
@@ -155,14 +160,16 @@ function ownerText(){
   return `🛒 *भैरव कैंटीन — ${fdate(S.billsDate)} का हिसाब*\n────────\n`+
   `💰 बिक्री: *${rs(d.tot)}* (${d.n} बिल)${window.SV&&SV.saleTotal(S.billsDate)>0?" · वापसी घटाकर "+rs(r2(d.tot-SV.saleTotal(S.billsDate))):""}\n   नकद ${rs(d.cash)} · UPI ${rs(d.upi)} · उधार ${rs(d.ud)}${d.pend?`\n   ⏳ ${d.pend} बिल का भुगतान बाकी`:""}\n`+
   (d.nInst?`🏢 संस्था को: ${rs(d.inst)} (${d.nInst} बिल)\n`:"")+
-  `📈 लगभग मुनाफ़ा: *${rs(d.gm)}* (लागत ${rs(d.cost)})\n`+(d.noCost>0?`   ⚠ ${rs(d.noCost)} की बिक्री वाले सामान का खरीद भाव नहीं भरा — उसका मुनाफ़ा इसमें नहीं गिना\n`:"")+
+  `📈 लगभग मुनाफ़ा: *${rs(d.gm)}* (लागत ${rs(d.cost)}${d.rl?" · वापसी का असर −"+rs(d.rl):""})\n`+(d.noCost>0?`   ⚠ ${rs(d.noCost)} की बिक्री वाले सामान का खरीद भाव नहीं भरा — उसका मुनाफ़ा इसमें नहीं गिना\n`:"")+
   (d.saved>0?`🎉 ग्राहकों की MRP से बचत: ${rs(d.saved)}\n`:"")+
   `🚚 माल आया: ${rs(d.buy)}${d.mh?` · 177 MH से ${rs(d.mh)}${d.mhUnsent?` (⚠ ${d.mhUnsent} पर्ची भेजनी बाकी)`:""}`:""}\n`+
   (d.kh?`💸 खर्चा: ${rs(d.kh)}\n`:"")+
   (d.nWaste?`🗑️ खराब/एक्सपायर हटाया: ${d.nWaste} बार · लगभग ${rs(d.waste)}\n`:"")+
   (window.SG?SG.ownerLine():"")+
   (window.SB&&SB.rateLine?SB.rateLine(S.dayBills):"")+
+  (window.SB&&SB.rmLine&&S.billsDate===today()?SB.rmLine():"")+
   (window.SV?SV.dayLine(S.billsDate):"")+
+  ((S.cancelReqs||[]).length?`🚫 रद्द की अर्ज़ी — आपका फ़ैसला बाकी: ${S.cancelReqs.map(r=>r.no+" "+rs(r.total)+" ("+(r.byName||"")+")").join(", ")}\n`:"")+
   (cnt.length?`🔢 गिनती: ${cnt.map(c=>c.byName+" · "+(c.nDiff?c.nDiff+" सामान में फर्क"+(c.short>0?", कम "+rs(c.short):""):"सब मिला")).join(", ")}\n`:"")+
   (d.cancel.length?`❌ रद्द बिल: ${d.cancel.map(b=>b.no+" "+rs(b.total)+(b.cancelReason?" ("+b.cancelReason+")":"")).join(", ")}\n`:"")+
   `👤 ${Object.entries(d.byStaff).map(([k,v])=>k+" "+rs(v)).join(" · ")||"—"}\n`+

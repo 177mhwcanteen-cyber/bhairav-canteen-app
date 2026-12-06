@@ -94,6 +94,8 @@ public class BtPrinterPlugin extends Plugin {
         call.resolve(r);
     }
 
+    private static final Object PRINT_LOCK = new Object();
+
     @PluginMethod
     public void print(PluginCall call) {
         if (needPerm()) { requestPermissionForAlias("bt", call, "afterPermPrint"); return; }
@@ -129,13 +131,18 @@ public class BtPrinterPlugin extends Plugin {
                     s.connect();
                 }
                 OutputStream out = s.getOutputStream();
-                int chunk = 512;
-                for (int i = 0; i < bytes.length; i += chunk) {
-                    out.write(bytes, i, Math.min(chunk, bytes.length - i));
-                    out.flush();
-                    Thread.sleep(12);
+                // 04-12-2026: पहले 512 B / 12 ms (≈42 KB/s) — थर्मल प्रिंटर का बफ़र भरकर बीच की पट्टी गिरती थी (आधी लाइन, QR में लकीरें)।
+                // अब JS से chunk/delay (पहले से 128 B / 25 ms ≈ 5 KB/s, छपाई की रफ़्तार से धीमा) + एक समय में एक छपाई।
+                int chunk = Math.max(32, Math.min(1024, call.getInt("chunk", 128)));
+                int delay = Math.max(5, Math.min(200, call.getInt("delay", 25)));
+                synchronized (PRINT_LOCK) {
+                    for (int i = 0; i < bytes.length; i += chunk) {
+                        out.write(bytes, i, Math.min(chunk, bytes.length - i));
+                        out.flush();
+                        Thread.sleep(delay);
+                    }
+                    Thread.sleep(Math.max(600, Math.min(3000, bytes.length / 20)));
                 }
-                Thread.sleep(400);
                 call.resolve();
             } catch (Exception e) {
                 call.reject("प्रिंटर से जुड़ नहीं पाए — प्रिंटर चालू है? " + e.getMessage());
@@ -372,5 +379,292 @@ public class BtPrinterPlugin extends Plugin {
             getActivity().startActivity(ch);
             call.resolve();
         } catch (Exception e) { call.reject("फाइल नहीं बनी: " + e.getMessage()); }
+    }
+
+    /* ================= 🔔 ऑर्डर की घंटी (ऐप बंद हो तब भी) ================= */
+    private JSObject ringState() {
+        Context c = getContext();
+        JSObject o = new JSObject();
+        android.content.SharedPreferences p = OrderRingService.prefs(c);
+        o.put("on", p.getBoolean("on", false));
+        o.put("gSnz", (double) p.getLong("gSnz", 0));
+        o.put("running", OrderRingService.running);
+        o.put("ringing", OrderRingService.ringing);
+        o.put("pending", OrderRingService.pending);
+        o.put("lastOk", OrderRingService.lastOk);
+        o.put("lastErr", OrderRingService.lastErr);
+        o.put("checks", OrderRingService.checks);
+        o.put("opened", OrderRingService.opened);
+        o.put("notif", Build.VERSION.SDK_INT < 33 || getPermissionState("notif") == PermissionState.GRANTED);
+        boolean bat = true;
+        try {
+            if (Build.VERSION.SDK_INT >= 23) bat = ((android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(c.getPackageName());
+        } catch (Exception ignore) { }
+        o.put("battery", bat);
+        boolean fsi = true;
+        try {
+            if (Build.VERSION.SDK_INT >= 34) fsi = ((android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).canUseFullScreenIntent();
+        } catch (Exception ignore) { }
+        o.put("fsi", fsi);
+        boolean chOn = true;
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                chOn = nm.areNotificationsEnabled();
+                android.app.NotificationChannel ch = nm.getNotificationChannel(OrderRingService.CH_ALARM);
+                if (ch != null && ch.getImportance() == android.app.NotificationManager.IMPORTANCE_NONE) chOn = false;
+            }
+        } catch (Exception ignore) { }
+        o.put("chan", chOn);
+        return o;
+    }
+
+    @PluginMethod
+    public void ringStatus(PluginCall call) {
+        JSObject o = ringState();
+        if (call.getBoolean("consume", false)) OrderRingService.opened = false;
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void ringStart(PluginCall call) {
+        android.content.SharedPreferences.Editor e = OrderRingService.prefs(getContext()).edit();
+        String rt = call.getString("rt", "");
+        if (rt != null && rt.length() > 0) e.putString("rt", rt);
+        e.putString("key", call.getString("key", ""));
+        e.putString("pid", call.getString("pid", ""));
+        e.putInt("every", call.getInt("every", 20));
+        e.putInt("open", call.getInt("open", -1));
+        e.putInt("close", call.getInt("close", -1));
+        e.putBoolean("loud", call.getBoolean("loud", true));
+        String tone = call.getString("tone", "");
+        if (tone != null && tone.length() > 0) e.putString("tone", tone);
+        // ⏰ हर घंटे गल्ला गिनती की घंटी (20-11-2026)
+        e.putBoolean("gOn", call.getBoolean("gOn", false));
+        e.putInt("gFrom", call.getInt("gFrom", 7));
+        e.putInt("gTo", call.getInt("gTo", 22));
+        e.putInt("gWait", call.getInt("gWait", 2));
+        e.putBoolean("gOwner", call.getBoolean("gOwner", false));
+        // ⏳ 06-12: साथी ने ऐप में "20 मिनट बाद" दबाया → उतनी देर चुप (उलटी गिनती की सूचना)
+        try { Double gz = call.getDouble("gSnz"); if (gz != null && gz > 0) e.putLong("gSnz", gz.longValue()); } catch (Exception ignore) { }
+        e.putBoolean("on", true);
+        e.apply();
+        Fs.set(getContext(), rt, call.getString("key", ""), call.getString("pid", ""), call.getString("name", null));
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED && call.getBoolean("ask", true)) {
+            requestPermissionForAlias("notif", call, "afterRingNotif");
+            return;
+        }
+        startRing(call, false);
+    }
+
+    @PermissionCallback
+    private void afterRingNotif(PluginCall call) { startRing(call, false); }
+
+    private void startRing(PluginCall call, boolean now) {
+        try {
+            Intent it = new Intent(getContext(), OrderRingService.class);
+            if (now) it.putExtra("now", true);
+            androidx.core.content.ContextCompat.startForegroundService(getContext(), it);
+        } catch (Exception e) {
+            JSObject o = ringState();
+            o.put("error", String.valueOf(e.getMessage()));
+            call.resolve(o);
+            return;
+        }
+        call.resolve(ringState());
+    }
+
+    /** 🔑 लॉगिन की चाबी ऐप की निजी जगह में — ऐप बंद हो तब भी घंटी और लोकेशन Firestore से बात कर सकें */
+    @PluginMethod
+    public void authSet(PluginCall call) {
+        Fs.set(getContext(), call.getString("rt", ""), call.getString("key", ""), call.getString("pid", ""), call.getString("name", null));
+        JSObject o = new JSObject();
+        o.put("ok", Fs.ready(getContext()));
+        o.put("lastUp", TrackService.lastUp);
+        o.put("upErr", TrackService.upErr);
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void authClear(PluginCall call) {
+        Fs.clear(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void ringStop(PluginCall call) {
+        OrderRingService.prefs(getContext()).edit().putBoolean("on", false).remove("rt").apply();
+        try { getContext().stopService(new Intent(getContext(), OrderRingService.class)); } catch (Exception ignore) { }
+        call.resolve(ringState());
+    }
+
+    @PluginMethod
+    public void ringSilence(PluginCall call) {
+        if (OrderRingService.running) {
+            try {
+                androidx.core.content.ContextCompat.startForegroundService(getContext(), new Intent(getContext(), OrderRingService.class).setAction(OrderRingService.A_SILENCE));
+            } catch (Exception ignore) { }
+        }
+        OrderRingService.opened = false;
+        call.resolve(ringState());
+    }
+
+    @PluginMethod
+    public void ringTest(PluginCall call) {
+        try {
+            androidx.core.content.ContextCompat.startForegroundService(getContext(), new Intent(getContext(), OrderRingService.class).setAction(OrderRingService.A_TEST));
+        } catch (Exception e) { call.reject("घंटी नहीं बजी: " + e.getMessage()); return; }
+        call.resolve(ringState());
+    }
+
+    /** 🔋 बैटरी बचत से छूट (नहीं तो कुछ फोन घंटी को सुला देते हैं) */
+    @PluginMethod
+    public void ringBattery(PluginCall call) {
+        try {
+            Intent it = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getContext().getPackageName()));
+            getActivity().startActivity(it);
+        } catch (Exception e) {
+            try { getActivity().startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception ignore) { }
+        }
+        call.resolve(ringState());
+    }
+
+    /** 📱 लॉक-स्क्रीन पर पूरी स्क्रीन वाली सूचना (Android 14+) / सूचना की सेटिंग */
+    @PluginMethod
+    public void ringSettings(PluginCall call) {
+        String what = call.getString("what", "notif");
+        try {
+            Intent it;
+            if ("fsi".equals(what) && Build.VERSION.SDK_INT >= 34) {
+                it = new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getContext().getPackageName()));
+            } else if (Build.VERSION.SDK_INT >= 26) {
+                it = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
+            } else {
+                it = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
+            }
+            getActivity().startActivity(it);
+        } catch (Exception e) {
+            try { getActivity().startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()))); } catch (Exception ignore) { }
+        }
+        call.resolve(ringState());
+    }
+
+    /* ================= 📱 06-12-2026 फोन की सेहत (विक्रम जी: "सस्ता फोन धीमा — कैश सच में साफ़ हो, Google Files से जोड़ो, रीस्टार्ट बटन") =================
+       सच्चाई: दूसरे ऐप्स का कैश आम ऐप नहीं मिटा सकता (Android 8+), फोन खुद रीस्टार्ट नहीं कर सकता — इसलिए:
+       deviceHealth = RAM/जगह/कैश/बैटरी-बचत · clearCache = अपना कैश सच में (WebView HTTP + cache/ + code_cache/ + बाहरी cache) — localStorage/IndexedDB/लॉगिन/OTA बंडल नहीं छूते
+       openCleaner = Google Files का "साफ़ करें" (न हो तो फोन का Storage) · restartApp = ऐप बंद होकर नया · powerMenu = सुलभता सेवा से पावर-मेन्यू */
+    private static long dirSize(File f) {
+        if (f == null || !f.exists()) return 0;
+        if (f.isFile()) return f.length();
+        long n = 0; File[] L = f.listFiles();
+        if (L != null) for (File x : L) n += dirSize(x);
+        return n;
+    }
+    private static long wipe(File f, boolean self) {
+        if (f == null || !f.exists()) return 0;
+        long n = 0;
+        if (f.isDirectory()) { File[] L = f.listFiles(); if (L != null) for (File x : L) n += wipe(x, true); }
+        else n += f.length();
+        if (self) { try { f.delete(); } catch (Exception ignored) {} }
+        return n;
+    }
+    private long cacheBytes() {
+        Context c = getContext();
+        return dirSize(c.getCacheDir()) + dirSize(c.getCodeCacheDir()) + dirSize(c.getExternalCacheDir());
+    }
+    @PluginMethod
+    public void deviceHealth(PluginCall call) {
+        try {
+            Context c = getContext();
+            JSObject r = new JSObject();
+            android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            if (am != null) { am.getMemoryInfo(mi); r.put("ramFree", mi.availMem); r.put("ramTotal", mi.totalMem); r.put("ramLow", mi.lowMemory); r.put("lowRamDevice", am.isLowRamDevice()); r.put("memClass", am.getMemoryClass()); }
+            android.os.StatFs st = new android.os.StatFs(android.os.Environment.getDataDirectory().getPath());
+            r.put("diskFree", st.getAvailableBytes()); r.put("diskTotal", st.getTotalBytes());
+            r.put("cache", cacheBytes());
+            File wv = new File(c.getApplicationInfo().dataDir, "app_webview");
+            r.put("webData", dirSize(wv));
+            android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) { r.put("powerSave", pm.isPowerSaveMode()); r.put("battOpt", !pm.isIgnoringBatteryOptimizations(c.getPackageName())); }
+            android.os.BatteryManager bm = (android.os.BatteryManager) c.getSystemService(Context.BATTERY_SERVICE);
+            if (bm != null) { int lv = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY); if (lv > 0 && lv <= 100) r.put("battery", lv); }
+            r.put("cores", Runtime.getRuntime().availableProcessors());
+            r.put("model", Build.MANUFACTURER + " " + Build.MODEL); r.put("sdk", Build.VERSION.SDK_INT);
+            r.put("files", c.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.nbu.files") != null);
+            r.put("a11y", PowerA11yService.inst != null);
+            call.resolve(r);
+        } catch (Exception e) { call.reject("health: " + e.getMessage()); }
+    }
+    @PluginMethod
+    public void clearCache(PluginCall call) {
+        final Context c = getContext();
+        final long before = cacheBytes();
+        getActivity().runOnUiThread(() -> {
+            try { WebView w = getBridge().getWebView(); if (w != null) w.clearCache(true); } catch (Exception ignored) {}
+            new Thread(() -> {
+                long gone = 0;
+                try { gone += wipe(c.getCacheDir(), false); gone += wipe(c.getCodeCacheDir(), false); gone += wipe(c.getExternalCacheDir(), false); } catch (Exception ignored) {}
+                try { Runtime.getRuntime().gc(); } catch (Exception ignored) {}
+                JSObject r = new JSObject(); long after = cacheBytes();
+                r.put("before", before); r.put("after", after); r.put("freed", Math.max(gone, before - after));
+                call.resolve(r);
+            }).start();
+        });
+    }
+    @PluginMethod
+    public void openCleaner(PluginCall call) {
+        Context c = getContext(); String how = "";
+        try {
+            if (Build.VERSION.SDK_INT >= 25) {
+                Intent i = new Intent("android.os.storage.action.MANAGE_STORAGE"); i.setPackage("com.google.android.apps.nbu.files"); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (i.resolveActivity(c.getPackageManager()) != null) { c.startActivity(i); how = "files-clean"; }
+            }
+            if (how.isEmpty()) { Intent i = c.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.nbu.files"); if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); how = "files"; } }
+            if (how.isEmpty() && Build.VERSION.SDK_INT >= 25) { Intent i = new Intent("android.os.storage.action.MANAGE_STORAGE"); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); if (i.resolveActivity(c.getPackageManager()) != null) { c.startActivity(i); how = "manage"; } }
+            if (how.isEmpty()) { Intent i = new Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); how = "settings"; }
+            if (call.getBoolean("store", false) && how.equals("settings")) {
+                Intent p = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.nbu.files")); p.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(p); how = "store";
+            }
+            JSObject r = new JSObject(); r.put("how", how); call.resolve(r);
+        } catch (Exception e) { call.reject("cleaner: " + e.getMessage()); }
+    }
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        String what = call.getString("what", "app"); Context c = getContext();
+        try {
+            Intent i;
+            switch (what) {
+                case "net": i = Build.VERSION.SDK_INT >= 29 ? new Intent(android.provider.Settings.Panel.ACTION_INTERNET_CONNECTIVITY) : new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS); break;
+                case "a11y": i = new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS); break;
+                case "battery": i = new Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS); break;
+                default: i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.getPackageName()));
+            }
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); call.resolve();
+        } catch (Exception e) { call.reject("settings: " + e.getMessage()); }
+    }
+    @PluginMethod
+    public void restartApp(PluginCall call) {
+        try {
+            Context c = getContext();
+            Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+            if (i == null) { call.reject("no launch intent"); return; }
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(c, 7712, i, android.app.PendingIntent.FLAG_CANCEL_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+            android.app.AlarmManager al = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (al != null) al.set(android.app.AlarmManager.RTC, System.currentTimeMillis() + 400, pi);
+            call.resolve();
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                try { getActivity().finishAffinity(); } catch (Exception ignored) {}
+                android.os.Process.killProcess(android.os.Process.myPid());
+            }, 150);
+        } catch (Exception e) { call.reject("restart: " + e.getMessage()); }
+    }
+    @PluginMethod
+    public void powerMenu(PluginCall call) {
+        JSObject r = new JSObject();
+        if (PowerA11yService.powerMenu()) { r.put("ok", true); call.resolve(r); return; }
+        try { Intent i = new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i); } catch (Exception ignored) {}
+        r.put("ok", false); r.put("need", "a11y"); call.resolve(r);
     }
 }

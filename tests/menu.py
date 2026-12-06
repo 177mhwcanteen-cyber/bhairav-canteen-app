@@ -63,7 +63,7 @@ async def main():
         # ---- ⚙️ सेटिंग मेन्यू ----
         await pg.evaluate("S.tab='set';showTab()"); await pg.wait_for_timeout(1500)
         st = await pg.evaluate("SMN.setState()")
-        for k in ["items", "new", "photo", "sbc", "rack", "plog", "shop", "staff", "printer", "rc", "lblp", "sl", "upd", "bk", "skj", "ai", "old", "zero"]:
+        for k in ["items", "new", "photo", "sbc", "rack", "plog", "shop", "staff", "online", "printer", "rc", "lblp", "sl", "upd", "bk", "skj", "ai", "old", "zero"]:
             assert k in st["keys"], (k, st["keys"])
         assert st["cur"] == "" and await pg.locator("#p-set .smn-row").count() == len(st["keys"])
         h = await pg.evaluate("document.documentElement.scrollHeight"); assert h < 2400, h   # पहले ~11,700px
@@ -118,6 +118,16 @@ async def main():
         assert await pg.evaluate("SMN.openSet('rc')") is False
         await pg.click("#smnBtn"); await pg.fill("#hmQ", "प्रिंटर"); await pg.wait_for_timeout(150)
         assert await pg.locator("#hmMain [data-hmset]").count() == 0
+        # 🖨️ साथी भी अपने फोन में प्रिंटर जोड़ सके (19-11-2026): ☰ → प्रिंटर जोड़ें → लेबल टैब में बिल + लेबल प्रिंटर का कार्ड
+        assert await pg.locator('#hmMain [data-hmgo="prn"]').count() == 1, "साथी को प्रिंटर जोड़ें"
+        await pg.click('#hmMain [data-hmgo="prn"]'); await pg.wait_for_timeout(300)
+        # 01-12: पहले प्रिंटर-शीट (2 इंच खोजें, टेस्ट पर्ची) → "लेबल प्रिंटर" से पुराना लेबल-टैब कार्ड
+        assert await pg.locator(".prn-sh [data-prntest2]").count() == 1 and await pg.locator(".prn-sh [data-prnopt]").count() == 2
+        await pg.screenshot(path=f"{SHOTS}/menu-staff-prn-sheet.png")
+        await pg.click(".prn-sh [data-prnlabel]"); await pg.wait_for_timeout(300)
+        assert await pg.evaluate("S.tab") == "label" and await pg.locator("#p-label details.sl-prn[open]").count() == 1
+        t = await pg.inner_text("#p-label .sl-prn"); assert "बारकोड लेबल प्रिंटर" in t and "ब्लूटूथ प्रिंटर" in t, t[:300]
+        await pg.screenshot(path=f"{SHOTS}/menu-staff-printer.png")
         await br.close()
     assert not errs, errs
     print("✅ मेन्यू टेस्ट पास")

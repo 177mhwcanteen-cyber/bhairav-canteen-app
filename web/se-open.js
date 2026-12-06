@@ -3,7 +3,6 @@
    अधूरा काम फोन में (bh_open) रहता है। "पक्का करें" पर ही स्टॉक बदलता है; पुराना स्टॉक/एक्सपायरी/खरीद भाव openings/{id} में सुरक्षित। */
 (function(){
 "use strict";
-{const c=document.createElement("style");c.id="so-camcss";c.textContent="html.camon .so-card .so-ph,html.camon .so-card .so-ask{display:none}html.camon .so-card .so-nm{margin-top:0}html.camon .so-prog{margin:4px 0}.so-find{margin:6px 0 8px}.so-find .inp{width:100%}#soFR{display:flex;flex-direction:column;gap:4px;margin-top:4px}.so-hit{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1.5px solid var(--line,#dde);border-radius:12px;background:var(--card,#fff);text-align:left;color:inherit}.so-hit .tile,.so-hit .card{width:40px;height:40px;flex:none}.so-hit span{flex:1;min-width:0;display:flex;flex-direction:column}.so-hit b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.so-hit small{color:var(--mut,#667)}.so-hit i{font-style:normal;font-weight:800;background:var(--brand,#5b3df5);color:#fff;border-radius:10px;padding:6px 10px}.so-ver td,.so-ver th{padding:5px 6px;font-size:13.5px}.so-ver .z{color:var(--chili,#d33);font-weight:800}";document.head.appendChild(c)} /* कैमरा चालू: कार्ड छोटा, नाम+गिनती तुरंत दिखे */
 const SO=window.SO={};
 const K="mh_open";
 const num=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)?n:0};
@@ -30,52 +29,40 @@ SO.start=function(){
 };
 
 /* ---------- स्क्रीन ---------- */
-let SQ=""; /* 🔍 नाम से खोज (बिना बारकोड वाले सामान) */
-const hits=q=>{q=String(q||"").trim().toLowerCase();if(!q)return [];const dq=q.replace(/\D/g,"");
-  return S.items.filter(i=>i.track&&!i.virtual&&!i.packOf&&i.active!==false&&((i.name+" "+(i.hi||"")+" "+(i.short||"")+" "+(i.alias||"")+" "+(i.brand||"")).toLowerCase().includes(q)||String(i.code)===q||(dq.length>=4&&String(i.barcode||"").includes(dq)))).slice(0,8)};
-const hitsHTML=()=>{const H=hits(SQ);if(!SQ.trim())return "";return H.length?H.map(it=>`<button type="button" class="so-hit" data-sopick="${esc(it.id)}">${tileHTML(it)}<span><b>${esc(SE.capNm(it.short||it.name))}</b><small>#${esc(it.code||"")} · ₹${+it.sale||0}${O.n[it.id]!=null?" · गिने "+O.n[it.id]:""}</small></span><i>+1</i></button>`).join(""):'<p class="note" style="margin:4px 0">कोई सामान नहीं मिला — स्कैन करें, नया सामान बन जाएगा</p>'};
-/* बाहर से (स्टॉक बदलना/स्नैपशॉट) — कुछ टाइप हो रहा हो तो स्क्रीन मत बदलो */
-SO.soft=function(){if(!O)return;const a=document.activeElement;if(a&&a.matches&&a.matches("#p-stock input")&&!O.view)return;
-  const pv=document.querySelector("#p-stock .so-card[data-soid]"),c0=cur();if(pv&&c0&&pv.dataset.soid===c0.id&&O.view!=="list")keep(); /* भरी हुई गिनती/भाव कभी न खोए */
-  SO.render()};
 SO.render=function(){
   const el=$("#p-stock");if(!el||!O)return;
   const L=ids(),it=cur(),dn=doneN(),pc=L.length?Math.round(dn/L.length*100):0;
   if(O.view==="list")return drawList(el,L,dn);
   if(!it){el.innerHTML=`<h2 class="sec">🏁 ओपनिंग स्टॉक</h2><p class="note">कोई पैकेट वाला सामान नहीं — बारकोड स्कैन करके नया सामान जोड़ें।</p>${foot(dn,L.length)}`;return}
-  const e=O.exp[it.id]||"",c=O.cost[it.id]!=null?O.cost[it.id]:(costOf(it)||""),q=O.n[it.id],s=st(it.id),sl=(O.sale&&O.sale[it.id]!=null)?O.sale[it.id]:(+it.sale||"");
+  const e=O.exp[it.id]||"",c=O.cost[it.id]!=null?O.cost[it.id]:(costOf(it)||""),q=O.n[it.id],s=st(it.id);
   const oldExp=window.SF&&SF.nearExp?SF.nearExp(it):(it.exp||"");
   el.innerHTML=`<div class="so-top"><div><h2 class="sec" style="margin:0">🏁 ओपनिंग स्टॉक</h2><span class="note">${fdate(O.date)} · शुरू ${ftime(O.start)}</span></div>
-    <span style="display:flex;gap:6px"><button class="chip" data-so="cam" aria-pressed="${!!(SE.cam&&SE.cam.on)}">📷 कैमरा</button><button class="chip" data-so="list">📋 सूची</button></span></div>
+    <button class="chip" data-so="list">📋 सूची</button></div>
   <div class="so-prog"><i style="width:${pc}%"></i><span>${dn} / ${L.length} हुए</span></div>
-  <div class="so-find"><input class="inp" id="soF" type="search" placeholder="🔍 बिना बारकोड वाला सामान — नाम लिखें (जैसे खजूर)" value="${esc(SQ)}" autocomplete="off" aria-label="नाम से सामान खोजें"><div id="soFR">${hitsHTML()}</div></div>
-  <div class="card2 so-card ${s}" data-soid="${esc(it.id)}">
+  <div class="card2 so-card ${s}">
     <div class="so-ph">${tileHTML(it)}</div>
     <div class="so-ask">विक्रम जी, यह है —</div>
     <h3 class="so-nm">${esc(SE.capNm(it.name))}</h3>
     <p class="note so-meta">#${esc(it.code||"")}${it.barcode?" · "+esc(String(it.barcode).split(",")[0]):""}${+it.mrp?" · MRP ₹"+(+it.mrp):""} · बिक्री ₹${+it.sale||0}</p>
     <div class="so-q-l">कितने हैं? स्कैन करें या संख्या लिखें</div>
     <div class="so-q"><button type="button" data-so="dec" aria-label="एक कम">−</button><input class="inp" id="soQ" inputmode="decimal" value="${q!=null?q:""}" placeholder="—" aria-label="${esc(SE.capNm(it.name))} कितने हैं" autocomplete="off"><button type="button" data-so="inc" aria-label="एक और">+</button></div>
-    <div class="row2" style="margin:8px 0 0"><label class="fld">बिक्री भाव ₹ <small>(गलत हो तो बदलें)</small><input class="inp so-sale" id="soS" inputmode="decimal" value="${esc(String(sl))}" placeholder="भाव"></label><label class="fld">खरीद भाव ₹<input class="inp" id="soC" inputmode="decimal" value="${esc(String(c))}" placeholder="पता हो तो"></label></div>
-    <div class="row2" style="margin:6px 0 0"><label class="fld">एक्सपायरी (हो तो)<input class="inp" id="soE" type="date" value="${esc(e)}"></label><span class="note" style="align-self:end">${!(+sl)?'<b style="color:var(--chili)">⚠ बिक्री भाव भरें</b> · ':""}${+it.mrp?"MRP ₹"+(+it.mrp)+(+sl>+it.mrp?' · <b style="color:var(--chili)">⚠ भाव MRP से ज़्यादा</b>':""):""}${O.sale&&O.sale[it.id]!=null&&+O.sale[it.id]!==+it.sale?' · <b>भाव बदला: ₹'+(+it.sale||0)+" → ₹"+O.sale[it.id]+"</b>":""}</span></div>
+    <div class="row2" style="margin:8px 0 0"><label class="fld">एक्सपायरी (हो तो)<input class="inp" id="soE" type="date" value="${esc(e)}"></label><label class="fld">खरीद भाव ₹<input class="inp" id="soC" inputmode="decimal" value="${esc(String(c))}" placeholder="पता हो तो"></label></div>
     <p class="note so-old">ऐप में पहले: ${fq(qOf(it),it.unit)}${oldExp?" · पुरानी एक्सपायरी "+fdate(oldExp):""}${s==="off"?' · <b style="color:var(--chili)">🚫 बंद किया</b>':""}</p>
     <button class="big" data-so="next">✓ अगला${q!=null?" ("+q+")":""}</button>
     <div class="so-b3"><button class="big ghost" data-so="prev" ${O.i?"":"disabled"}>← पिछला</button><button class="big ghost" data-so="zero">0 — नहीं है</button><button class="big ghost" data-so="off">🚫 अब नहीं बेचते</button></div>
   </div>
   ${foot(dn,L.length)}`;
-  if(SE.cam&&SE.cam.on){try{document.body.scrollTop=0;window.scrollTo(0,0)}catch(x){}} /* कैमरा के नीचे सबसे ऊपर नाम + गिनती दिखे */
-  setTimeout(()=>{const f=$("#soQ");if(f&&!document.querySelector("#sheet .scrim")&&!(SE.cam&&SE.cam.on)){f.focus();try{f.select()}catch(x){}}},40); /* कैमरा चालू हो तो कीबोर्ड नहीं — कैमरा न हटे */
+  setTimeout(()=>{const f=$("#soQ");if(f&&!document.querySelector("#sheet .scrim")){f.focus();try{f.select()}catch(x){}}},40);
 };
 const foot=(dn,n)=>`<div style="height:120px"></div><div class="cartbar px cntbar"><button class="big ghost" data-so="cancel">रद्द</button><button class="big" data-so="finish">🏁 पूरा करें (${dn}/${n})</button></div>`;
 function drawList(el,L,dn){
-  el.innerHTML=`<div class="so-find" style="margin-top:0"><input class="inp" id="soF" type="search" placeholder="🔍 नाम से खोजें" value="${esc(SQ)}" autocomplete="off" aria-label="नाम से सामान खोजें"><div id="soFR">${hitsHTML()}</div></div><div class="so-top"><div><h2 class="sec" style="margin:0">🏁 ओपनिंग — सूची</h2><span class="note">${dn} / ${L.length} हुए · किसी पर दबाएँ</span></div><button class="chip" data-so="card">← एक-एक करके</button></div>
+  el.innerHTML=`<div class="so-top"><div><h2 class="sec" style="margin:0">🏁 ओपनिंग — सूची</h2><span class="note">${dn} / ${L.length} हुए · किसी पर दबाएँ</span></div><button class="chip" data-so="card">← एक-एक करके</button></div>
   <div class="list">${L.map((id,i)=>{const it=item(id),s=st(id);return `<button class="li cntrow ${s==="ok"?"ok":""}" data-soi="${i}">${tileHTML(it)}<div class="mid"><b>${esc(SE.capNm(it.name))}</b><span>#${esc(it.code||"")}${O.added.includes(id)?" · 🆕 नया":""}</span></div><div class="rt">${s==="off"?"🚫 बंद":s==="zero"?"0":s==="ok"?fq(O.n[id],it.unit):'<span class="note">— बाकी</span>'}</div></button>`}).join("")}</div>${foot(dn,L.length)}`;
 }
 function keep(){const it=cur();if(!it)return;const q=$("#soQ"),e=$("#soE"),c=$("#soC");
   if(q){const v=String(q.value).trim();if(v==="")delete O.n[it.id];else{O.n[it.id]=Math.max(0,r2(num(v)));delete O.off[it.id]}}
   if(e){if(e.value)O.exp[it.id]=e.value;else delete O.exp[it.id]}
   if(c){const v=String(c.value).trim();if(v==="")delete O.cost[it.id];else O.cost[it.id]=r2(num(v))}
-  const sv=$("#soS");if(sv){O.sale=O.sale||{};const v=String(sv.value).trim();if(v===""||r2(num(v))===r2(+it.sale||0))delete O.sale[it.id];else if(num(v)>0)O.sale[it.id]=r2(num(v))}
   save()}
 function go(d){O.i=Math.max(0,Math.min(ids().length-1,(O.i||0)+d));save();SO.render()}
 
@@ -84,7 +71,7 @@ SO.scan=function(it){
   if(!O)return;if(!it.track){toast(it.name+" पैकेट वाला सामान नहीं (गिनती नहीं रखी जाती)");return}
   if(S.tab!=="stock"){S.tab="stock";try{showTab()}catch(e){}}
   if(O.view==="list")O.view="";
-  const c=cur();if(c)keep(); /* लिखी हुई गिनती पहले बचाओ, फिर +1 */
+  const c=cur();if(c&&c.id!==it.id)keep();
   if(!O.order.includes(it.id))O.order.push(it.id);
   O.i=ids().indexOf(it.id);O.n[it.id]=r2((+O.n[it.id]||0)+1);delete O.off[it.id];save();SO.render();
   toast("✓ "+it.name+" · "+O.n[it.id]);
@@ -111,9 +98,6 @@ function finishSheet(){
     ${s.noCost?`<p class="note" style="color:var(--chili)">⚠ ${s.noCost} सामान का खरीद भाव नहीं भरा — उनकी लागत इसमें नहीं जुड़ी (बाद में भी भर सकते हैं)</p>`:""}
     ${s.left.length?`<div class="warn">⚠ ${s.left.length} सामान अभी नहीं गिने: ${s.left.slice(0,6).map(i=>esc(SE.capNm(i.name))).join(", ")}${s.left.length>6?" …":""}</div>
       <div class="paym" style="margin:6px 0"><button data-solm="keep" aria-pressed="${leftMode==="keep"}">जैसे हैं वैसे रहने दें</button><button data-solm="zero" aria-pressed="${leftMode==="zero"}">इन्हें 0 मानें</button></div>`:""}
-    <details class="so-verd" open><summary><b>📋 पक्का करने से पहले जाँचें — ${s.done.length} सामान</b></summary><div class="tblwrap" style="max-height:42vh;overflow:auto"><table class="rrt so-ver"><thead><tr><th>सामान</th><th class="r">गिनती</th><th class="r">भाव ₹</th></tr></thead><tbody>
-    ${s.done.map(it=>{const sv=(O.sale&&O.sale[it.id]!=null)?O.sale[it.id]:(+it.sale||0),ch=O.sale&&O.sale[it.id]!=null&&+O.sale[it.id]!==+it.sale;return `<tr><td>${esc(SE.capNm(it.short||it.name))}${O.added.includes(it.id)?" 🆕":""}</td><td class="r ${O.off[it.id]||!+O.n[it.id]?"z":""}">${O.off[it.id]?"🚫":fq(+O.n[it.id]||0,it.unit)}</td><td class="r">${ch?"<s>"+(+it.sale||0)+"</s> <b>"+sv+"</b>":sv||'<b class="z">0 ⚠</b>'}</td></tr>`}).join("")}</tbody></table></div>
-    <p class="note" style="margin:4px 0 0">कुछ गलत दिखे तो "← वापस" दबाकर उसी सामान पर जाएँ और ठीक करें।</p></details>
     <p class="note">"पक्का करें" दबाते ही यही नया स्टॉक लग जाएगा। पुराना स्टॉक, पुरानी एक्सपायरी और पुराना खरीद भाव "ओपनिंग रिकॉर्ड" में सुरक्षित रहेंगे — कुछ मिटेगा नहीं।</p>
     <button class="big" data-soapply>✓ पक्का करें — आज से नया स्टॉक</button>
     <button class="big ghost" data-close style="margin-top:8px">← वापस, और गिनना है</button></div></div>`};
@@ -131,7 +115,7 @@ async function apply(leftMode){
     const old=r2(qOf(it)),qty=O.off[id]?0:r2(num(O.n[id]));
     const oldCost=costOf(it),cost=O.cost[id]!=null?O.cost[id]:oldCost;
     lines.push({id,name:it.name,code:it.code||"",unit:it.unit,old,qty,diff:r2(qty-old),exp:O.exp[id]||"",oldExp:it.exp||"",
-      oldNear:(window.SF&&SF.nearExp?SF.nearExp(it):"")||"",cost:r2(cost||0),oldCost:r2(oldCost||0),sale:r2((O.sale&&O.sale[id]!=null)?O.sale[id]:(+it.sale||0)),oldSale:r2(+it.sale||0),off:!!O.off[id],added:O.added.includes(id)});
+      oldNear:(window.SF&&SF.nearExp?SF.nearExp(it):"")||"",cost:r2(cost||0),oldCost:r2(oldCost||0),off:!!O.off[id],added:O.added.includes(id)});
   }
   if(!lines.length){toast("अभी कुछ नहीं गिना");throw new Error("empty")}
   const doc={date,ts,start:O.start,by:S.uid||"",byName:biller(),n:lines.length,lines,
@@ -139,10 +123,11 @@ async function apply(leftMode){
   const oid="o"+ts.toString(36);
   if(!S.demo)await S.db.collection("openings").doc(oid).set(doc);   // पहले रिकॉर्ड — फिर बदलाव
   await adjStock(lines.filter(l=>l.diff).map(l=>[l.id,l.diff]),"ओपनिंग स्टॉक "+fdate(date));
-  for(const l of lines){const it=item(l.id);const p={openTs:ts,openQty:l.qty,exp:l.exp||""};
-    if(l.off)p.active=false;if(l.cost>0&&l.cost!==l.oldCost)p.cost=l.cost;if(l.sale>0&&l.sale!==l.oldSale)p.sale=l.sale; /* 💰 ओपनिंग में बदला बिक्री भाव */
+  for(const l of lines){const it=item(l.id);const oe=l.oldExp&&!(Math.floor((new Date((window.SPK&&SPK.normExp&&SPK.normExp(l.oldExp)||l.oldExp)+"T23:59:59")-Date.now())/864e5)<0)?l.oldExp:"";
+    const p={openTs:ts,openQty:l.qty,exp:l.exp||oe};/* 23-11: नई एक्सपायरी न लिखी हो तो पुरानी न मिटे (चेतावनी चलती रहे) — 24-11: पर निकल चुकी पुरानी तारीख नहीं (वरना नई गिनती का माल भी बिल में न जुड़ता) */
+    if(l.off)p.active=false;if(l.cost>0&&l.cost!==l.oldCost)p.cost=l.cost;
     Object.assign(it,p);
-    if(!S.demo){try{await S.db.doc("items/"+l.id).update(p)}catch(e){}if(p.cost)try{logPrice(l.id,"cost",l.oldCost,l.cost)}catch(e){}if(p.sale)try{logPrice(l.id,"sale",l.oldSale,l.sale)}catch(e){}}
+    if(!S.demo){try{await S.db.doc("items/"+l.id).update(p)}catch(e){}if(p.cost)try{logPrice(l.id,"cost",l.oldCost,l.cost)}catch(e){}}
     if(l.exp&&l.qty>0){const bt={itemId:l.id,exp:l.exp,qty:l.qty,date,ts,src:"opening"};S.batches.push({id:"t"+ts+l.id,...bt});if(!S.demo)S.db.collection("batches").doc("op"+ts.toString(36)+l.id).set(bt).catch(()=>{})}
   }
   const sp={openDate:date,openTs:ts,openId:oid};Object.assign(S.settings,sp);
@@ -152,19 +137,14 @@ async function apply(leftMode){
   if(window.SK)SK.render();
 }
 
-/* 🔍 खोज टाइप करते ही नतीजे (पूरी स्क्रीन नहीं बदलती) */
-document.addEventListener("input",e=>{if(e.target&&e.target.id==="soF"&&O){SQ=e.target.value;const r=$("#soFR");if(r)r.innerHTML=hitsHTML()}});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="soF"&&O){e.preventDefault();const H=hits(SQ);if(H.length===1||(H[0]&&String(H[0].code)===SQ.trim())){SQ="";SO.scan(H[0])}}});
 /* ---------- बटन ---------- */
 document.addEventListener("click",e=>{
   const st0=e.target.closest("[data-sostart]");if(st0){SO.start();return}
   const r=e.target.closest("[data-soresume]");if(r){S.tab="stock";try{showTab()}catch(x){}SO.render();return}
   if(!O)return;
-  const pk=e.target.closest("[data-sopick]");if(pk){const it=item(pk.dataset.sopick);SQ="";if(it){SO.scan(it)}return}
   const li=e.target.closest("[data-soi]");if(li){O.i=+li.dataset.soi;O.view="";save();SO.render();return}
   const b=e.target.closest("[data-so]");if(!b||!document.getElementById("p-stock").contains(b))return;
   const k=b.dataset.so;
-  if(k==="cam"){keep();(async()=>{try{if(SE.cam&&SE.cam.on){if(typeof camOff==="function")await camOff(true)}else if(typeof camOn==="function")await camOn()}catch(x){}SO.render()})();return}
   if(k==="list"){keep();O.view="list";save();SO.render();return}
   if(k==="card"){O.view="";save();SO.render();return}
   if(k==="inc"||k==="dec"){const q=$("#soQ");q.value=Math.max(0,r2(num(q.value)+(k==="inc"?1:-1)));keep();return}

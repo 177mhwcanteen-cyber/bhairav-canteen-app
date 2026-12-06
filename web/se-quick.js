@@ -33,7 +33,7 @@ async function load7(){if(W7.busy||S.demo||!S.db||Date.now()-W7.at<10*60000)retu
 function sumBills(B){const L=B.filter(b=>!b.cancelled&&!b.pending&&b.mode!=="inst");const s={n:L.length,tot:0,cash:0,upi:0,ud:0,cost:0};
   L.forEach(b=>{s.tot+=num(b.total);const p=b.pay||{};s.cash+=num(p.cash);s.upi+=num(p.upi);s.ud+=num(p.udhar);s.cost+=num(b.cost)});Object.keys(s).forEach(k=>s[k]=r2(s[k]));return s}
 SA.dashHTML=function(){if(!S.isOwner&&!S.demo)return "";load7();
-  const d=S.repDate||today(),isT=d===today(),T=sumBills(S.dayBills||[]),avg=T.n?Math.round(T.tot/T.n):0,profit=r2(T.tot-T.cost);
+  const d=S.repDate||today(),isT=d===today(),T=sumBills(S.dayBills||[]),avg=T.n?Math.round(T.tot/T.n):0;/* 04-12: खरीद भाव न हो तो बिक्री मुनाफ़ा नहीं */let profit=r2(T.tot-T.cost),pMiss=0;try{if(window.SF&&SF.billProfit){profit=0;(S.dayBills||[]).filter(b=>!b.cancelled&&!b.pending&&b.mode!=="inst").forEach(b=>{const x=SF.billProfit(b);if(x){profit+=x.p;pMiss+=x.miss}});profit=r2(profit)}}catch(e){}
   const by={};(S.dayBills||[]).filter(b=>!b.cancelled&&!b.pending&&b.mode!=="inst").forEach(b=>(b.lines||[]).forEach(l=>{const k=l.id||l.name;const o=by[k]||(by[k]={n:(item(l.id)||{}).name||l.realName||l.name,amt:0,q:0,u:l.unit});o.amt+=num(l.amt);o.q+=num(l.qty)}));
   const top=Object.values(by).sort((a,b)=>b.amt-a.amt).slice(0,5),mx=top.length?top[0].amt:1;
   const act=S.items.filter(i=>i.active!==false&&!i.virtual),low=typeof isLow==="function"?act.filter(isLow).length:0,exp=typeof expInfo==="function"?act.filter(i=>expInfo(i)).length:0;
@@ -47,7 +47,7 @@ SA.dashHTML=function(){if(!S.isOwner&&!S.demo)return "";load7();
     return `<g><rect x="${i*44+8}" y="${68-h}" width="28" height="${h}" rx="5" class="${i===6?"td":""}"></rect><text x="${i*44+22}" y="82">${lbl}</text>${x.v?`<text class="v" x="${i*44+22}" y="${64-h}">${x.v>=1000?(x.v/1000).toFixed(1)+"k":Math.round(x.v)}</text>`:""}</g>`}).join("");
   const seg=(v,c)=>T.tot>0&&v>0?`<i class="${c}" style="flex:${v}"></i>`:"";
   return `<div class="card2 dash"><div class="dh"><b>📊 ${isT?"आज":fdate(d)} एक नज़र में</b>${ch!=null?`<span class="${ch>=0?"up":"dn"}">${ch>=0?"▲":"▼"} ${Math.abs(ch)}% कल से</span>`:""}</div>
-    <div class="dk"><div><span>बिक्री</span><b>${rs(T.tot)}</b></div><div><span>बिल</span><b>${T.n}</b></div><div><span>औसत बिल</span><b>${rs(avg)}</b></div><div><span>मुनाफ़ा</span><b class="${profit>=0?"pos":"neg"}">${rs(profit)}</b></div></div>
+    <div class="dk"><div><span>बिक्री</span><b>${rs(T.tot)}</b></div><div><span>बिल</span><b>${T.n}</b></div><div><span>औसत बिल</span><b>${rs(avg)}</b></div><div><span>मुनाफ़ा${pMiss?" *":""}</span><b class="${profit>=0?"pos":"neg"}">${rs(profit)}</b></div></div>
     ${T.tot>0?`<div class="dbar">${seg(T.cash,"c")}${seg(T.upi,"u")}${seg(T.ud,"d")}</div><div class="dleg"><span><i class="c"></i>नकद ${rs(T.cash)}</span><span><i class="u"></i>UPI ${rs(T.upi)}</span><span><i class="d"></i>उधार ${rs(T.ud)}</span></div>`:""}
     <svg class="d7" viewBox="0 0 308 86" role="img" aria-label="पिछले 7 दिन की बिक्री">${bars}</svg>
     ${top.length?`<div class="dtop">${top.map(t=>`<div><span>${esc(t.n)}</span><i style="width:${Math.max(6,Math.round(t.amt/mx*100))}%"></i><b>${rs(r2(t.amt))}</b></div>`).join("")}</div>`:""}
@@ -57,15 +57,17 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dgo]");if(
   S.tab="bill";S.flt=k;S.cat="all";showTab()});
 
 /* ================= 🔢 बिल का बारकोड (BW-XXXXXX) स्कैन → वही बिल + माल वापसी ================= */
-SA.scan=function(code){const c=String(code||"").trim().toUpperCase();if(!/^BW-[0-9A-Z]{6}$/.test(c))return false;
+SA.scan=function(code){const c=String(code||"").trim().toUpperCase();/* 01-12: नया रूप L01-7 / L01-P3-7 भी */if(!/^BW-[0-9A-Z]{6}$/.test(c)&&!/^[A-L]\d{2}-(P\d-)?\d{1,4}$/.test(c))return false;
   try{beep(true)}catch(e){}SA.openBill(c);return true};
 SA.openBill=async function(no){const d=window.SF&&SF.decodeBill?SF.decodeBill(no):null;
   let b=(S.dayBills||[]).find(x=>x.no===no);
   if(!b&&d&&!S.demo&&S.db){try{const g=await S.db.doc("days/"+d.date+"/bills/"+no).get();if(g.exists)b=g.data()}catch(e){}}
   if(!b){toast("🔢 बिल "+no+" नहीं मिला"+(d?" ("+fdate(d.date)+")":""));return}
   if(b.cancelled){toast("यह बिल रद्द हो चुका है");return}
-  if(window.SV&&SV.saleSheet&&b.mode!=="inst"){toast("🔢 बिल "+no+" · "+rs(b.total)+" — वापसी का माल चुनें");SV.saleSheet(b)}
-  else if(typeof openBill==="function")openBill(b);};
+  /* 23-11: भुगतान-बाकी बिल पर वापसी नहीं (पैसा मिला ही नहीं) और संस्था-चालान पर पहले कुछ नहीं होता था — अब बिल खुलता है */
+  if(window.SV&&SV.saleSheet&&b.mode!=="inst"&&b.settled!==false){toast("🔢 बिल "+no+" · "+rs(b.total)+" — वापसी का माल चुनें");SV.saleSheet(b)}
+  else if(b.settled===false&&window.SB&&SB.settleSheet){toast("⏳ बिल "+no+" का भुगतान अभी बाकी है");SB.settleSheet(b)}
+  else if(typeof showReceipt==="function")showReceipt(b,false);};
 
 /* ================= 🎁 ग्राहक पॉइंट (customers/<मोबाइल> में ही) ================= */
 const PCFG=()=>({per:100,min:20,...((S.settings&&S.settings.pts)||{})});
@@ -95,7 +97,7 @@ SA.remindHTML=function(){const L=(S.parties||[]).filter(p=>!p.hide).map(p=>({p,b
 SA.remind=async function(pid){const p=(S.parties||[]).find(x=>x.id===pid);if(!p)return;const b=typeof bal==="function"?bal(pid):0,n=String(p.phone||"").replace(/\D/g,"").slice(-10);if(n.length!==10)return;
   const upi=typeof upiId==="function"?upiId():"";const shop=(S.settings&&S.settings.rcpt&&S.settings.rcpt.shop)||"भैरव कैंटीन";
   const t=`🙏 नमस्ते ${p.name} जी,\n${shop} में आपका उधार *₹${b}* बाकी है।\nसुविधा अनुसार चुका दें${upi?`\n📱 UPI: ${upi}`:""}\nधन्यवाद 🙏`;
-  window.open("https://wa.me/91"+n+"?text="+encodeURIComponent(t),"_blank");
+  if(window.SE&&SE.isNative&&SE.wa)SE.wa(n,t);else window.open("https://wa.me/91"+n+"?text="+encodeURIComponent(t),"_blank");/* 23-11: ऐप में सीधी उसी ग्राहक की WhatsApp चैट (पहले ब्राउज़र खुलता था) */
   p.remindTs=Date.now();try{if(!S.demo&&S.db)await S.db.collection("parties").doc(pid).update({remindTs:p.remindTs})}catch(e){}
   SA._rmOpen=true;try{renderUdhar()}catch(e){}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rmd]");if(b){e.preventDefault();SA.remind(b.dataset.rmd)}
@@ -177,3 +179,15 @@ wrap("renderBcust",()=>{const b=$("#bcust");if(!b||S.mode!=="walk"||b.querySelec
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pts]");if(b){e.preventDefault();SA.ptsSheet(b.dataset.pts)}});
 const st=setInterval(()=>{const s=typeof S!=="undefined"?S:null;if(s&&s.db&&s.isOwner){clearInterval(st);SA.aiInit()}},2500);
 })();
+
+/* 🔢 01-12 (विक्रम जी): सर्च में बिल नंबर ("L01-7", "l1-7") लिखते ही ऊपर "🔢 बिल खोलें" पट्टी — एक टैप में वही बिल */
+(function(){const bar=()=>{const g=document.getElementById("grid");if(!g)return;let b=document.getElementById("billHit");
+  const n=typeof S!=="undefined"&&S.tab==="bill"&&window.SF&&SF.normBill?SF.normBill(S.q||""):"";
+  if(!n){if(b)b.remove();return}const d=SF.decodeBill(n);
+  if(!b){b=document.createElement("button");b.type="button";b.id="billHit";b.className="billhit";g.parentNode.insertBefore(b,g)}
+  b.dataset.no=n;b.innerHTML=`<b>🔢 बिल ${n} खोलें</b><span>${d?fdate(d.date)+" · उस दिन का "+d.serial+"वाँ बिल"+(d.dev?" (बिना नेट)":""):""}</span>`};
+  document.addEventListener("input",e=>{if(e.target&&e.target.id==="q")setTimeout(bar,0)});
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#billHit");if(!b)return;const n=b.dataset.no;b.remove();try{clearSearch();renderBill()}catch(x){}SA.openBill(n)});
+  document.addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target||e.target.id!=="q")return;const b=document.getElementById("billHit");if(!b)return;
+    const bl=typeof billList==="function"?billList():null;if(bl&&bl.list&&bl.list.length)return;e.preventDefault();b.click()},true);
+  const st=document.createElement("style");st.textContent=`.billhit{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;margin:0 0 8px;padding:9px 12px;border-radius:14px;border:2px solid #1e3a8a;background:linear-gradient(90deg,#eef2ff,#fff);color:#1e3a8a;cursor:pointer;text-align:left;font:inherit}.billhit b{font-size:16px}.billhit span{font-size:12.5px;color:#475569}`;document.head.appendChild(st)})();

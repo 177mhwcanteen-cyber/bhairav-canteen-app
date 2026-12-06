@@ -152,7 +152,7 @@ async function makePdf(){
         doc.addImage(url,"JPEG",x+(w-dw)/2,y+(h-dh)/2,dw,dh,undefined,"FAST");
       }
     }
-    const name="BHAIRAV_"+B.id+"_"+B.entries.length+"items.pdf";
+    const name="MH177_"+B.id+"_"+B.entries.length+"items.pdf";
     if(window.SENative&&SENative.isNative){const b64=doc.output("datauristring").split(",")[1];await SENative.BtPrinter.shareBytes({name,data:b64,mime:"application/pdf"})}
     else doc.save(name);
     B.pdfAt=Date.now();save();toast("📄 PDF बन गई — अब Claude/Gemini में डालें");
@@ -178,7 +178,7 @@ async function makeZip(){
     const csv=["n,qty,cost,sale,barcode,already_in_app_as,source"].concat(B.entries.map(e=>{const it=e.match&&item(e.match);return [e.n,e.qty,e.cost||"",e.sale||"",e.bar||"",it?'"'+String(it.name).replace(/"/g,"'")+'"':"",'"'+srcEn+'"'].join(",")}));
     F.push({name:"items.csv",data:enc.encode(csv.join("\n"))});
     for(const e of B.entries)for(const [k,lb] of [["f","front"],["p","mrp"],["b","barcode"]]){if(!e.has[k])continue;const b=await IDB.get(pk(e.n,k));if(b)F.push({name:String(e.n).padStart(2,"0")+"-"+lb+".jpg",data:new Uint8Array(await b.arrayBuffer())})}
-    const zb=SI.zipBlob(F),name="BHAIRAV_"+B.id+"_"+B.entries.length+"items.zip";SI._zip=zb;
+    const zb=SI.zipBlob(F),name="MH177_"+B.id+"_"+B.entries.length+"items.zip";SI._zip=zb;
     if(window.SENative&&SENative.isNative){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(",")[1]);fr.readAsDataURL(zb)});await SENative.BtPrinter.shareBytes({name,data:b64,mime:"application/zip"})}
     else{const a=document.createElement("a");a.href=URL.createObjectURL(zb);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
     B.pdfAt=Date.now();save();toast("📦 ZIP बन गई — Claude में डालकर लिखें: READ-ME-FIRST मानो");
@@ -234,7 +234,7 @@ async function apply(){
       if(S.isOwner){const p={};if(!r.ex.hi&&r.hi)p.hi=r.hi;if(!r.ex.size&&r.a.size)p.size=r.a.size;if(!(+r.ex.mrp)&&r.mrp)p.mrp=r.mrp;if(!r.ex.sub&&r.a.sub)p.sub=r.a.sub;if(!(+r.ex.cost)&&r.cost)p.cost=r.cost;
         if(!r.ex.barcode&&r.bar)p.barcode=r.bar;if(!r.ex.aiPrompt&&r.a.img)Object.assign(p,imgP(r.a));if(Object.keys(p).length){Object.assign(r.ex,p);if(!S.demo)S.db.doc("items/"+id).update(p).catch(()=>{})}}}
     else{nNew++;id="i"+uid();const cat=["kirana","fast","sabzi"].includes(r.a.cat)?r.a.cat:"kirana",code=nextCode(cat);
-      const bar=/^\d{8,14}$/.test(r.bar)&&!findByCode(r.bar)?r.bar:ownCode(code);
+      const bar=/^\d{8,14}$/.test(r.bar)&&!findByCode(r.bar)?r.bar:ean13(SE.OWNPFX+code+"0");
       const it={name:r.name,hi:r.hi,emoji:r.a.emoji||"📦",cat,sub:(SUBS[cat]||[]).some(([k])=>k===r.a.sub)?r.a.sub:"",unit:"pc",size:r.a.size||"",mrp:r.mrp,sale:r.sale,cost:r.cost||0,code,barcode:bar,track:true,min:5,
         hue:Math.floor(Math.random()*360),order:S.items.length+1,active:true,src:"photo-ai",photoSrc:"shop",...imgP(r.a),addedBy:S.uid||"",addedByName:biller(),addedTs:ts,pending:!S.isOwner,...(r.exp?{exp:r.exp}:{})};
       // ऐप में छोटी फोटो (≈6-10 KB)

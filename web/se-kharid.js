@@ -114,12 +114,12 @@ SKJ.makeItems=async function(plan){const r2=n=>Math.round((+n||0)*100)/100;let n
     const id="i"+ts.toString(36)+Math.random().toString(36).slice(2,5),code=nextCode(cat);
     const common={hi:"",alias:"",sub:tob?"tob":"",emoji:tob?"🚬":"🛒",cat,unit:"pc",hue:Math.floor(Math.random()*360),active:true,src:"kharid-bahi",addedTs:ts,addedBy:S.uid||"",...(tob&&SE.org==="mh177"?{rack:"5-1"}:{})};
     try{if(pp>1){const sec=tob?nextS():"";
-        const pc={...common,name:base+" 1 PC",short:(base+" 1PC").slice(0,24),secret:sec,perPack:pp,code,barcode:ownCode(code),track:true,min:pp,mrp:r2((+l.mrp||0)/pp),sale:+l.saleOne||r2((+l.sale||0)/pp),cost:r2((+l.uc||+l.rate||0)/pp),order:(S.items||[]).length+1};
+        const pc={...common,name:base+" 1 PC",short:(base+" 1PC").slice(0,24),secret:sec,perPack:pp,code,barcode:ean13(SE.OWNPFX+code+"0"),track:true,min:pp,mrp:r2((+l.mrp||0)/pp),sale:+l.saleOne||r2((+l.sale||0)/pp),cost:r2((+l.uc||+l.rate||0)/pp),order:(S.items||[]).length+1};
         if(!S.demo)await S.db.collection("items").doc(id).set(pc);S.items.push({id,...pc});
         let c2=nextCode(cat,[code]);const pid=id+"-pk";
-        const pk={...common,name:SE.capNm(l.nm),short:SE.capNm(l.nm).slice(0,24),secret:sec?sec+"P":"",packOf:id,perPack:pp,code:c2,barcode:String(l.bc||ownCode(c2)),track:false,min:0,mrp:+l.mrp||0,sale:+l.sale||r2((+l.saleOne||0)*pp),cost:r2(+l.uc||+l.rate||0),order:pc.order+0.5};
+        const pk={...common,name:SE.capNm(l.nm),short:SE.capNm(l.nm).slice(0,24),secret:sec?sec+"P":"",packOf:id,perPack:pp,code:c2,barcode:String(l.bc||ean13(SE.OWNPFX+c2+"0")),track:false,min:0,mrp:+l.mrp||0,sale:+l.sale||r2((+l.saleOne||0)*pp),cost:r2(+l.uc||+l.rate||0),order:pc.order+0.5};
         if(!S.demo)await S.db.collection("items").doc(pid).set(pk);S.items.push({id:pid,...pk});made.push(pk.name+" + 1 PC");n+=2}
-      else{const it={...common,name:SE.capNm(l.nm),short:SE.capNm(l.nm).slice(0,24),secret:tob?nextS():"",perPack:0,code,barcode:String(l.bc||ownCode(code)),track:true,min:5,mrp:+l.mrp||0,sale:+l.sale||+l.saleOne||0,cost:r2(+l.uc||+l.rate||0),order:(S.items||[]).length+1};
+      else{const it={...common,name:SE.capNm(l.nm),short:SE.capNm(l.nm).slice(0,24),secret:tob?nextS():"",perPack:0,code,barcode:String(l.bc||ean13(SE.OWNPFX+code+"0")),track:true,min:5,mrp:+l.mrp||0,sale:+l.sale||+l.saleOne||0,cost:r2(+l.uc||+l.rate||0),order:(S.items||[]).length+1};
         if(!S.demo)await S.db.collection("items").doc(id).set(it);S.items.push({id,...it});made.push(it.name);n++}
       P.ok=false;P.why="🆕 बन गया";P.have=id}catch(e){P.why="नहीं बना: "+(e.code||e.message||"")}}
   return {n,made}};
@@ -146,7 +146,7 @@ function itemsHTML(I){if(!I)return "";const k=I.filter(x=>x.ok).length;
   return `<div class="skj-b">${I.map(x=>{const l=x.l,pp=+l.pp||0;return `<div class="skj-l"><b>${l.tob?"🔒 ":""}${esc(SE.capNm(l.nm))}</b> ${pp>1?`<span>खुला 1 PC ₹${esc(l.saleOne||"?")} + पैकेट ${pp} ₹${esc(l.sale||"?")}</span>`:`<span>₹${esc(l.sale||l.saleOne||"?")}</span>`}${l.bc?`<span>${esc(l.bc)}</span>`:""}<i style="font-style:normal;margin-left:4px">${esc(x.why||"🆕 बनेगा")}</i></div>`}).join("")}</div>
   ${k?`<button type="button" class="pri big" data-skjmk>🆕 ${k} सामान ऐप में बनाओ</button>`:""}`}
 /* 📋 ऐप में साथियों की चढ़ाई सारी खरीद → Claude (खरीद-बही से मिलान, docs/खरीद-बही/README.md §ऐप-नकल) */
-SKJ.appCode=async function(days){days=+days||30;const to=today(),from=new Date(Date.now()-days*864e5).toISOString().slice(0,10);
+SKJ.appCode=async function(days){days=+days||30;const to=today(),from=today(new Date(Date.now()-days*864e5));
   const L=(await appBuys(from,to)).sort((a,b)=>String(a.date).localeCompare(b.date)||(a.ts||0)-(b.ts||0));
   const bc=id=>{const it=id&&item(id);const b=it&&String(it.barcode||"").replace(/\D/g,"");return b&&b.length>=8?b:""};
   return JSON.stringify({app:"mh177-appbuys",org:SE.org,v:1,from,to,n:L.length,ts:Date.now(),
@@ -181,7 +181,7 @@ SKJ.open=function(){if(!own()){toast("सिर्फ़ विक्रम ज�
         try{const r=await SKJ.importOne(P);if(r==="ok"){P.st="made";n++}else{P.st="have";h++}}catch(err){P.err=err.code||err.message}}
       $("#skjPlan").innerHTML=planHTML(V.P);beep(true);toast(`✓ ${n} बिल ऐप में "बाज़ार खरीद" में — बिलिंग वाला गिनकर पक्का करे${h?` · ${h} पहले से थे`:""}`);return}
     const ap=t.closest("[data-skjapp]");if(ap){ap.disabled=true;const c=await SKJ.appCode(ap.dataset.skjapp);ap.disabled=false;const n=JSON.parse(c).n;
-      try{await navigator.clipboard.writeText(c);toast("✓ "+n+" खरीद कॉपी — Claude की चैट में चिपकाएँ")}catch(err){try{if(window.SX&&SX.shareBlob)await SX.shareBlob(new Blob([c],{type:"application/json"}),"MH177_khareed_"+today(),"json","application/json","177 MH खरीद");else{$("#skjIn").value=c;toast("कॉपी नहीं हुआ — ऊपर डिब्बे से कॉपी करें")}}catch(x){}}return}
+      try{await navigator.clipboard.writeText(c);toast("✓ "+n+" खरीद कॉपी — Claude की चैट में चिपकाएँ")}catch(err){try{if(window.SX&&SX.shareBlob)await SX.shareBlob(new Blob([c],{type:"application/json"}),"MH177_khareed_"+today(),"json","application/json","भैरव खरीद");else{$("#skjIn").value=c;toast("कॉपी नहीं हुआ — ऊपर डिब्बे से कॉपी करें")}}catch(x){}}return}
     if(t.closest("[data-skjcopy]")){const s=SKJ.text(V.R);try{await navigator.clipboard.writeText(s);toast("✓ कॉपी — Claude की चैट में चिपकाएँ")}catch(err){toast("कॉपी नहीं हुआ")}}}};
 SKJ.zeroHTML=()=>own()?`<div class="card2" id="skjZero"><h3 style="margin:0 0 4px">🧹 स्टॉक शून्य करें</h3><p class="note" style="margin:0 0 8px">बिलिंग शुरू करने से पहले — असली गिनती से शुरुआत के लिए। हर सामान का बदलाव स्टॉक-हिसाब में लिखा रहेगा (मिटेगा नहीं)। सिर्फ़ विक्रम जी।</p>
   <div class="seg" style="margin-bottom:6px"><button class="chip" data-zsel="all" aria-pressed="true">सारे सामान</button><button class="chip" data-zsel="tob" aria-pressed="false">🔒 सिर्फ़ कोड वाले</button></div>

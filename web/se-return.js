@@ -1,6 +1,6 @@
 /* ↩️ SV — माल वापसी
    बिक्री वापसी: ग्राहक ने माल लौटाया → नकद/UPI लौटाया या उधार खाते में कम; ठीक माल फिर स्टॉक में, खराब अलग दर्ज।
-   खरीद वापसी: दुकान/177 MH को माल लौटाया → स्टॉक घटे, सप्लायर का बाकी घटे या नकद गल्ले में आए।
+   खरीद वापसी: दुकान/भैरव को माल लौटाया → स्टॉक घटे, सप्लायर का बाकी घटे या नकद गल्ले में आए।
    डेटा: returns/{id} — बिल/खरीद में कोई बदलाव नहीं (वो पक्के रहते हैं), वापसी अलग दर्ज। */
 (function(){
 "use strict";
@@ -22,7 +22,8 @@ SV.day=d=>live().filter(r=>r.date===d);
 SV.cashAt=function(d,t0,t){return r2(SV.day(d).filter(r=>r.ts>t0&&r.ts<=t).reduce((a,r)=>a+(r.kind==="sale"&&r.refund==="cash"?-num(r.total):r.kind==="purchase"&&r.refund==="cash"?num(r.total):0),0))};
 /* सप्लायर का बाकी जितना घटा */
 SV.supCredit=id=>r2(live().filter(r=>r.kind==="purchase"&&r.supId===id&&r.refund==="due").reduce((a,r)=>a+num(r.total),0));
-const trackedIt=id=>{const it=item(id);return it&&it.track};
+/* 23-11: पैकेट वाला सामान (packOf) — उसका स्टॉक पीस वाले में गिना जाता है (adjStock खुद बदलता है) */
+const trackedIt=id=>{const it=item(id);if(!it)return false;if(it.track)return true;const pa=it.packOf?item(it.packOf):null;return !!(pa&&pa.track&&+it.perPack>0)};
 
 /* ---------- बिक्री वापसी ---------- */
 SV.billBtnHTML=function(b){if(!b||b.cancelled||b.mode==="inst"||b.settled===false||S.demo&&false)return "";const R=SV.ofBill(b.no);
@@ -31,7 +32,9 @@ SV.billBtnHTML=function(b){if(!b||b.cancelled||b.mode==="inst"||b.settled===fals
 SV.saleSheet=function(b){
   if(!biller()){openBiller(()=>SV.saleSheet(b));return}
   const prev={};SV.ofBill(b.no).forEach(r=>(r.lines||[]).forEach(l=>{prev[l.k]=(prev[l.k]||0)+num(l.qty)}));
-  const L=(b.lines||[]).map((l,i)=>({k:i+"|"+l.id,i,id:l.id,name:l.name,unit:l.unit,rate:l.free?0:num(l.rate),max:r2(num(l.qty)-(prev[i+"|"+l.id]||0)),q:0})).filter(l=>l.max>0);
+  /* 23-11: लौटाने का भाव = ग्राहक ने असल में जितना दिया (बिल की छूट/गोलाई घटाकर) — पहले पूरी लाइन का भाव लौटता था */
+  const fct=num(b.disc)>0&&num(b.sub)>0?Math.max(0,Math.min(1,(num(b.sub)-num(b.disc))/num(b.sub))):1;/* सिर्फ़ छूट पर — पैसे-पैसे की गोलाई से ₹119.8 जैसा भाव न दिखे */
+  const L=(b.lines||[]).map((l,i)=>({k:i+"|"+l.id,i,id:l.id,name:l.name,unit:l.unit,rate:l.free?0:r2((num(l.qty)>0&&num(l.amt)>0?num(l.amt)/num(l.qty):num(l.rate))*fct),max:r2(num(l.qty)-(prev[i+"|"+l.id]||0)),q:0})).filter(l=>l.max>0);
   if(!L.length){toast("इस बिल का सारा माल पहले ही वापस हो चुका");return}
   const party=b.mode==="udhar"&&b.partyId?(S.parties||[]).find(p=>p.id===b.partyId):null;
   const WHY=["खराब निकला","एक्सपायर","ग्राहक ने बदला","गलत सामान दिया","ज़्यादा ले गए"];
@@ -63,6 +66,7 @@ SV.saleSheet=function(b){
     if(!t.closest("[data-svsave]"))return;
     const lines=L.filter(l=>l.q>0).map(l=>({k:l.k,id:l.id,name:l.name,unit:l.unit,qty:l.q,rate:l.rate,amt:r2(l.q*l.rate),restock:st.good}));
     if(!lines.length){toast("कितना लौटाया — मात्रा लिखें");return}if(!st.why){toast("वापसी की वजह चुनें");return}
+    if(st.busy)return;st.busy=1;/* 23-11: दो बार दबने पर दो वापसी नहीं */
     const total=r2(lines.reduce((a,l)=>a+l.amt,0)),ts=Date.now();
     const doc={kind:"sale",billNo:b.no,billDate:b.date||"",date:today(),ts,by:S.uid||"",byName:biller(),lines,total,refund:st.refund,why:st.why,good:st.good,
       partyId:st.refund==="udhar"&&party?party.id:"",partyName:b.partyName||"",cost:r2(lines.reduce((a,l)=>{const bl=(b.lines||[])[+l.k.split("|")[0]];return a+num(bl&&bl.cost)*l.qty},0))};
@@ -75,14 +79,14 @@ SV.saleSheet=function(b){
         if(S.demo)S.ledger.push({id:"r"+id,...le});else await S.db.collection("ledger").doc("r"+id).set(le)}
       closeSheet();try{beep(true)}catch(x){}
       toast("↩️ वापसी दर्ज · "+rs(total)+(st.refund==="cash"?" — गल्ले से नकद लौटाएँ":st.refund==="upi"?" — UPI से लौटाएँ":" — उधार में कम हुआ")+(st.good?" · माल स्टॉक में":""));
-    }catch(err){toast("वापसी सेव नहीं हुई — नेट देखकर दोबारा दबाएँ")}
+    }catch(err){st.busy=0;toast("वापसी सेव नहीं हुई — नेट देखकर दोबारा दबाएँ")}
   };
 };
 
 /* ---------- खरीद वापसी ---------- */
 SV.purBtnHTML=function(p){if(!p||p.cancelled)return "";const R=SV.ofPurch(p.id);
   return `${R.length?`<div class="sv-done">↩️ इस खरीद से लौटाया: ${R.map(r=>rs(r.total)+" ("+fdate(r.date).slice(0,5)+")").join(", ")}</div>`:""}
-  <button class="big ghost" data-svpur="${esc(p.id)}" style="margin-top:8px">↩️ माल ${p.src==="mh"?"177 MH को":"दुकान को"} लौटाया</button>`};
+  <button class="big ghost" data-svpur="${esc(p.id)}" style="margin-top:8px">↩️ माल ${p.src==="mh"?"भैरव को":"दुकान को"} लौटाया</button>`};
 SV.purSheet=function(p){
   if(!biller()){openBiller(()=>SV.purSheet(p));return}
   const prev={};SV.ofPurch(p.id).forEach(r=>(r.lines||[]).forEach(l=>{prev[l.k]=(prev[l.k]||0)+num(l.qty)}));
@@ -97,7 +101,7 @@ SV.purSheet=function(p){
       <div class="sbe-q"><button data-svm="${j}" aria-label="कम">−</button><input data-svq="${j}" inputmode="decimal" value="${l.q||""}" placeholder="0" aria-label="${esc(l.name)} कितना लौटाया"><button data-svp="${j}" aria-label="ज़्यादा">+</button></div>
       <b class="sbe-a">₹${r2(l.q*l.rate)}</b></div>`).join("")}</div>
     <h4 style="margin:10px 0 6px">क्यों?</h4><div class="seg">${WHY.map(w=>`<button class="chip" data-svw="${esc(w)}" aria-pressed="${st.why===w}">${esc(w)}</button>`).join("")}</div>
-    <h4 style="margin:10px 0 6px">पैसे का हिसाब</h4><div class="paym" style="margin:0">${mh?`<button data-svr="mh" aria-pressed="true">🏥 177 MH के हिसाब में कम</button>`:`<button data-svr="due" aria-pressed="${st.refund==="due"}">📒 दुकान का बाकी घटे</button><button data-svr="cash" aria-pressed="${st.refund==="cash"}">💵 नकद वापस मिला</button>`}</div>
+    <h4 style="margin:10px 0 6px">पैसे का हिसाब</h4><div class="paym" style="margin:0">${mh?`<button data-svr="mh" aria-pressed="true">🏥 भैरव के हिसाब में कम</button>`:`<button data-svr="due" aria-pressed="${st.refund==="due"}">📒 दुकान का बाकी घटे</button><button data-svr="cash" aria-pressed="${st.refund==="cash"}">💵 नकद वापस मिला</button>`}</div>
     <div class="amtline" style="margin:12px 0"><span>लौटाए माल की रकम</span><b id="svTot">${rs(tot())}</b></div>
     <button class="big" data-svsave>✓ दर्ज करें</button></div></div>`};
   draw();const sh=$("#sheet");
@@ -114,6 +118,7 @@ SV.purSheet=function(p){
     if(!t.closest("[data-svsave]"))return;
     const lines=L.filter(l=>l.q>0).map(l=>({k:l.k,id:l.id,name:l.name,unit:l.unit,qty:l.q,rate:l.rate,amt:r2(l.q*l.rate)}));
     if(!lines.length){toast("कितना लौटाया — मात्रा लिखें");return}if(!st.why){toast("वजह चुनें");return}
+    if(st.busy)return;st.busy=1;
     const total=r2(lines.reduce((a,l)=>a+l.amt,0)),ts=Date.now();
     const doc={kind:"purchase",pid:p.id,pDate:p.date||"",supId:p.supId||"",supName:p.supName||"",src:p.src||"",date:today(),ts,by:S.uid||"",byName:biller(),lines,total,refund:st.refund,why:st.why};
     const id="v"+uid();
@@ -122,8 +127,8 @@ SV.purSheet=function(p){
       if(!S.returns.some(r=>r.id===id))S.returns.unshift({id,...doc});
       const pr=lines.filter(l=>l.id&&trackedIt(l.id)).map(l=>[l.id,-l.qty]);if(pr.length)await adjStock(pr,"माल लौटाया · "+(p.supName||""));
       closeSheet();try{beep(true)}catch(x){}
-      toast("↩️ "+rs(total)+" का माल लौटाया दर्ज"+(st.refund==="due"?" · दुकान का बाकी घटा":st.refund==="cash"?" · नकद गल्ले में रखें":" · 177 MH के हिसाब में"));
-    }catch(err){toast("सेव नहीं हुआ — नेट देखकर दोबारा दबाएँ")}
+      toast("↩️ "+rs(total)+" का माल लौटाया दर्ज"+(st.refund==="due"?" · दुकान का बाकी घटा":st.refund==="cash"?" · नकद गल्ले में रखें":" · भैरव के हिसाब में"));
+    }catch(err){st.busy=0;toast("सेव नहीं हुआ — नेट देखकर दोबारा दबाएँ")}
   };
 };
 

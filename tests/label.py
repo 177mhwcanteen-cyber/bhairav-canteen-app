@@ -1,4 +1,4 @@
-"""177 MH कैंटीन — 🏷️ बारकोड छपाई की जाँच (डेमो, बिना Firebase):
+"""भैरव कैंटीन — 🏷️ बारकोड छपाई की जाँच (डेमो, बिना Firebase):
 बिलिंग का 🏷️ मोड → सामान दबाओ → संख्या → लिस्ट · स्कैन = +1 · खोज + Enter · लेबल टैब की लिस्ट · छापना ·
 हर डिज़ाइन × हर साइज़ × सब चालू/बंद → बारकोड कभी न कटे और OpenCV से पढ़ा जाए (थर्मल जैसा काला-सफ़ेद, कैमरे जैसा धुंधला)।
 उपयोग: python3 tests/label.py <www फ़ोल्डर> <स्क्रीनशॉट फ़ोल्डर>"""
@@ -57,7 +57,7 @@ async def main():
         await pg.click("#cats [data-tools]"); await pg.wait_for_timeout(150)  # चरण 4: औज़ार पहले खोलो
         chips = await pg.evaluate("[...document.querySelectorAll('#cats .chip')].slice(1,3).map(x=>x.textContent.trim())")
         assert "भाव" in chips[0] and "बारकोड" in chips[1], chips
-        await pg.click("[data-lblmode]"); await pg.wait_for_selector("#lblbar", state="visible", timeout=3000)
+        await pg.click("[data-lblmode]")
         assert await pg.is_visible("#lblbar"), "lblbar"
         await pg.screenshot(path=f"{SHOTS}/l1-mode.png")
         # टैप = +1 (बिक्री जैसा, कोई पॉपअप नहीं)
@@ -90,8 +90,9 @@ async def main():
         bar = await pg.evaluate("document.querySelector('#lblbar').innerHTML")
         assert "data-lblgo" in bar and "3·" in bar, bar
         # बंद करो → सामान फिर से बिल में
-        await pg.click("[data-lbloff]"); await pg.wait_for_selector("#lblbar", state="hidden", timeout=3000)
+        await pg.click("[data-lbloff]")
         assert await pg.is_hidden("#lblbar")
+        await pg.evaluate("S.settings.counter=S.items.filter(i=>mcat(i)==='mithai').map(i=>i.id);renderBill()")  # 🍬 01-12: काउंटर (मिठाई ग्रिड में सिर्फ़ काउंटर वाली)
         await pg.click(f'#grid [data-item="{ids[3]}"] .tile'); await pg.wait_for_timeout(150)
         print("billing label mode ok")
 
@@ -145,12 +146,12 @@ async def main():
         # ---------- 3) सेटिंग: डिज़ाइन, चालू/बंद ----------
         await pg.evaluate("S.tab='set';showTab()")
         await pg.wait_for_selector("#slDesign [data-slstyle]")
-        assert await pg.locator("#slDesign [data-slstyle]").count() == 6
-        await pg.fill("#slShop", "177 MH वेट कैंटीन"); await pg.dispatch_event("#slShop", "change")
+        assert await pg.locator("#slDesign [data-slstyle]").count() == 7  # 24-11: ⭐ व्यवस्थित (pro) नया
+        await pg.fill("#slShop", "भैरव कैंटीन"); await pg.dispatch_event("#slShop", "change")
         await pg.click('#slDesign [data-slstyle="band"]')
         await pg.check('[data-slshow="mrp"]'); await pg.check('[data-slshow="exp"]')
         assert await pg.evaluate("SL.cfg().style") == "band" and await pg.evaluate("SL.cfg().show.mrp") == 1
-        assert await pg.evaluate("SL.cfg().shop") == "177 MH वेट कैंटीन"
+        assert await pg.evaluate("SL.cfg().shop") == "भैरव कैंटीन"
         el = await pg.query_selector("#slDesign"); await el.screenshot(path=f"{SHOTS}/l4-settings.png")
         print("settings ok")
 
@@ -159,7 +160,7 @@ async def main():
         sets = {"none": {}, "all": {k: 1 for k in ["shop","name","price","mrp","size","code","brand","mfg","exp","digits","qr","extra","caps"]},
                 "nodigits": {"digits": 0}}
         bad = []
-        for st in ["classic", "band", "tag", "frame", "bigprice", "minimal"]:
+        for st in ["pro", "classic", "band", "tag", "frame", "bigprice", "minimal"]:
             for sz in ["50x25", "38x25", "40x30", "60x40", "100x50"]:
                 for sk, show in sets.items():
                     for code in codes:
@@ -184,10 +185,23 @@ async def main():
                             open(f"{SHOTS}/d-{st}-plain.png", "wb").write(base64.b64decode(r["png"]))
                             if decode(r["png"], blur=True, bc=r["bc"]).lstrip("0") != code.lstrip("0"): bad.append(("blur", st))
         assert not bad, bad[:12]
+        # ⭐ व्यवस्थित (24-11): 50×25 पर बारकोड की चौड़ाई वही (मॉड्यूल 3 — गन/कैमरा पहली बार पढ़े), पर ऊँचाई छोटी (बार+अंक ≤ 10 mm),
+        # भाव काले डिब्बे में (दाएँ ऊपर काला हिस्सा), सबसे नीचे धन्यवाद-लाइन बारकोड से नहीं टकराती
+        r = await pg.evaluate("""()=>{const c=SL.cfg();c.style='pro';c.extra='धन्यवाद · फिर पधारें';c.show={...c.show,shop:1,name:1,price:1,rack:1,digits:1,extra:1,mrp:1};
+          const cv=SL.canvasFor({id:'p',name:'NIHAR BADAM AMLA 240ML',sale:72,mrp:80,barcode:'8901030865275',rack:'6-11'},{},c,'50x25');
+          const x=cv.getContext('2d'),d=x.getImageData(0,0,cv.width,cv.height).data;let dark=0;
+          for(let y=cv._top-30;y<cv._top-6;y++)for(let xx=cv.width-90;xx<cv.width-30;xx++)if(d[(y*cv.width+xx)*4]<128)dark++;
+          let footInk=0;for(let y=cv._bc.y+cv._bc.h+1;y<cv.height-11;y++)for(let xx=24;xx<cv.width-24;xx++)if(d[(y*cv.width+xx)*4]<128)footInk++;
+          return {m:cv._bc.m,h:cv._bc.h,top:cv._top,by:cv._bc.y,dark,footInk,png:cv.toDataURL('image/png').split(',')[1],bc:cv._bc}}""")
+        assert r["m"] == 3 and r["h"] <= 80 and r["top"] <= r["by"], ("pro", r["m"], r["h"], r["top"], r["by"])
+        assert r["dark"] > 600 and r["footInk"] > 50, ("pro panel/foot", r["dark"], r["footInk"])
+        assert decode(r["png"], blur=True, bc=r["bc"]) == "8901030865275", "pro blur"
+        open(f"{SHOTS}/pro-50x25.png", "wb").write(base64.b64decode(r["png"]))
+        print("pro design ok")
         # सामान्य (पहले से चालू) सेटिंग में हर डिज़ाइन — देखने के लिए
-        for st in ["classic", "band", "tag", "frame", "bigprice", "minimal"]:
+        for st in ["pro", "classic", "band", "tag", "frame", "bigprice", "minimal"]:
             for sz in ["50x25", "38x25"]:
-                png = await pg.evaluate("""([st,sz])=>{const c={shop:'177 MH वेट कैंटीन · बाड़मेर',style:st,extra:'',show:{shop:1,name:1,price:1,mrp:0,size:0,code:0,brand:0,mfg:0,exp:0,digits:1,qr:0,extra:0,caps:0}};
+                png = await pg.evaluate("""([st,sz])=>{const c={shop:'भैरव कैंटीन · बाड़मेर',style:st,extra:'',show:{shop:1,name:1,price:1,mrp:0,size:0,code:0,brand:0,mfg:0,exp:0,digits:1,qr:0,extra:0,caps:0}};
                   return SL.canvasFor({id:'n',name:'Nihar Badam Amla 240ml',sale:72,mrp:80,barcode:'2000000100104'},{},c,sz).toDataURL('image/png').split(',')[1]}""", [st, sz])
                 open(f"{SHOTS}/def-{st}-{sz}.png", "wb").write(base64.b64decode(png))
         # QR भी पढ़ा जाए
@@ -209,6 +223,14 @@ async def main():
         h = await pg.eval_on_selector(".sl-ask", "e=>e.getBoundingClientRect().height"); assert h < 200, h
         await pg.screenshot(path=f"{SHOTS}/l5-ask.png"); await pg.click("[data-sladdq]")
         print("settings item 🏷️ ok")
+        # ---------- 6) 20-11: लेबल की बारीक सेटिंग मालिक से सब फोन पर (साथी के फोन का "उल्टा" काला लेबल न छापे) ----------
+        r = await pg.evaluate("""()=>{localStorage.setItem('se_linv','1');const o=S.settings.lblCfg;S.settings.lblCfg={se_linv:'0',se_lgap:'3'};
+          const cv=document.createElement('canvas');cv.width=16;cv.height=8;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,16,8);
+          const raw=atob(SE.tspl(cv,{wmm:2,hmm:1}));const i=raw.indexOf('BITMAP');const bm=raw.slice(raw.indexOf(',',raw.indexOf('0,',i+20))+1);
+          const out=[SE.lcfg('se_linv'),SE.lcfg('se_lgap'),/GAP 3 mm/.test(raw),raw.split('BITMAP 0,0,2,8,0,')[1].charCodeAt(0)];
+          S.settings.lblCfg=o;localStorage.removeItem('se_linv');return out}""")
+        assert r[0] == "0" and r[1] == "3" and r[2] and r[3] == 255, r   # सफ़ेद = 1 (TSPL), उल्टा नहीं
+        print("shared label cfg ok")
         await b.close()
     assert not errs, errs
     print("✅ लेबल टेस्ट पास")

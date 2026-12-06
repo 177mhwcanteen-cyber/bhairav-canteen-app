@@ -16,7 +16,10 @@ SON.save=async function(p){const c={...SON.cfg(),...p};S.settings={...(S.setting
   try{if(!S.demo&&S.db)await S.db.doc("settings/main").set({online:c},{merge:true})}catch(e){toast("सेव नहीं हुआ — सिर्फ़ विक्रम जी बदल सकते हैं");return}SON.publish(true)};
 
 /* ================= 📢 सार्वजनिक भाव-सूची (pub/rates) ================= */
-SON.inStock=it=>!it.track?1:((+(S.pstock&&S.pstock[it.id]&&S.pstock[it.id].qty)||0)>0?1:0);
+SON.inStock=it=>{const q=id=>+(S.pstock&&S.pstock[id]&&S.pstock[id].qty)||0;
+  /* 23-11: पैकेट वाला सामान — पीस वाले में कम से कम एक पैकेट जितने पीस हों तभी "स्टॉक में" */
+  if(!it.track&&it.packOf&&+it.perPack>0){const pa=typeof item==="function"?item(it.packOf):null;if(pa&&pa.track)return q(pa.id)>=+it.perPack||q(it.id)>0?1:0}/* पैकेट की अपनी गिनती हो तब भी "स्टॉक में" */
+  return !it.track?1:(q(it.id)>0?1:0)};
 SON.list=function(){const top=S.top7||{};
   return S.items.filter(i=>i.active!==false&&!i.virtual&&!i.pending&&!i.noOnline&&num(i.sale)>0&&i.id!=="xyz"&&!(typeof isTob==="function"&&isTob(i))&&!i.secret&&i.sub!=="tob")
     .map(i=>{const ps=SE.photoSrc(i);const o={id:i.id,n:SE.capNm(i.short||i.name),u:i.unit||"pc",s:num(i.sale),c:i.cat||"",k:SON.inStock(i)};
@@ -24,7 +27,8 @@ SON.list=function(){const top=S.top7||{};
       if(ps&&!/^data:/.test(ps))o.p=ps;if(i.emoji)o.em=i.emoji;if(num(i.hue))o.h=num(i.hue);if(i.size)o.sz=String(i.size).slice(0,16);if(top[i.id])o.t=Math.round(top[i.id]);return o})};
 SON.publish=async function(force){if(S.demo||!S.db||!(S.isOwner||S.uid))return;
   const c=SON.cfg(),L=SON.list(),cfg={...c,phone:String(S.settings.ownerPh||S.settings.shopPh||"").replace(/\D/g,"").slice(-10),upi:typeof upiId==="function"?upiId():""};
-  const h=JSON.stringify([cfg,L]).length+":"+JSON.stringify(L.map(i=>[i.id,i.s,i.k,i.p||"",i.m||0])).replace(/[^0-9a-z]/gi,"").slice(-4000);
+  /* 23-11: पूरी सूची की छाप (पहले सिर्फ़ आख़िरी 4000 अक्षर — शुरू के सामान का भाव/स्टॉक बदले तो 6 घंटे तक ग्राहक-पेज पर पुराना भाव) */
+  const h=(s=>{let a=0x811c9dc5,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=(Math.imul(b,33)+c)>>>0}return s.length+":"+a.toString(36)+b.toString(36)})(JSON.stringify([cfg,L]));
   if(!force&&LSx.get("son_h")===h&&Date.now()-(+LSx.get("son_t")||0)<6*3600e3)return;
   try{await S.db.collection("pub").doc("rates").set({type:"rates",items:L,cfg,ts:Date.now(),phone:cfg.phone});LSx.set("son_h",h);LSx.set("son_t",String(Date.now()))}catch(e){}};
 /* 📸 ग्राहक-पेज की फोटो: pub/phx {n,v} + pub/ph_<k> {m:{id:112px JPEG}} — 40-40 के टुकड़े, सिर्फ़ सार्वजनिक सूची वाले सामान */
@@ -45,12 +49,12 @@ SON.pehList=function(){const tob=i=>(typeof isTob==="function"&&isTob(i))||!!i.s
     .map(i=>{const o={id:i.id,b:String(i.barcode),n:SE.capNm(i.name)};const ps=SE.photoSrc(i);
       [["short","sh"],["hi","hi"],["brand","br"],["size","sz"],["cat","c"],["sub","sb"],["unit","u"],["emoji","em"]].forEach(([k,j])=>{if(i[k])o[j]=String(i[k]).slice(0,60)});
       [["mrp","m"],["sale","s"],["perPack","pp"],["packMrp","pm"],["ctn","ct"]].forEach(([k,j])=>{if(num(i[k])>0)o[j]=num(i[k])});
-      if(ps&&/^https?:|^p\//.test(ps))o.p=ps.replace(/^p\//,"https://177mhwcanteen-cyber.github.io/177-MH-/p/");return o})};
-SON.publishPehchan=async function(force){if(((window.SE_CONFIG||{}).org||"mh177")!=="mh177")return;/* 🏢 सिर्फ़ 177 MH की सूची छपती है */if(S.demo||!S.db||!S.isOwner||SON._pk)return;
+      if(ps&&/^https?:|^p\//.test(ps))o.p=ps.replace(/^p\//,"https://177mhwcanteen-cyber.github.io/bhairav-canteen-app/p/");return o})};
+SON.publishPehchan=async function(force){if(S.demo||!S.db||!S.isOwner||SON._pk)return;
   const L=SON.pehList(),h=L.length+":"+JSON.stringify(L.map(i=>[i.b,i.n,i.s||0,i.m||0,i.p||""])).replace(/[^0-9a-z]/gi,"").slice(-3000);
   if(!force&&LSx.get("son_pk")===h&&Date.now()-(+LSx.get("son_pkt")||0)<12*3600e3)return;SON._pk=1;
   try{const n=Math.ceil(L.length/300);for(let k=0;k<n;k++)await S.db.collection("pub").doc("pk_"+k).set({items:L.slice(k*300,k*300+300),ts:Date.now()});
-    await S.db.collection("pub").doc("pkx").set({n,v:String(Date.now()),count:L.length,ts:Date.now(),org:"mh177"});LSx.set("son_pk",h);LSx.set("son_pkt",String(Date.now()))}catch(e){}finally{SON._pk=0}};
+    await S.db.collection("pub").doc("pkx").set({n,v:String(Date.now()),count:L.length,ts:Date.now(),org:(window.SE_CONFIG||{}).org||"mh177"});LSx.set("son_pk",h);LSx.set("son_pkt",String(Date.now()))}catch(e){}finally{SON._pk=0}};
 /* पुराना SX.pubRates भी अब यही (तम्बाकू वाली गलती पूरी तरह बंद) */
 if(window.SX)SX.pubRates=SON.publish;
 
@@ -58,16 +62,16 @@ if(window.SX)SX.pubRates=SON.publish;
 const ACTIVE=["new","billing","acc","pack","out"];
 SON.parse=function(o){const n=String(o.note||"");if(!n.includes("¦"))return {note:n};const [meta,rest]=n.split("¦");const p=meta.split("|");const r={note:rest||""};
   p.forEach(x=>{if(x==="🛵")r.mode="d";else if(x==="🏪")r.mode="p";else if(x==="💵")r.pay="नकद";else if(x==="📱")r.pay="UPI";else if(x.startsWith("⏰"))r.when=x.slice(1).trim();else if(x.startsWith("📍"))r.ll=x.slice(2);else if(x.startsWith("☎️"))r.alt=x.slice(2).replace(/\D/g,"");else if(x.startsWith("₹"))r.total=num(x.slice(1));else if(x.startsWith("🎟")){const m=x.slice(2).split("-₹");r.cpn=m[0];r.cpnOff=num(m[1])}else if(x.startsWith("🏬"))r.store=x.slice(2).trim();else if(x.startsWith("🧺"))r.grp=x.slice(2).trim()});return r};
-/* 🛍️ तीन दुकानें एक पेज पर (11-11-2026): 🛒 177 MH (यही) · 🥬 सब्ज़ी एक्सप्रेस · 🍛 मारवाड़ रसोई — हर दुकान का अलग ऑर्डर/बिल */
-SON.STORES={mh:{i:"🛒",n:"177 वेट कैंटीन"},sabji:{i:"🥬",n:"सब्ज़ी एक्सप्रेस",ph:""},rasoi:{i:"🍛",n:"मारवाड़ रसोई",ph:"8696283600"}};
+/* 🛍️ तीन दुकानें एक पेज पर (11-11-2026): 🛒 भैरव (यही) · 🥬 सब्ज़ी एक्सप्रेस · 🍛 मारवाड़ रसोई — हर दुकान का अलग ऑर्डर/बिल */
+SON.STORES={mh:{i:"🛒",n:"भैरव कैंटीन"},sabji:{i:"🥬",n:"सब्ज़ी एक्सप्रेस",ph:"6367183480"},rasoi:{i:"🍛",n:"मारवाड़ रसोई",ph:"8696283600"}};
 SON.storeOf=o=>{const s=String(o.src||"");return s.startsWith("web2:")?s.slice(5):(SON.parse(o).store||"mh")};
 SON.storePh=k=>{const c=((SON.cfg().stores||{})[k])||{};return String(c.ph||(SON.STORES[k]||{}).ph||"").replace(/\D/g,"").slice(-10)};
 SON.storeText=function(o){const p=SON.parse(o),k=SON.storeOf(o),st=SON.STORES[k]||{n:k};const items=(o.items||[]).map((x,i)=>`${i+1}. ${SE.capNm(x.n)} — *${fq(num(x.q),x.u||"pc")}*${num(x.s)?" × ₹"+num(x.s):""}`).join("\n");
   const est=p.total||(o.items||[]).reduce((a,x)=>a+num(x.q)*num(x.s),0);
-  return `🛵 *नया ऑर्डर — ${st.n}*\n👤 ${o.name||"ग्राहक"} · 📞 ${o.phone||""}${p.alt?" / "+p.alt:""}\n${p.mode==="p"?"🏪 दुकान से लेंगे":"📍 "+(o.addr||"")}${p.ll?"\n🗺️ https://maps.google.com/?q="+p.ll:""}\n⏰ ${p.when||"अभी"} · ${p.pay==="UPI"?"📱 UPI":"💵 नकद"}\n\n${items}\n\n💰 लगभग ₹${Math.round(est)}${p.note?"\n📝 "+p.note:""}\n— 177 वेट कैंटीन ऑनलाइन (${new Date(num(o.ts)||Date.now()).toLocaleTimeString("hi-IN",{hour:"numeric",minute:"2-digit"})})`};
+  return `🛵 *नया ऑर्डर — ${st.n}*\n👤 ${o.name||"ग्राहक"} · 📞 ${o.phone||""}${p.alt?" / "+p.alt:""}\n${p.mode==="p"?"🏪 दुकान से लेंगे":"📍 "+(o.addr||"")}${p.ll?"\n🗺️ https://maps.google.com/?q="+p.ll:""}\n⏰ ${p.when||"अभी"} · ${p.pay==="UPI"?"📱 UPI":"💵 नकद"}\n\n${items}\n\n💰 लगभग ₹${Math.round(est)}${p.note?"\n📝 "+p.note:""}\n— भैरव कैंटीन ऑनलाइन (${new Date(num(o.ts)||Date.now()).toLocaleTimeString("hi-IN",{hour:"numeric",minute:"2-digit"})})`};
 SON.billText=function(o){const p=SON.parse(o),k=SON.storeOf(o),st=SON.STORES[k]||{n:k};const L=(o.items||[]).map(x=>`${SE.capNm(x.n)} ${fq(num(x.q),x.u||"pc")} = ₹${Math.round(num(x.q)*num(x.s)*100)/100}`).join("\n");
   const sub=(o.items||[]).reduce((a,x)=>a+num(x.q)*num(x.s),0),tot=p.total||sub;
-  return `🧾 *${st.n}* — बिल\n${o.name||""} जी\n\n${L}\n\nसामान ₹${Math.round(sub*100)/100}${tot>sub+0.5?"\nडिलीवरी ₹"+Math.round(tot-sub):""}\n*कुल ₹${Math.round(tot)}*\n🙏 धन्यवाद — 177 वेट कैंटीन ऑनलाइन`};
+  return `🧾 *${st.n}* — बिल\n${o.name||""} जी\n\n${L}\n\nसामान ₹${Math.round(sub*100)/100}${tot>sub+0.5?"\nडिलीवरी ₹"+Math.round(tot-sub):""}\n*कुल ₹${Math.round(tot)}*\n🙏 धन्यवाद — भैरव कैंटीन ऑनलाइन`};
 const ST={new:["🆕","नया"],billing:["🧾","बिल बन रहा"],acc:["✓","स्वीकार"],pack:["📦","पैक"],out:["🛵","रास्ते में"],done:["✅","पहुँचा"],cancel:["✕","रद्द"]};
 SON.accts=[];
 SON.watch=function(){if(S.demo||!S.db||SON._un)return;
@@ -96,7 +100,7 @@ SON.step=async function(id,st,extra){extra=extra||{};const o=(SX.orders||[]).fin
   const stamp=["acc","out","done","cancel"].includes(st)?{[st+"Ts"]:Date.now(),[st+"Uid"]:S.uid||"",...(loc?{[st+"Loc"]:loc}:{})}:{};
   try{if(!S.demo&&S.db){await S.db.collection("orders").doc(id).update({status:st,dts:Date.now(),byName:biller()||"",...stamp,...(etaTs?{etaTs}:{}),...(extra.rider?{rider:extra.rider}:{}),...(extra.billNo?{billNo:extra.billNo}:{}),...(extra.reason?{reason:extra.reason}:{})});
       const pp=window.SA&&SA.points&&o.phone?SA.points(String(o.phone).replace(/\D/g,"").slice(-10)):null;/* 🎁 ग्राहक को उसके पॉइंट दिखें (सिर्फ़ गिनती) */
-      await S.db.collection("pub").doc("ot_"+id).set({st:pubSt,ts:Date.now(),by,...(pp?{pts:pp.left,ptsPer:+((S.settings&&S.settings.pts&&S.settings.pts.per)||100)}:{}),...(etaTs?{eta:etaTs}:{}),...(msg?{msg}:{}),...(extra.billNo?{billNo:extra.billNo}:{})},{merge:true})}}
+      await S.db.collection("pub").doc("ot_"+id).set({st:pubSt,ts:Date.now(),by,...(pp?{pts:pp.left,ptsPer:+((S.settings&&S.settings.pts&&S.settings.pts.per)||100)}:{}),...(etaTs?{eta:etaTs}:{}),msg:msg||""/* 23-11: पुराना संदेश ("being packed") अगले कदम पर न दिखे */,...(extra.billNo?{billNo:extra.billNo}:{})},{merge:true})}}
   catch(e){toast("नहीं हुआ: "+(e.code||e.message||""));return false}
   toast(({acc:"✓ ऑर्डर स्वीकार — ग्राहक को दिख रहा",pack:"📦 पैक हो रहा",out:"🛵 रास्ते में",done:"✅ ऑर्डर पूरा",cancel:"✕ रद्द"})[st]||"✓");return true};
 if(window.SX)SX.orderSet=(id,status,extra)=>SON.step(id,status,extra);
@@ -124,8 +128,8 @@ SON.sheet=function(){if(window.SRG)SRG.silence();const L=SX.orders||[];const lin
   <div class="son-ft"><button class="big ghost" data-srgopen>🔔 घंटी</button><button class="big ghost" data-sxolink>🔗 लिंक भेजें</button><button class="big ghost" data-sonqr>📲 QR कार्ड</button></div>
   <p class="note" style="text-align:center;margin:6px 0 0">${esc(link)}</p></div></div>`};
 document.addEventListener("click",async e=>{const t=e.target;let b;
-  if((b=t.closest("[data-sona]"))){b.disabled=true;await SON.step(b.dataset.sona,"acc",{mins:+b.dataset.mins});SON.alarm();return}
-  if((b=t.closest("[data-sonst]"))){b.disabled=true;await SON.step(b.dataset.id,b.dataset.sonst);return}
+  if((b=t.closest("[data-sona]"))){b.disabled=true;const ok=await SON.step(b.dataset.sona,"acc",{mins:+b.dataset.mins});if(!ok)b.disabled=false;/* 23-11: नेट न हो तो बटन फिर दबे */SON.alarm();return}
+  if((b=t.closest("[data-sonst]"))){b.disabled=true;const ok=await SON.step(b.dataset.id,b.dataset.sonst);if(!ok)b.disabled=false;return}
   if((b=t.closest("[data-sonout]"))){const r=prompt("कौन ले जा रहा है? (नाम)",LSx.get("son_rider")||String(biller()||"").split(/\s+/)[0]);if(r===null)return;LSx.set("son_rider",r.trim());await SON.step(b.dataset.sonout,"out",{rider:r.trim().slice(0,20)});return}
   if((b=t.closest("[data-sonx]"))){const r=prompt("रद्द क्यों? (ग्राहक को अंग्रेज़ी में दिखेगा)","Item out of stock");if(r===null)return;await SON.step(b.dataset.sonx,"cancel",{reason:r.slice(0,60),msg:r.slice(0,60)});return}
   if((b=t.closest("[data-sonstore]"))){const k=b.dataset.sonstore,st={...(SON.cfg().stores||{})};st[k]={...(st[k]||{}),on:(st[k]||{}).on===false};SON.save({stores:st});try{renderSettings()}catch(x){}return}
@@ -158,7 +162,7 @@ SON.qrCanvas=async function(){const link=SON.link(),W=1240,H=1748,c=document.cre
   x.fillStyle="#fffdf5";x.fillRect(0,0,W,H);
   x.fillStyle="#f8cb46";x.fillRect(0,0,W,400);x.fillStyle="#0c831f";x.fillRect(0,400,W,16);
   try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src="icon.png"});x.save();rr(W/2-70,40,140,140,30);x.clip();x.drawImage(im,W/2-70,40,140,140);x.restore()}catch(e){}
-  ctr("Bhairav Canteen",262,F(800,92),"#1a1a1a");ctr("Jasai, Barmer",330,F(700,40),"#3b3b2f");ctr("किराना · फास्ट फूड · मिठाई",385,F(700,38),"#3b3b2f");
+  ctr("Bhairav Canteen",262,F(800,92),"#1a1a1a");ctr("Barmer",330,F(700,40),"#3b3b2f");ctr("वेट कैंटीन",385,F(700,38),"#3b3b2f");
   ctr("घर बैठे ऑर्डर करें",520,F(800,96),"#0a6b19");ctr("Scan · Order · Get it at your door 🛵",590,F(700,44),"#14181c");
   x.fillStyle="#fff";x.strokeStyle="#0c831f";x.lineWidth=10;rr(W/2-410,640,820,820,48);x.fill();x.stroke();
   let m=null;try{const q=new QRCode(document.createElement("div"),{text:link,width:64,height:64,correctLevel:QRCode.CorrectLevel?QRCode.CorrectLevel.H:2});m=q&&q._oQRCode}catch(e){}
@@ -176,7 +180,7 @@ SON.qrSheet=async function(){toast("📲 QR कार्ड बन रहा ह
     <p class="note">इसे छपवाकर हर घर/क्वार्टर पर लगाएँ — ग्राहक कैमरे से स्कैन करके सीधा ऑर्डर पेज खोलेगा। आकार A6 (पोस्टकार्ड) — A4 पर 4 भी छप सकते हैं।</p>
     <div class="row2" style="margin:0"><button class="big" data-sonqrsh="share">📤 WhatsApp / शेयर</button><button class="big ghost" data-sonqrsh="save">⬇️ फोटो सेव</button></div></div></div>`;
   $("#sheet").onclick=e=>{if(e.target.matches("[data-close]")||e.target.closest(".x[data-close]"))closeSheet()}};
-SON.qrShare=async function(how){const c=SON._qr||await SON.qrCanvas(),name="BHAIRAV_Order_QR.png",txt="🛵 Bhairav Canteen — घर बैठे ऑर्डर करें: "+SON.link();
+SON.qrShare=async function(how){const c=SON._qr||await SON.qrCanvas(),name="MH177_Order_QR.png",txt="🛵 Bhairav Canteen — घर बैठे ऑर्डर करें: "+SON.link();
   try{if(window.SENative&&SENative.isNative){await SENative.BtPrinter.shareBytes({name,data:c.toDataURL("image/png").split(",")[1],mime:"image/png"});return}
     const blob=await new Promise(r=>c.toBlob(r,"image/png")),f=new File([blob],name,{type:"image/png"});
     if(how==="share"&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}
@@ -268,7 +272,3 @@ const css=document.createElement("style");css.textContent=`
 /* बदलाव पर अपने-आप दोबारा भेजो (हर 2 मिनट जाँच — सिर्फ़ बदला हो तब) */
 setInterval(()=>{try{if(typeof S!=="undefined"&&S.db&&!S.demo&&S.items&&S.items.length){SON.publish(false);SON.publishPhotos(false);SON.publishPehchan(false)}}catch(e){}},120000);
 })();
-
-/* 🚫 ऑनलाइन दुकान बंद (config.js → online:false): भैरव में सिर्फ़ काउंटर पर बिक्री — न सेटिंग का कार्ड, न भाव छपना, न ऑर्डर सुनना */
-if(window.SE_CONFIG&&SE_CONFIG.online===false&&window.SON){const N=window.SON;N.off=true;N.settingsHTML=()=>"";["publish","publishPhotos","publishPehchan","watch","alarm","sheet","qrSheet"].forEach(k=>{N[k]=async()=>{}});N.list=()=>[];
-  try{const st=document.createElement("style");st.textContent="[data-sxolink],[data-noonline],#sxOrd{display:none!important}";document.head.appendChild(st)}catch(e){}}

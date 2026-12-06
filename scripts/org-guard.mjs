@@ -1,10 +1,10 @@
 // 🏢 संस्था-पहरा (build से पहले, CI में भी): इस रिपो में सिर्फ़ इसी संस्था का डेटा रहे।
-// 177 MH (रिपो 177-MH-) = org "mh177" + Firebase "mh177-canteen" · भैरव (रिपो bhairav-canteen-app) = org "bhairav" + Firebase "bhairav-canteen"
+// भैरव (रिपो 177-MH-) = org "mh177" + Firebase "mh177-canteen" · भैरव (रिपो bhairav-canteen-app) = org "bhairav" + Firebase "bhairav-canteen"
 // कुछ भी मेल न खाए तो build रुक जाता है — कुछ भी फ़ोन तक नहीं पहुँचता।
 import fs from "node:fs";
 import path from "node:path";
 const ORGS = {
-  mh177: { fb: "mh177-canteen", repo: /177-MH-/i, name: "177 MH" },
+  mh177: { fb: "mh177-canteen", repo: /177-MH-/i, name: "भैरव" },
   bhairav: { fb: "bhairav-canteen", repo: /bhairav-canteen-app/i, name: "भैरव" },
 };
 export function orgGuard(R) {
@@ -27,11 +27,6 @@ export function orgGuard(R) {
     const j = JSON.parse(fs.readFileSync(path.join(D, f), "utf8"));
     if ((j.org || "mh177") !== org) bad.push(`data/items/${f} का org ${j.org || "(नहीं)"} ≠ ${org}`);
   }
-  // 🗂️ pehchan-mh.json (177 MH की पहचान-सूची, विक्रम जी 17-11-2026) में सिर्फ़ पहचान — भाव/स्टॉक/सप्लायर/गुप्त कोड कभी नहीं
-  const pm = path.join(W, "pehchan-mh.json");
-  if (fs.existsSync(pm)) { const j = JSON.parse(fs.readFileSync(pm, "utf8"));
-    for (const x of j.items || []) for (const k of ["cost", "sale", "oldSale", "rack", "xloc", "open", "supplier", "mfr", "secret", "code", "stock", "batch"])
-      if (k in x) { bad.push(`pehchan-mh.json में "${k}" (सिर्फ़ पहचान रखनी है): ${x.bill}`); break } }
   // दूसरी संस्था का Firebase नाम web/ के किसी डेटा/कोड में न हो
   for (const [k, o] of Object.entries(ORGS)) if (k !== org) {
     for (const f of fs.readdirSync(W).filter(f => /\.(js|json|html)$/.test(f)))
@@ -43,7 +38,7 @@ export function orgGuard(R) {
     if (s.isDirectory()) { walk(a); continue }
     tot += s.size;
     if (s.size > 20 * 1024 * 1024) bad.push(`बहुत बड़ी फ़ाइल: ${path.relative(R, a)} (${Math.round(s.size / 1048576)} MB)`);
-    if ((a.includes(path.sep + "p" + path.sep) || a.includes(path.sep + "pm" + path.sep)) && f.endsWith(".jpg") && s.size > 24 * 1024) bad.push(`फोटो 20 KB से बड़ी: ${path.relative(R, a)}`);
+    if (a.includes(path.sep + "p" + path.sep) && f.endsWith(".jpg") && s.size > 24 * 1024) bad.push(`फोटो 20 KB से बड़ी: ${path.relative(R, a)}`);
   } })(W);
   if (tot > 800 * 1024 * 1024) bad.push(`web/ कुल ${Math.round(tot / 1048576)} MB — GitHub Pages की 1 GB सीमा के पास`);
   if (bad.length) { console.error("⛔ संस्था/सीमा पहरा:\n  " + bad.join("\n  ")); process.exit(1) }

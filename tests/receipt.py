@@ -1,4 +1,4 @@
-"""177 MH कैंटीन — 🧾 बिल छपाई की जाँच (डेमो, बिना Firebase):
+"""भैरव कैंटीन — 🧾 बिल छपाई की जाँच (डेमो, बिना Firebase):
 5 थीम × 3 चौड़ाई (58/80mm/4 इंच) × (सब चालू / कम से कम / बड़े अक्षर) → बिना गलती बने, किनारे पर कुछ न कटे,
 QR पढ़ा जाए, तम्बाकू का असली नाम कभी न छपे, सेटिंग बदलने पर तुरंत लागू हो।
 उपयोग: python3 tests/receipt.py <www फ़ोल्डर> <स्क्रीनशॉट फ़ोल्डर>"""
@@ -60,9 +60,9 @@ async def main():
         h1 = await pg.evaluate("document.getElementById('rcPrev').height")
         assert h1 < h0, (h0, h1)
         await pg.uncheck('[data-rcshow="delivery"]'); await pg.check('[data-rcshow="count"]')
-        await pg.fill('[data-rcf="shop"]', "177 MH वेट कैंटीन"); await pg.dispatch_event('[data-rcf="shop"]', "change")
+        await pg.fill('[data-rcf="shop"]', "भैरव कैंटीन"); await pg.dispatch_event('[data-rcf="shop"]', "change")
         c = await pg.evaluate("SRc.cfg()")
-        assert c["theme"] == "compact" and c["show"]["delivery"] == 0 and c["show"]["count"] == 1 and c["shop"] == "177 MH वेट कैंटीन", c
+        assert c["theme"] == "compact" and c["show"]["delivery"] == 0 and c["show"]["count"] == 1 and c["shop"] == "भैरव कैंटीन", c
         el = await pg.query_selector("#rcDesign"); await el.screenshot(path=f"{SHOTS}/r-settings.png")
         # असली छपाई वाला रास्ता (SE.receiptCanvas) भी नई थीम ले
         hh = await pg.evaluate("(()=>{const {b,o}=SRc.sample();return SE.receiptCanvas(b,o,384).height})()")

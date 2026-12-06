@@ -1,4 +1,4 @@
-"""177 MH कैंटीन — 💵 गल्ला-प्रबंधन + 🪙 खुले का डिब्बा + 🚫 बिना स्टॉक बिक्री + 📦 कार्टून खरीद + 🔢 4 अंक कोड + 🧮 बिल पर गिनती + 📋 खरीद-नकल
+"""भैरव कैंटीन — 💵 गल्ला-प्रबंधन + 🪙 खुले का डिब्बा + 🚫 बिना स्टॉक बिक्री + 📦 कार्टून खरीद + 🔢 4 अंक कोड + 🧮 बिल पर गिनती + 📋 खरीद-नकल
 उपयोग: python3 tests/galla.py <www फ़ोल्डर> <स्क्रीनशॉट फ़ोल्डर>"""
 import asyncio, os, sys, json, threading, http.server, functools
 from playwright.async_api import async_playwright
@@ -112,6 +112,49 @@ async def main():
         await pg.evaluate("S.purch=[{id:'p1',date:today(),ts:Date.now(),supName:'X',total:2400,byName:'मनोहर जी',lines:[{id:'"+pid+"',name:'Y',qty:120,rate:20,amt:2400,unit:'pc',ctn:{n:5,per:24,rm:'ctn',r:480}}]}]")
         j = json.loads(await pg.evaluate("SKJ.appCode(7)"))
         assert j["app"] == "mh177-appbuys" and j["org"] == await pg.evaluate("SE.org") and j["n"] >= 1 and j["buys"][0]["ln"][0]["c"]["per"] == 24, j
+
+        # ⏰ 20-11: हर घंटे की गिनती — खाने, छूटे घंटे, ग्राफ़ (कल की तारीख़ = सब घंटे बीत चुके)
+        r = await pg.evaluate("""()=>{const y=new Date();y.setDate(y.getDate()-1);const at=h=>{const d=new Date(y);d.setHours(h,10,0,0);return d.getTime()};
+          const keep=[S.galla,S.billsDate];S.billsDate=today(y);
+          S.galla=[{id:'a',kind:'open',total:500,ts:at(7),byName:'दिनेश जी'},{id:'b',kind:'count',total:800,ts:at(8),byName:'दिनेश जी'},{id:'c',kind:'count',total:700,ts:at(10),byName:'दिनेश जी'},{id:'d',kind:'close',total:2000,ts:at(21),byName:'दिनेश जी'}];
+          const sl=SG.slots(),g=SG.graphHTML(true),ln=SG.ownerLine();[S.galla,S.billsDate]=keep;
+          return [sl.length,sl.filter(x=>x.st==='ok').length,sl.filter(x=>x.st==='miss').map(x=>x.h),g.includes('<svg')&&g.includes('+300')&&g.includes('-100'),ln.includes('छूटी')]}""")
+        assert r[0] == 15 and r[1] == 4 and r[2][:2] == [9, 11] and len(r[2]) == 11 and r[3] and r[4], r
+        await pg.evaluate("S.tab='day';showTab()"); await pg.wait_for_timeout(300)
+        await pg.screenshot(path=f"{SHOTS}/5-hourly.png", full_page=True)
+        print("hourly galla ok")
+        # 📊 02-12: पहरा-लॉग + ECharts पहरा-चार्ट (मालिक) — कल: 8 बजे घंटी→12 मि. में गिनती, 10 बजे 2 बार टाला→45 मि., 9 बजे छूटा
+        r = await pg.evaluate("""()=>{const y=new Date();y.setDate(y.getDate()-1);const d=today(y),at=(h,m)=>{const x=new Date(y);x.setHours(h,m,0,0);return x.getTime()};
+          const log=[{ev:'ring',h:8,ts:at(8,5)},{ev:'ring',h:9,ts:at(9,5)},{ev:'ring',h:10,ts:at(10,0)},{ev:'snz',h:10,ts:at(10,1)},{ev:'snz',h:10,ts:at(10,21)}];
+          const cnt=[{ts:at(7,10),amt:500},{ts:at(8,17),amt:800},{ts:at(10,45),amt:700}];
+          const R=GTK.rows(d,log,cnt,[7,8,9,10]),s=GTK.sum(R);return [R.map(x=>x.st),R.map(x=>x.delay),R[2].rings,R[3].snz,s.pct,s.snz]}""")
+        assert r[0] == ["self", "late", "miss", "vlate"] and r[1] == [0, 12, None, 45] and r[3] == 2 and r[4] == 25 and r[5] == 2, r
+        await pg.evaluate("S.isOwner=true;S.tab='day';showTab()"); await pg.wait_for_timeout(1800)
+        if await pg.locator(".gtk-card").count():
+            assert await pg.locator(".gtk-card .gtk-ch canvas").count() >= 1, "ECharts चार्ट नहीं बना"
+            await pg.evaluate("document.querySelector('.gtk-card').scrollIntoView()"); await pg.wait_for_timeout(300); await pg.screenshot(path=f"{SHOTS}/6-gtk.png")
+        # घंटी की पट्टी: "20 मिनट बाद" + लॉग में ring/snz
+        await pg.evaluate("S.isOwner=false")
+        print("gtk chart ok")
+        # ⏳ 06-12: साथी के फोन पर "20 मिनट बाद" = नाम के पास उल्टी गिनती + APK को gSnz; हर बार अलग धुन; मालिक पर कुछ नहीं
+        r = await pg.evaluate("""async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));const o={};const played=[];const kp=SRG.play;SRG.play=t=>played.push(t);
+          document.querySelectorAll('.sgnag').forEach(x=>x.remove());S.demo=false;
+          const ks=Object.keys(localStorage).filter(k=>k.startsWith('sg_snz_'));ks.forEach(k=>localStorage.removeItem(k));
+          const st0=SG.state;SG.state=()=>({open:null,close:null,last:null,L:[]});const bl=window.biller;
+          o.n1=SG.nag();document.getElementById('sgNag')&&document.getElementById('sgNag').remove();ks.forEach(k=>localStorage.removeItem(k));Object.keys(localStorage).filter(k=>k.startsWith('sg_snz_')).forEach(k=>localStorage.removeItem(k));
+          o.n2=SG.nag();o.tones=played.slice();o.top=(document.querySelector('#sgNag span')||{}).textContent||'';
+          document.querySelector('[data-sgnag="later"]').click();await W(1200);const cd=document.getElementById('sgCd');o.cd=cd?cd.textContent:'';
+          o.g=SRG.gOpts();o.gs=o.g.gSnz&&o.g.gSnz>Date.now()+19*60000;
+          localStorage.setItem('sg_cd',String(Date.now()+60000));SG.cdDraw();o.hot=document.getElementById('sgCd').classList.contains('hot');
+          S.isOwner=true;SG.cdDraw();o.own=!!document.getElementById('sgCd');o.ownG=SRG.gOpts().gOn;S.isOwner=false;
+          localStorage.setItem('sg_cd','0');SG._cdOn=false;SG.cdDraw();o.gone=!document.getElementById('sgCd');
+          SG.state=st0;SRG.play=kp;S.demo=false;document.querySelectorAll('.sgnag').forEach(x=>x.remove());return o}""")
+        print(r)
+        assert r["n1"] and r["n2"] and len(r["tones"]) == 2 and r["tones"][0] != r["tones"][1], r
+        assert "19:5" in r["cd"] and r["gs"] and r["hot"] and not r["own"] and r["ownG"] is False and r["gone"], r
+        await pg.evaluate("S.tab='bill';showTab();localStorage.setItem('sg_cd',String(Date.now()+SG.CD-30000));SG.cdDraw()");await pg.wait_for_timeout(600)
+        await pg.screenshot(path=f"{SHOTS}/7-cd.png",clip={"x":0,"y":0,"width":400,"height":140})
+        await pg.evaluate("localStorage.setItem('sg_cd','0');SG._cdOn=false;SG.cdDraw()")
     srv.shutdown()
     assert not errs, errs
     print("✅ गल्ला-प्रबंधन टेस्ट पास")

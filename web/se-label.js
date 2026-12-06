@@ -19,9 +19,9 @@ const fmtP=n=>{n=Math.round(n*100)/100;return Number.isInteger(n)?String(n):n.to
 const sd=s=>{if(!s)return "";const p=String(s).split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0].slice(2):String(s)};
 
 /* ================= सेटिंग (settings/main.lbl — सब फोन पर एक जैसी) ================= */
-const STYLES=[["classic","क्लासिक"],["band","काली पट्टी"],["tag","प्राइस टैग"],["frame","फ्रेम"],["bigprice","बड़ा भाव"],["minimal","सादा"]];
+const STYLES=[["pro","⭐ व्यवस्थित"],["classic","क्लासिक"],["band","काली पट्टी"],["tag","प्राइस टैग"],["frame","फ्रेम"],["bigprice","बड़ा भाव"],["minimal","सादा"]];
 const SHOW=[["shop","🏪 दुकान का नाम"],["name","📝 सामान का नाम"],["price","₹ भाव"],["rack","📍 रैक-खाना"],["mrp","MRP (कटा हुआ)"],["size","⚖️ मात्रा / ml"],["code","# सामान कोड"],["brand","🏭 कंपनी का नाम"],["mfg","📅 पैकिंग तारीख"],["exp","⏳ एक्सपायरी"],["digits","🔢 बारकोड के अंक"],["qr","📱 QR कोड भी"],["extra","💬 नीचे की लाइन"],["caps","🔠 नाम CAPITAL में"]];
-const DEF={shop:"भैरव वेट कैंटीन · जसाई",style:"classic",extra:"धन्यवाद · फिर पधारें",
+const DEF={shop:"भैरव कैंटीन · जसाई",style:"pro",extra:"धन्यवाद · फिर पधारें",
   show:{shop:1,name:1,price:1,rack:1,mrp:0,size:0,code:0,brand:0,mfg:0,exp:0,digits:1,qr:0,extra:0,caps:0}};
 SL.STYLES=STYLES;SL.SHOW=SHOW;
 SL.cfg=function(){const s=(S.settings&&S.settings.lbl)||{};return {...DEF,...s,show:{...DEF.show,...(s.show||{})}}};
@@ -111,6 +111,80 @@ SL.draw=function(d,cfg,sk){
       const col=[];if(brand)col.push({t:[brand],p:.22,w:600});if(name){const L=two(name,h*.36,800,X1-cx);col.push({t:L,p:L.length>1?.6:.42,w:800})}if(meta)col.push({t:[meta],p:.22,w:700});
       const tot=col.reduce((a,c)=>a+c.p,0)||1;let yy=y;col.forEach(c=>{const ch=h*c.p/tot,lh=ch/c.t.length;c.t.forEach((l,i)=>txt(l,yy+lh*(i+.5),Math.min(lh*.98,h*(col.length===1&&c.t.length===1?.5:.4)),c.w,cx,X1,"l"));yy+=ch})}}),
   };
+  /* ⭐ व्यवस्थित (24-11-2026, विक्रम जी: "बारकोड थोड़ा छोटा, नाम बढ़िया, भाव अच्छा लिखा, हर चीज़ व्यवस्थित, फिर पधारें वाली लाइन भी"):
+     ऊपर दुकान | काली पट्टी में रैक · बीच में बाएँ सामान का नाम (2 लाइन तक) + दाएँ काले डिब्बे में बड़ा ₹ भाव (MRP कटा हुआ ऊपर) ·
+     नीचे बारकोड — चौड़ाई वही (मॉड्यूल 3 डॉट: पतला करने पर गन/कैमरा अटकते हैं, OpenCV जाँच में 2 डॉट धुंधले में नहीं पढ़ा गया),
+     पर ऊँचाई आधी (~7.5 mm, पहले ~15 mm) · सबसे नीचे तारीखें / "धन्यवाद · फिर पधारें"। */
+  if(st==="pro"){
+    const G=Math.max(3,Math.round(4*U)),avail=H-PT-PB;
+    const rackT=sh.rack&&d.rack?"रैक "+d.rack:"",codeT=sh.code&&d.code?"#"+d.code:"",hdrR=rackT||codeT;
+    const offer=d.offer&&d.pmrp>0,mrpT=!offer&&(sh.mrp||d.mrpOn)&&d.mrp>d.price&&price?"MRP ₹"+fmtP(d.mrp):"";
+    const subR=[offer?d.offer+" · पैक MRP ₹"+fmtP(d.pmrp)+" (2 पीस)":"",brand,sh.size&&d.size].filter(Boolean).join(" · ");
+    const hasSub=!!(mrpT||subR);
+    /* नीचे की लाइन: तारीखें + धन्यवाद — जगह हो तो एक ही लाइन में */
+    let foot=[dates,extra].filter(Boolean);
+    if(foot.length>1){x.font=`700 ${Math.round(14*U)}px ${F}`;if(x.measureText(foot.join("   ·   ")).width<=X1-X0)foot=[foot.join("   ·   ")]}
+    const digPx=sh.digits?Math.max(13,Math.round(16*U)):0,digH=digPx?digPx+Math.max(1,Math.round(digPx*.1)):0;
+    let hdrH=(shop||hdrR)?Math.round(22*U):0;const ruleH=hdrH?2:0;let footH=foot.length?Math.round(16*U):0;
+    const bT=Math.min(Math.round(44*U),76),bMax=Math.min(Math.round(56*U),88),bMin=Math.min(Math.max(40,Math.round(40*U)),56);
+    const hasMid=!!(name||price);
+    /* भाव का डिब्बा पहले नापो (नाम को बाकी चौड़ाई) */
+    const pW=s0=>{x.font=`800 ${s0}px ${F}`;return Math.round(x.measureText(price).width+s0*.5)};
+    const nW0=X1-X0-(price?Math.min((X1-X0)*.45,pW(Math.round(36*U)))+Math.round(8*U):0);
+    /* नाम: एक लाइन में ठीक-ठाक बड़ा (≥27) आए तो एक लाइन, नहीं तो 2 लाइन */
+    const lines=w=>{if(!name)return [];let s1=Math.round(36*U);x.font=`800 ${s1}px ${F}`;while(s1>12&&x.measureText(name).width>w){s1--;x.font=`800 ${s1}px ${F}`}
+      return s1>=Math.round(27*U)||!/\s/.test(name)?[name]:two(name,Math.round(30*U),800,w)};
+    const L=lines(nW0);
+    const subH0=hasSub?Math.round(19*U):0;
+    let midH=hasMid?Math.round((L.length>1?46:34)*U)+subH0:0;const midMax=hasMid?Math.round((L.length>1?56:44)*U)+subH0:0;
+    let barH=bT;const blocks=[hdrH,hasMid,d.bc,foot.length].filter(Boolean).length;
+    const need=()=>hdrH+ruleH+midH+(d.bc?barH+digH:0)+footH*foot.length+G*Math.max(0,blocks-1);
+    /* जगह कम: पहले बार (कम से कम ~5.5 mm), फिर लिखाई थोड़ी छोटी */
+    if(need()>avail&&d.bc)barH=Math.max(bMin,barH-(need()-avail));
+    if(need()>avail){/* रैक वाली ऊपर की पट्टी छोटी नहीं होती (सामान कहाँ रखा है — साफ़ दिखे) */const fixed=(d.bc?barH+digH:0)+ruleH+hdrH+G*Math.max(0,blocks-1),fl=midH+footH*foot.length,f=Math.max(.5,(avail-fixed)/Math.max(1,fl));
+      midH=Math.round(midH*f);footH=Math.max(Math.round(12*U),Math.round(footH*f))}
+    /* जगह बची: पहले नाम/भाव बड़ा, फिर बार थोड़ी (ज़्यादा से ज़्यादा ~7 mm) — बाकी खाली जगह हिस्सों के बीच बराबर */
+    if(need()<avail&&hasMid)midH=Math.min(midMax,midH+(avail-need()));
+    if(need()<avail&&d.bc)barH=Math.min(bMax,barH+(avail-need()));
+    const spare=Math.max(0,avail-need()),gx=blocks>1?Math.min(Math.round(8*U),Math.floor(spare/(blocks+1))):0;
+    let y=PT+Math.round((spare-gx*Math.max(0,blocks-1))/2);
+    /* 1) ऊपर: दुकान का नाम (बाएँ) + रैक/कोड (दाएँ, काली पट्टी) */
+    if(hdrH){const yc=y+hdrH/2;let lx=X0,rx=X1;
+      /* 📍 रैक — सबसे पहले, काली पट्टी में मोटा (सामान कहाँ रखा है, तुरंत दिखे) */
+      if(rackT){fitF(rackT,Math.round(hdrH*.92),(X1-X0)*.5,800);const tw=x.measureText(rackT).width,pw=Math.round(tw+hdrH*.8);
+        x.save();rr(X0,y,pw,hdrH,Math.round(hdrH*.3));x.fill();x.fillStyle="#fff";x.fillText(rackT,Math.round(X0+(pw-tw)/2),Math.round(yc+hdrH*.05));x.restore();lx=X0+pw+Math.round(8*U)}
+      if(codeT){const r=txt(codeT,yc+hdrH*.05,hdrH*.86,800,lx,X1,"r");rx=Math.round(r.tx)-Math.round(8*U)}
+      if(shop)txt(shop,yc+hdrH*.04,hdrH*.85,700,lx,rx,rackT?"c":"l");
+      y+=hdrH+1;x.fillRect(X0,y,X1-X0,ruleH);y+=ruleH+G+gx}
+    /* 2) बीच: बाएँ नाम (+ MRP/कंपनी/मात्रा की छोटी लाइन), दाएँ काले डिब्बे में बड़ा भाव */
+    let midEnd=y;
+    if(hasMid){let ax=X0,bx=X1;const subH=hasSub?Math.round(Math.min(19*U,midH*.36)):0,nh=midH-subH;
+      /* QR (चालू हो तो): सबसे दाएँ, पूरे डॉट — भाव का डिब्बा उसके बाएँ */
+      if(sh.qr&&d.bc){const M=qrMatrix(d.bc),ms=M?Math.floor(midH/(M.n+2)):0;if(M&&ms>=2){const qs=ms*M.n,qx=X1-qs,qy=y+Math.round((midH-qs)/2);
+        for(let r=0;r<M.n;r++)for(let c=0;c<M.n;c++)if(M.dark(r,c))x.fillRect(qx+c*ms,qy+r*ms,ms,ms);cv._qr=1;bx=qx-ms-Math.round(6*U)}}
+      if(price){const ph=Math.min(midH,Math.round(64*U));let s=Math.round(ph*.8);const maxW=name?(bx-ax)*.42:(bx-ax)*.8;
+        while(s>12&&pW(s)>maxW)s--;const pw=pW(s);
+        const px0=name?bx-pw:Math.round((ax+bx-pw)/2),py0=y+Math.round((midH-ph)/2);
+        x.save();rr(px0,py0,pw,ph,Math.round(Math.min(ph,pw)*.18));x.fill();x.fillStyle="#fff";x.font=`800 ${s}px ${F}`;
+        const tw=x.measureText(price).width;x.fillText(price,Math.round(px0+(pw-tw)/2),Math.round(py0+ph/2+s*.05));x.restore();
+        bx=name?px0-Math.round(9*U):bx}
+      if(name){const L2=lines(bx-ax),lh=nh/L2.length,p0=L2.length>1?Math.min(lh*1.02,Math.round(30*U)):Math.min(lh*.9,Math.round(36*U));
+        let sC=Math.round(p0);L2.forEach(l=>{sC=Math.min(sC,fitF(l,p0,bx-ax,800))});/* दोनों लाइन एक ही साइज़ में */
+        L2.forEach((l,i)=>txt(l,y+lh*(i+.5)+lh*.04,sC,800,ax,bx,"l"))}
+      if(hasSub){const yc=y+nh+subH/2;let sx=ax;
+        if(mrpT){const r=txt(mrpT,yc,subH*.95,700,ax,bx,"l");x.fillRect(Math.round(r.tx),Math.round(yc),Math.round(r.tw),Math.max(2,Math.round(r.s/9)));sx=ax+r.tw+Math.round(10*U)}
+        if(subR&&bx-sx>40)txt(subR,yc,subH*.9,700,sx,bx,"l")}
+      midEnd=y+midH;y=midEnd+G+gx}
+    cv._top=midEnd;
+    /* 3) बारकोड: बीच में, कभी स्केल नहीं (बार धारदार); ऊँचाई कम */
+    const fy=H-PB-footH*foot.length;
+    if(d.bc){const bm=SL.barCanvas(d.bc,W-2*PX,barH,digPx>0,digPx,3);
+      if(bm){x.imageSmoothingEnabled=false;const bx2=Math.round((W-bm.c.width)/2),by=Math.max(midEnd+2,fy-(foot.length?G+Math.round(gx/2):0)-bm.c.height);x.drawImage(bm.c,bx2,by);cv._bc={x:bx2,y:by,w:bm.c.width,h:bm.c.height,m:bm.m,fmt:bm.fmt}}
+      else{x.font=`700 ${Math.round(14*U)}px ${F}`;x.fillText(d.bc,X0,Math.round(fy-barH/2))}}
+    /* 4) सबसे नीचे: तारीखें / "धन्यवाद · फिर पधारें" */
+    foot.forEach((t,i)=>txt(t,fy+footH*(i+.5),footH*.92,i===foot.length-1&&extra?700:700,X0,X1,"c"));
+    return cv;
+  }
   const rows=[];
   if(st==="band"){
     if(shop)rows.push(R.band(shop,24*U));if(brand)rows.push(R.text(brand,13*U,600,"l"));
@@ -146,9 +220,12 @@ SL.draw=function(d,cfg,sk){
   if(f<.5){gap=1;const fx=rows.filter(r=>r.fixed).reduce((a,r)=>a+r.h,0)+gap*rows.length;f=Math.max(.3,(avail-(d.bc?barFloor+digH+2:0)-fx)/flex)}
   f=Math.min(1,f);
   rows.forEach(r=>{if(!r.fixed)r.h=Math.max(10,Math.round(r.h*f))});
-  const used=rows.reduce((a,r)=>a+r.h,0)+gap*rows.length;
+  let used=rows.reduce((a,r)=>a+r.h,0)+gap*rows.length;
   const bcBlock=d.bc?Math.max(Math.min(barFloor+digH,avail-used),30+digH,Math.min(barMax+digH,avail-used)):0;
   const topH=avail-bcBlock;
+  /* 24-11: बारकोड की कम से कम जगह के बाद लिखाई न समाए तो और छोटी (पहले "नीचे की लाइन" बारकोड पर चढ़ जाती थी — प्राइस टैग) */
+  if(used>topH-2&&rows.length){const fl=rows.filter(r=>!r.fixed),fs=fl.reduce((a,r)=>a+r.h,0),k=Math.max(.35,(topH-2-(used-fs))/Math.max(1,fs));
+    fl.forEach(r=>{r.h=Math.max(8,Math.floor(r.h*k))});used=rows.reduce((a,r)=>a+r.h,0)+gap*rows.length;if(used>topH-2){gap=1;used=rows.reduce((a,r)=>a+r.h,0)+rows.length}}
   /* --- QR (चालू हो तो): ऊपर दाएँ, पूरे डॉट --- */
   let qrDrawn=0;
   if(sh.qr&&d.bc&&topH>40){const M=qrMatrix(d.bc);if(M){const side=Math.min(topH-4,Math.round((W-2*PX)*.3));const ms=Math.floor(side/(M.n+2));
@@ -158,7 +235,7 @@ SL.draw=function(d,cfg,sk){
   const spare=Math.max(0,topH-used),sp=rows.length?Math.min(spare/(rows.length+1),12*U):0;
   let y=PT+sp+(rows.length?Math.max(0,spare-sp*(rows.length+1))/2:0);
   /* बड़ी लिखाई में हिंदी की मात्रा/शिरोरेखा अक्षर-डिब्बे से ऊपर निकलती है — पहली पंक्ति को उतना नीचे रखो (बड़े लेबल पर ऊपर से न कटे) */
-  if(rows.length)y=Math.max(y,PT+Math.round(rows[0].h*.16));
+  if(rows.length)y=Math.max(y,PT+Math.min(Math.round(rows[0].h*.16),Math.max(0,topH-used)));
   let topEnd=PT;rows.forEach(r=>{r.draw(Math.round(y),r.h);topEnd=Math.round(y+r.h);y+=r.h+gap+sp});cv._top=topEnd;
   /* --- बारकोड: बीच में, नीचे, कभी स्केल नहीं (बार साफ़-धारदार) --- */
   if(d.bc){const bm=SL.barCanvas(d.bc,W-2*PX,bcBlock-digH,digPx>0,digPx,4);
@@ -167,7 +244,9 @@ SL.draw=function(d,cfg,sk){
   if(frame){x.lineWidth=3;rr(17,16,W-34,H-32,Math.round(14*U));x.stroke()}/* फ्रेम 2 mm अंदर, पतली पक्की लाइन */
   cv._qr=qrDrawn;return cv;
 };
-SL.canvasFor=(it,o,cfg,sk)=>SL.draw(SL.dataOf(it,o),cfg,sk);
+/* 🍬 06-12 (विक्रम जी: "काजू कतली का बारकोड वाला लेबल क्यों छपा? वादा मिठाई-टैग का था"): खुली (किलो वाली) मिठाई = हमेशा ट्रे-टैग (SMT.draw, बिना बारकोड) — लेबल टैब, बिलिंग का बारकोड-मोड, ट्रे, सब जगह */
+const isTag=it=>!!(window.SMT&&SMT.auto&&SMT.auto(it));SL.isTag=isTag;
+SL.canvasFor=(it,o,cfg,sk)=>isTag(it)?SMT.draw(it,null,sk):SL.draw(SL.dataOf(it,o),cfg,sk);
 /* दिखाने के लिए नमूना सामान */
 SL.sample=function(){const q=Q.map(r=>item(r.id)).find(Boolean);if(q)return q;
   const k=(S.items||[]).find(i=>i.active!==false&&!i.virtual&&+i.sale>0&&String(i.barcode||"").trim());
@@ -198,19 +277,20 @@ SL.clear=()=>{Q=[];V.prev="";V.done=0;saveQ()};
 SL.print=async function(rows){
   rows=(rows||Q).map(r=>({...r,it:item(r.id),n:Math.max(0,Math.round(+r.n)||0)})).filter(r=>r.it&&r.n>0);
   if(!rows.length){toast("पहले लिस्ट में सामान जोड़ें");return 0}
-  const noBc=rows.find(r=>!SL.dataOf(r.it,r).bc);
+  const noBc=rows.find(r=>!isTag(r.it)&&!SL.dataOf(r.it,r).bc);
   if(noBc){toast("⚠ "+noBc.it.name+" का बारकोड नहीं है — सेटिंग में बारकोड डालें या विक्रम जी एक बार ऐप खोलें");return 0}
   const total=rows.reduce((a,r)=>a+r.n,0);if(total>600){toast("एक बार में 600 लेबल तक — संख्या कम करें");return 0}
-  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+  try{if(rows.some(r=>isTag(r.it))&&window.SMT)await new Promise(ok=>SMT.fontsThen(ok));if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
   const sk=sizeKey(),[w,h]=SZ()[sk],cfg=SL.cfg(),how=LSl.get("se_lout")||"label";
-  const jobs=rows.map(r=>({r,cv:SL.draw(SL.dataOf(r.it,r),cfg,sk)}));
+  const jobs=rows.map(r=>({r,cv:isTag(r.it)?SMT.draw(r.it,null,sk):SL.draw(SL.dataOf(r.it,r),cfg,sk)}));
   try{
-    if(how==="a4"||!SE.isNative){const imgs=[];jobs.forEach(j=>{const u=j.cv.toDataURL("image/png");for(let i=0;i<j.r.n;i++)imgs.push(u)});
-      if(how==="a4")await SE.printA4("बारकोड स्टिकर · "+total+" लेबल",`<style>.lg{display:flex;flex-wrap:wrap;gap:2mm}.lg img{width:${w}mm;height:${h}mm;border:0.2mm dashed #bbb}</style><div class="lg">${imgs.map(u=>`<img src="${u}">`).join("")}</div>`);
-      else await SE.printA4("लेबल",`<style>@page{size:${w}mm ${h}mm;margin:0}body{margin:0}h1,.sub{display:none}img{width:${w}mm;height:${h}mm;display:block;page-break-after:always}</style>${imgs.map(u=>`<img src="${u}">`).join("")}`)}
+    if(how==="a4"||!SE.canDirect("label")){const imgs=[];jobs.forEach(j=>{const u=j.cv.toDataURL("image/png");for(let i=0;i<j.r.n;i++)imgs.push(u)});
+      /* 24-11: image-rendering:pixelated — A4/लेज़र पर बड़ा करते समय बार धुंधली-धूसर न हों (Canva बारकोड ऐप वाली "रेज़ोल्यूशन" बात), किनारे धारदार */
+      if(how==="a4")await SE.printA4("बारकोड स्टिकर · "+total+" लेबल",`<style>.lg{display:flex;flex-wrap:wrap;gap:2mm}.lg img{width:${w}mm;height:${h}mm;border:0.2mm dashed #bbb;image-rendering:pixelated}</style><div class="lg">${imgs.map(u=>`<img src="${u}">`).join("")}</div>`);
+      else await SE.printA4("लेबल",`<style>@page{size:${w}mm ${h}mm;margin:0}body{margin:0}h1,.sub{display:none}img{width:${w}mm;height:${h}mm;display:block;page-break-after:always;image-rendering:pixelated}</style>${imgs.map(u=>`<img src="${u}">`).join("")}`)}
     else{const pr=SF.labelPrinter;if(!pr.addr)throw {msg:"इस फोन में लेबल प्रिंटर नहीं चुना — ऊपर 🖨️ प्रिंटर से चुनें"};let all="";
       for(const j of jobs){if(pr.type==="escpos"){const one=atob(SE.escpos(j.cv));for(let i=0;i<j.r.n;i++)all+=one}else all+=atob(SE.tspl(j.cv,{wmm:w,hmm:h,copies:j.r.n}))}
-      await SENative.BtPrinter.print({address:pr.addr,data:btoa(all)})}
+      await SE.rawPrint(pr.addr,btoa(all),"label")}
     toast("🏷️ "+total+" लेबल छप रहे हैं");
     await SL.markDone(rows.map(r=>({id:r.id,n:r.n})));
     if(!S.demo)S.db.collection("labelLog").doc("l"+uid()).set({batch:"list",items:rows.map(r=>({id:r.id,name:r.it.name,n:r.n})),copies:total,style:cfg.style,size:sk,date:today(),ts:Date.now(),by:S.uid||"",byName:biller()}).catch(()=>{});
@@ -221,13 +301,13 @@ SL.print=async function(rows){
 /* ================= 🏷️ टैब: लिस्ट ================= */
 function hits(q){q=String(q||"").trim().toLowerCase();if(!q)return [];
   const byCode=findByCode(q);
-  const L=S.items.filter(i=>i.active!==false&&!i.virtual&&(((i.name||"")+" "+(i.hi||"")+" "+(i.alias||"")+" "+(i.short||"")).toLowerCase().includes(q)||String(i.code||"")===q));
+  const L=S.items.filter(i=>i.active!==false&&SL.okIt(i)&&(((i.name||"")+" "+(i.hi||"")+" "+(i.alias||"")+" "+(i.short||"")).toLowerCase().includes(q)||String(i.code||"")===q));
   if(byCode&&!L.includes(byCode))L.unshift(byCode);return L.slice(0,12)}
 const hitsHTML=()=>hits(V.q).map(i=>`<button type="button" data-sladd="${esc(i.id)}">${tileHTML(i)}<span><b>${esc(SL.dataOf(i).name)}</b><small>${+i.sale>0?rs(+i.sale):"भाव नहीं"}${i.code?" · #"+esc(i.code):""}${doneTag(i)}${i.rack&&typeof rkOf==="function"?` · 📍${esc(rkOf(i))}`:""}</small></span><em>＋</em></button>`).join("")||(V.q.trim()?`<p class="note" style="margin:4px 0">"${esc(V.q)}" नहीं मिला</p>`:"");
 function rowHTML(r){const it=item(r.id);if(!it)return "";const d=SL.dataOf(it,r),sh=SL.cfg().show,id=esc(r.id);
   return `<div class="sl-row${V.flash===r.id?" flash":""}${V.prev===r.id?" sel":""}">
     <button type="button" class="sl-tl" data-slprev="${id}" aria-label="${esc(it.name)} की झलक">${tileHTML(it)}</button>
-    <div class="sl-nm" data-slprev="${id}"><b>${esc(d.name)}</b><span>${d.price>0?rs(d.price):'<em>भाव नहीं</em>'}${it.code?" · #"+esc(it.code):""}${d.bc?"":' · <em>⚠ बारकोड नहीं</em>'}${doneTag(it)}</span></div>
+    <div class="sl-nm" data-slprev="${id}"><b>${esc(d.name)}</b><span>${d.price>0?rs(d.price):'<em>भाव नहीं</em>'}${it.code?" · #"+esc(it.code):""}${typeof rkOf==="function"&&rkOf(it)?` · <b class="sl-rk">📍${esc(rkOf(it))}</b>`:""}${SL.stockN(it)!=null?" · स्टॉक "+SL.stockN(it):""}${d.bc?"":' · <em>⚠ बारकोड नहीं</em>'}${doneTag(it)}</span></div>
     <div class="sl-n"><button type="button" data-slm="${id}" aria-label="एक कम">−</button><input data-sln="${id}" inputmode="numeric" value="${Math.round(+r.n)||0}" aria-label="${esc(it.name)} के कितने लेबल"><button type="button" data-slp="${id}" aria-label="एक ज़्यादा">＋</button></div>
     <button type="button" class="sl-x" data-slx="${id}" aria-label="${esc(it.name)} हटाएँ">✕</button>
     ${sh.mfg||sh.exp?`<div class="sl-dt">${sh.mfg?`<label>पैक<input type="date" data-slmfg="${id}" value="${esc(r.mfg||today())}"></label>`:""}${sh.exp?`<label>एक्सपायरी<input type="date" data-slexp="${id}" value="${esc(r.exp||it.exp||"")}"></label>`:""}</div>`:""}</div>`}
@@ -266,7 +346,7 @@ SL.render=function(force){
   ${SF.batchHTML?SF.batchHTML():""}${S.isOwner&&SF.kNewHTML?SF.kNewHTML():""}`;
   V.flash="";SL.drawPrev();
 };
-/* 🖨️ इस फोन के प्रिंटर — हर साथी के लिए (19-11-2026; पहले सिर्फ़ मालिक की "रेट व सेटिंग" में) */
+/* 🖨️ इस फोन के प्रिंटर — हर साथी के लिए (19-11-2026; पहले सिर्फ़ मालिक की "सेटिंग" में) */
 document.addEventListener("toggle",e=>{if(e.target&&e.target.classList&&e.target.classList.contains("sl-prn"))SL._po=e.target.open},true);
 SL.prnHTML=function(){const pr=SF.labelPrinter,bp=SE.printer||{},fl=localStorage.getItem("se_prnopen")==="1";if(fl){SL._po=true;try{localStorage.removeItem("se_prnopen")}catch(e){}}const op=SL._po!=null?SL._po:(SE.isNative&&!pr.addr);
   return `<details class="card2 sl-prn"${op?" open":""}><summary><b>🖨️ इस फोन के प्रिंटर</b> <span class="note">${pr.addr?"🏷️ "+esc(pr.name||"लेबल")+" ✓":"🏷️ लेबल प्रिंटर नहीं चुना ⚠"} · ${bp.addr?"🧾 "+esc(bp.name||"बिल")+" ✓":"🧾 बिल प्रिंटर नहीं चुना"}</span></summary>
@@ -275,7 +355,7 @@ SL.prnHTML=function(){const pr=SF.labelPrinter,bp=SE.printer||{},fl=localStorage
 SL.drawPrev=function(){const cv=$("#slPrev");if(!cv)return;const it=item(V.prev)||SL.sample();const r=Q.find(x=>x.id===it.id)||{};
   const src=SL.canvasFor(it,r);cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0)};
 function sumUp(){const s=$("#slSum");if(s)s.innerHTML=sumHTML();const n=SL.count(),b=$("[data-slprint]");if(b){b.disabled=!n;b.textContent="🖨️ "+(n?n+" लेबल छापें":"लिस्ट में सामान जोड़ें")}}
-function addFromTab(id,n){SL.add(id,n||1);V.q="";SL.render(1);
+function addFromTab(id,n){SL.add(id,SL.firstN(item(id),n));V.q="";SL.render(1);
   setTimeout(()=>{const i=document.querySelector(`[data-sln="${CSS.escape(id)}"]`);if(i){i.focus();i.select()}},30)}
 SL.bind=function(){
   const el=$("#p-label");if(!el||SL._b)return;SL._b=1;
@@ -321,7 +401,7 @@ SL.scan=function(code){
   let it=findByCode(code);if(!it&&SF.parseVW){const v=SF.parseVW(code);if(v&&v.it)it=v.it}
   beep(!!it);if(!it){toast("यह बारकोड किसी सामान में नहीं: "+code);return true}
   if(onB){SL.tap(it,1);return true}
-  const n=SL.add(it.id,1);V.q="";SL.render(1);
+  const n=SL.add(it.id,SL.firstN(it,1));V.q="";SL.render(1);
   toast("🏷️ "+SL.dataOf(it).name+" · "+n+" लेबल (लिस्ट में "+Q.length+" सामान)");return true;
 };
 
@@ -329,17 +409,28 @@ SL.scan=function(code){
    कोई बड़ा पॉपअप नहीं। हेडर में एक पतली पट्टी: आख़िरी सामान · [− संख्या ＋] · 📋 लिस्ट · ✕ — कीबोर्ड खुलने पर भी दिखे। */
 SL.chipHTML=function(){const n=SL.count();setTimeout(()=>{SL.syncBar(1);SL.marks()},0);
   return `<button class="chip lblchip${S.lblMode?" on":""}" data-lblmode>${S.lblMode?"🏷️ बारकोड मोड · बंद ✕":"🏷️ बारकोड छापें"}${n&&!S.lblMode?` <i>${n}</i>`:""}</button>`};
-SL.tap=function(it,n){if(!it||it.virtual)return;SL.add(it.id,n||1);V.last=it.id;try{if(navigator.vibrate)navigator.vibrate(20)}catch(e){}SL.syncBar(1);SL.marks()};
+/* 📦 27-11 (विक्रम जी): पहली बार जोड़ें तो लेबल-संख्या = ऐप में जितना स्टॉक (पीस); फिर −/+ से कम-ज़्यादा। किलो/बिना स्टॉक = 1 */
+SL.stockN=function(it){try{if(!it||it.virtual)return null;let s=null;if(it.packOf&&+it.perPack>0){const b=typeof stockLeft==="function"?stockLeft(it.packOf):null;s=b==null?null:Math.floor(b/ +it.perPack)}
+  else if(typeof isPc!=="function"||isPc(it.unit)){s=typeof stockLeft==="function"?stockLeft(it.id):null}return s==null?null:Math.max(0,Math.floor(+s||0))}catch(e){return null}};
+SL.defN=it=>{const s=SL.stockN(it);return s>0?Math.min(500,s):1};
+SL.firstN=(it,n)=>(!n||+n===1)&&it&&!Q.some(x=>x.id===it.id)?SL.defN(it):(n||1);
+/* 🥬 05-12 (विक्रम जी: "मशरूम पैकेट का बारकोड नहीं छपता"): सब्ज़ी एक्सप्रेस के आभासी सामान (sx-) पहले चुपचाप छूट जाते थे।
+   अब जिसका बारकोड pub/rates `b` में है (पैकेट/पीस) उसका लेबल यहीं छपे — स्कैन = वही सामान, सब्ज़ी एक्सप्रेस के भाव पर।
+   177 का स्टॉक/बारकोड-पहरा नहीं छूता (SBC.cand में virtual बाहर)। बारकोड न हो तो साफ़ संदेश। */
+SL.sxOk=it=>!!(it&&it.virtual&&it.sx&&String(it.barcode||"").trim());
+SL.okIt=it=>!!it&&(!it.virtual||SL.sxOk(it));
+SL.sxWhy=it=>{if(it&&it.virtual&&it.sx&&!SL.sxOk(it)&&typeof toast==="function")toast("🥬 "+(it.short||it.name)+": सब्ज़ी एक्सप्रेस में इसका बारकोड अभी नहीं बना — वहाँ 🏷️ लेबल → 📦 पैकेट/पीस से एक बार बनाएँ, फिर यहाँ भी छपेगा")};
+SL.tap=function(it,n){if(!SL.okIt(it)){SL.sxWhy(it);return}n=SL.firstN(it,n);SL.add(it.id,n);V.last=it.id;try{if(navigator.vibrate)navigator.vibrate(20)}catch(e){}SL.syncBar(1);SL.marks()};
 /* कार्ड पर 🏷️ गिनती */
 SL.marks=function(){const g=$("#grid");if(!g)return;g.querySelectorAll(".lbub").forEach(x=>x.remove());if(!(S.tab==="bill"&&S.lblMode))return;
   Q.forEach(r=>{const c=g.querySelector(`[data-item="${CSS.escape(r.id)}"]`);if(c&&r.n>0){const s=document.createElement("span");s.className="lbub";s.textContent="🏷️"+r.n;c.appendChild(s)}})};
-SL.syncBar=function(keep){const sb=$("#sbar");if(!sb)return;let b=$("#lblbar");
+SL.syncBar=function(keep){try{SL.tray(keep)}catch(e){}const sb=$("#sbar");if(!sb)return;let b=$("#lblbar");
   if(!b){b=document.createElement("div");b.id="lblbar";b.className="lblbar";sb.parentNode.insertBefore(b,sb.nextSibling);bindBar(b)}
   const on=S.tab==="bill"&&!!S.lblMode;b.hidden=!on;document.documentElement.classList.toggle("lblon",on);if(!on){V.last="";return}
   if(keep&&b.contains(document.activeElement)&&document.activeElement.id==="lbN"){const r=Q.find(x=>x.id===V.last);const g=b.querySelector(".lb-go");if(g)g.innerHTML=`📋 ${Q.length}·${SL.count()} ›`;return}
   const it=item(V.last),r=it&&Q.find(x=>x.id===it.id),n=SL.count();
   b.innerHTML=`<span class="lb-ic">🏷️</span>${r?`<b class="lb-nm">${esc(SL.dataOf(it).name)}</b><span class="lb-n"><button type="button" data-lbm aria-label="एक कम">−</button><input id="lbN" inputmode="numeric" enterkeyhint="done" value="${r.n}" aria-label="कितने लेबल"><button type="button" data-lbp aria-label="एक ज़्यादा">＋</button></span>`
-    :`<b class="lb-nm lb-hint">सामान दबाएँ या स्कैन करें — हर बार +1</b>`}
+    :`<b class="lb-nm lb-hint">सामान दबाएँ/स्कैन करें — स्टॉक जितने लेबल नीचे लिस्ट में</b>`}
     <button type="button" class="lb-go" data-lblgo ${n?"":"disabled"} aria-label="लेबल की लिस्ट खोलें और छापें">📋 ${Q.length}·${n} ›</button><button type="button" class="lb-x" data-lbloff aria-label="बारकोड मोड बंद करें">✕</button>`};
 function bindBar(b){
   b.addEventListener("click",e=>{const c=s=>e.target.closest(s);
@@ -350,8 +441,52 @@ function bindBar(b){
   b.addEventListener("input",e=>{if(e.target.id!=="lbN")return;const r=Q.find(x=>x.id===V.last);if(!r)return;r.n=Math.max(0,Math.min(500,Math.round(num(e.target.value))));saveQ();SL.syncBar(1);SL.marks()});
   b.addEventListener("keydown",e=>{if(e.target.id==="lbN"&&e.key==="Enter"){e.preventDefault();const r=Q.find(x=>x.id===V.last);if(r&&!r.n){Q=Q.filter(x=>x!==r);saveQ()}e.target.blur();SL.syncBar();SL.marks()}});
 }
+/* ================= 🏷️ 27-11 लेबल-ट्रे (विक्रम जी): बारकोड मोड में जो जोड़ा वह नीचे सूची में — फोटो · नाम · 📍रैक · स्टॉक ·
+   [− n ＋] · ✕; ऊपर प्रिंटर (जुड़ा ✓ / "प्रिंटर जोड़ें"); नीचे एक बटन "🖨️ N लेबल छापें" — लेबल टैब में जाने की ज़रूरत नहीं।
+   वही लिस्ट (Q, se_lq) लेबल टैब में भी दिखती है। ब्योरा: docs/लेबल-ट्रे-प्रॉम्प्ट.txt ================= */
+const TV={min:LSl.get("se_ltmin")==="1",cf:0,undo:null,msg:""};
+function prnChip(){const pr=SF.labelPrinter,a4=(LSl.get("se_lout")||"label")==="a4";
+  if(a4)return `<button type="button" class="lt-pr" data-ltprn>📄 A4 शीट ›</button>`;
+  if(SE.canDirect&&SE.canDirect("label")&&pr.addr)return `<button type="button" class="lt-pr ok" data-ltprn aria-label="लेबल प्रिंटर बदलें">🖨️ ${esc((pr.name||"प्रिंटर").slice(0,14))} ✓</button>`;
+  if(SE.canDirect&&SE.canDirect("label"))return `<button type="button" class="lt-pr no" data-ltprn>🖨️ प्रिंटर जोड़ें</button>`;
+  return `<button type="button" class="lt-pr" data-ltprn aria-label="प्रिंटर सेटिंग">🖨️ प्रिंटर ›</button>`}
+SL.tray=function(keep){let t=$("#ltray");const on=S.tab==="bill"&&!!S.lblMode;
+  if(!on){if(t)t.remove();return}
+  if(!t){t=document.createElement("div");t.id="ltray";t.setAttribute("role","region");t.setAttribute("aria-label","छापने की लिस्ट");document.body.appendChild(t);bindTray(t)}
+  if(keep&&t.contains(document.activeElement)&&document.activeElement.matches("input")){const n=SL.count(),g=t.querySelector("[data-ltgo]");if(g){g.disabled=!n;g.textContent="🖨️ "+n+" लेबल छापें"}const h=t.querySelector(".lt-cnt");if(h)h.textContent=Q.length+" सामान · "+n+" लेबल";return}
+  t.classList.toggle("min",TV.min);const n=SL.count(),last=V.last;
+  const row=r=>{const it=item(r.id);if(!it)return "";const d=SL.dataOf(it,r),ps=SE.photoSrc&&SE.photoSrc(it),rk=typeof rkOf==="function"?rkOf(it):"",st=SL.stockN(it),dn=SL.doneOf(it),id=esc(r.id);
+    return `<div class="lt-r${r.id===last?" hl":""}"><span class="lt-i">${ps?`<img src="${esc(ps)}" alt="" loading="lazy" onerror="this.remove()">`:esc(it.emoji||"🏷️")}</span>
+    <span class="lt-n"><b>${esc(d.name)}</b><small>${rk?`<i class="lt-rk">📍${esc(rk)}</i>`:`<i class="lt-rk no">📍 रैक नहीं</i>`}${st!=null?` स्टॉक ${st}`:""}${d.price>0?" · "+rs(d.price):" · ⚠ भाव नहीं"}${d.bc?"":" · ⚠ बारकोड नहीं"}${dn?` · <em>🖨️ ${dd(dn.ts)}</em>`:""}</small></span>
+    <span class="lt-q"><button type="button" data-ltm="${id}" aria-label="एक कम">−</button><input data-ltn="${id}" inputmode="numeric" enterkeyhint="done" value="${Math.round(+r.n)||0}" aria-label="${esc(d.name)} के कितने लेबल"><button type="button" data-ltp="${id}" aria-label="एक ज़्यादा">＋</button></span>
+    <button type="button" class="lt-x" data-ltx="${id}" aria-label="${esc(d.name)} हटाएँ">✕</button></div>`};
+  const dup=Q.filter(r=>(+r.n||0)>0&&SL.doneOf(item(r.id))).length;
+  t.innerHTML=`<div class="lt-h"><b>🏷️ <span class="lt-cnt">${Q.length} सामान · ${n} लेबल</span></b>${prnChip()}<button type="button" class="lt-mn" data-ltmin aria-label="${TV.min?"लिस्ट दिखाएँ":"लिस्ट छोटी करें"}">${TV.min?"▴":"▾"}</button></div>
+  ${TV.msg?`<div class="lt-ok">${TV.msg}${TV.undo?` <button type="button" class="lnk" data-ltundo>↩ वापस</button>`:""}</div>`:""}
+  <div class="lt-l">${Q.map(row).join("")||`<p class="lt-e">सामान दबाएँ, नाम लिखकर Enter या बारकोड स्कैन करें — जितना स्टॉक है उतने लेबल अपने-आप लिखे आएँगे, −/＋ से बदलें</p>`}</div>
+  <div class="lt-f"><button type="button" class="lt-all" data-ltall aria-label="पूरी लिस्ट लेबल टैब में खोलें">📋 पूरी लिस्ट</button><button type="button" class="big lt-go${TV.cf?" cf":""}" data-ltgo ${n?"":"disabled"}>${TV.cf?`⚠ ${dup} पहले छप चुके — फिर भी छापें?`:"🖨️ "+n+" लेबल छापें"}</button></div>`;
+  if(last){const h=t.querySelector(".lt-r.hl");if(h)h.scrollIntoView({block:"nearest"})}};
+function bindTray(t){
+  const upd=(id,f)=>{const r=Q.find(x=>x.id===id);if(!r)return;r.n=Math.max(0,Math.min(500,f(Math.round(+r.n)||0)));V.last=id;TV.cf=0;saveQ();SL.syncBar();SL.marks()};
+  t.addEventListener("click",async e=>{const c=s=>e.target.closest(s);let b;
+    if(c("[data-ltmin]")){TV.min=!TV.min;LSl.set("se_ltmin",TV.min?"1":"0");SL.tray();return}
+    if(c("[data-ltprn]")){if(typeof prnGo==="function")prnGo();return}
+    if(c("[data-ltall]")){S.tab="label";showTab();return}
+    if((b=c("[data-ltp]"))){upd(b.dataset.ltp,n=>n+1);return}
+    if((b=c("[data-ltm]"))){upd(b.dataset.ltm,n=>n-1);return}
+    if((b=c("[data-ltx]"))){Q=Q.filter(x=>x.id!==b.dataset.ltx);if(V.last===b.dataset.ltx)V.last="";TV.cf=0;saveQ();SL.syncBar();SL.marks();return}
+    if(c("[data-ltundo]")){if(TV.undo){Q=TV.undo;TV.undo=null;TV.msg="";saveQ();SL.syncBar();SL.marks();toast("↩ लिस्ट वापस")}return}
+    if((b=c("[data-ltgo]"))){const dup=Q.some(r=>(+r.n||0)>0&&SL.doneOf(item(r.id)));
+      if(dup&&!TV.cf){TV.cf=1;SL.tray();setTimeout(()=>{if(TV.cf){TV.cf=0;SL.tray()}},5000);return}
+      TV.cf=0;b.disabled=true;b.textContent="🖨️ छप रहा है…";const rows=Q.slice(),k=await SL.print(rows);
+      if(k){TV.undo=Q.slice();Q=[];saveQ();V.last="";TV.msg="✓ "+k+" लेबल प्रिंटर को भेजे";setTimeout(()=>{TV.msg="";TV.undo=null;SL.tray()},15000)}
+      SL.syncBar();SL.marks();return}});
+  t.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.ltn;if(!id)return;const r=Q.find(x=>x.id===id);if(!r)return;r.n=Math.max(0,Math.min(500,Math.round(num(e.target.value))||0));saveQ();SL.tray(1);SL.marks()});
+  t.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.ltn){e.preventDefault();e.target.blur();const q=$("#q");if(q)q.focus()}});
+  t.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.ltn)setTimeout(()=>SL.syncBar(),0)});
+}
 /* छोटा पॉपअप (सेटिंग/कहीं से एक सामान): नाम · [− n ＋] · 1/5/10/20 · अभी छापें / जोड़ें — कोई बड़ी तस्वीर नहीं */
-SL.ask=function(it){if(!it||it.virtual)return;
+SL.ask=function(it){if(!SL.okIt(it)){SL.sxWhy(it);return}
   const d=SL.dataOf(it,{}),hd=$("header"),top=hd?Math.max(8,Math.round(hd.getBoundingClientRect().bottom)+6):60;
   const inQ=(Q.find(r=>r.id===it.id)||{}).n||0;
   $("#sheet").innerHTML=`<div class="qscrim" data-close></div><div class="qpop sl-ask" style="top:${Math.min(top,140)}px" role="dialog" aria-label="${esc(it.name)} के बारकोड लेबल">
@@ -372,7 +507,7 @@ SL.ask=function(it){if(!it||it.virtual)return;
 function bindBill(){const pb=$("#p-bill");if(!pb)return;
   pb.addEventListener("click",e=>{
     if(e.target.closest("[data-lblmode]")){e.stopPropagation();S.lblMode=!S.lblMode;if(S.lblMode)S.rateMode=false;V.last="";renderBill();
-      if(S.lblMode)toast("🏷️ सामान दबाते जाएँ — हर बार +1 लेबल");return}
+      if(S.lblMode)toast("🏷️ सामान दबाएँ — जितना स्टॉक उतने लेबल नीचे लिस्ट में, −/＋ से बदलें, फिर 🖨️ छापें");return}
     if(e.target.closest("[data-ratemode]")){S.lblMode=false;return}
     if(!S.lblMode)return;
     const c=e.target.closest("[data-item]");if(c){e.stopPropagation();e.preventDefault();SL.tap(item(c.dataset.item),1)}
@@ -396,10 +531,10 @@ document.addEventListener("click",e=>{let b;
 
 /* ================= ⚙️ सेटिंग: 🎨 लेबल डिज़ाइन ================= */
 SL.settingsHTML=function(){const c=SL.cfg(),sk=sizeKey(),smp=SL.sample();setTimeout(SL.drawSetPrev,0);
-  let thumbs="";try{thumbs=STYLES.map(([k,v])=>{const u=SL.canvasFor(smp,{},{...c,style:k},sk).toDataURL("image/png");return `<button type="button" data-slstyle="${k}" aria-pressed="${c.style===k}"><img src="${u}" alt=""><span>${v}</span></button>`}).join("")}catch(e){}
+  let thumbs="";try{thumbs=STYLES.map(([k,v])=>{const u=SL.draw(SL.dataOf(smp,{}),{...c,style:k},sk).toDataURL("image/png");return `<button type="button" data-slstyle="${k}" aria-pressed="${c.style===k}"><img src="${u}" alt=""><span>${v}</span></button>`}).join("")}catch(e){}
   return `<div class="card2 sl-set" id="slDesign"><h3>🎨 बारकोड लेबल का डिज़ाइन</h3>
   <p class="note" style="margin:0">यहाँ जो चुनेंगे, वही हर फोन से छपेगा। बारकोड हमेशा छपता है — बाकी हर चीज़ आपकी मर्ज़ी।</p>
-  <label class="fld">🏪 दुकान का नाम (सबसे ऊपर)<input class="inp" id="slShop" value="${esc(c.shop)}" maxlength="48" placeholder="जैसे भैरव कैंटीन · बाड़मेर"></label>
+  <label class="fld">🏪 दुकान का नाम (सबसे ऊपर)<input class="inp" id="slShop" value="${esc(c.shop)}" maxlength="48" placeholder="जैसे भैरव कैंटीन · जसाई"></label>
   <b class="sl-t">1️⃣ डिज़ाइन चुनें</b>
   <div class="sl-thumbs">${thumbs}</div>
   <b class="sl-t">2️⃣ लेबल पर क्या-क्या छपे</b>
@@ -410,7 +545,7 @@ SL.settingsHTML=function(){const c=SL.cfg(),sk=sizeKey(),smp=SL.sample();setTime
   <p class="note" style="margin:0">💡 तेज़ स्कैन के लिए: "बारकोड के अंक" चालू रखें, 50×25 या बड़ा लेबल, कालापन 8-12। बहुत सारी चीज़ें चालू करने पर लिखाई अपने-आप छोटी होती है — बारकोड की जगह कभी कम नहीं होती।</p>
   </div>`};
 SL.drawSetPrev=function(){const cv=$("#slSetPrev");if(!cv)return;
-  clearTimeout(SL._tt);SL._tt=setTimeout(()=>{const c=SL.cfg(),smp=SL.sample();document.querySelectorAll("#slDesign [data-slstyle] img").forEach(im=>{try{im.src=SL.canvasFor(smp,{},{...c,style:im.parentNode.dataset.slstyle}).toDataURL("image/png")}catch(e){}})},120);const src=SL.canvasFor(SL.sample(),{});cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0)};
+  clearTimeout(SL._tt);SL._tt=setTimeout(()=>{const c=SL.cfg(),smp=SL.sample();document.querySelectorAll("#slDesign [data-slstyle] img").forEach(im=>{try{im.src=SL.draw(SL.dataOf(smp,{}),{...c,style:im.parentNode.dataset.slstyle}).toDataURL("image/png")}catch(e){}})},120);const src=SL.draw(SL.dataOf(SL.sample(),{}));cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0)};
 function bindSettings(){const ps=$("#p-set");if(!ps)return;
   ps.addEventListener("click",e=>{const b=e.target.closest("#slDesign [data-slstyle]");if(!b)return;SL.save({style:b.dataset.slstyle});
     ps.querySelectorAll("#slDesign [data-slstyle]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));SL.drawSetPrev()});
@@ -419,7 +554,7 @@ function bindSettings(){const ps=$("#p-set");if(!ps)return;
     if(t.id==="slShop"){SL.save({shop:t.value.trim()});SL.drawSetPrev();return}
     if(t.id==="slExtra"){SL.save({extra:t.value.trim()});SL.drawSetPrev()}});
   ps.addEventListener("input",e=>{const t=e.target;if(t.id!=="slShop"&&t.id!=="slExtra")return;
-    const c=SL.cfg();const tmp={...c,[t.id==="slShop"?"shop":"extra"]:t.value};const cv=$("#slSetPrev");if(!cv)return;const src=SL.canvasFor(SL.sample(),{},tmp);cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0)});
+    const c=SL.cfg();const tmp={...c,[t.id==="slShop"?"shop":"extra"]:t.value};const cv=$("#slSetPrev");if(!cv)return;const src=SL.draw(SL.dataOf(SL.sample(),{}),tmp);cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0)});
 }
 
 /* ================= रूप-रंग ================= */
@@ -438,7 +573,7 @@ const css=document.createElement("style");css.id="slcss";css.textContent=`
 .sl-ar{display:flex;gap:6px;align-items:center}.sl-ar .lb-n{background:var(--bg);border:1.5px solid var(--line)}.sl-ar .lb-n button{color:var(--ink)}
 .sl-ar .big{flex:1;padding:10px!important;font-size:15px!important}.sl-k{flex:1;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;height:34px;font-weight:800}
 .sl-ask{gap:8px!important;padding:10px!important}
-.sl-box{display:grid;gap:8px}.sl-hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.sl-box{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.sl-hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
 .sl-srch{display:flex;gap:6px}.sl-srch input{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:17px;background:var(--bg);color:var(--ink)}
 .sl-srch .scanbtn{border:0;border-radius:12px;padding:0 14px;font-size:20px;background:var(--haldi);color:var(--haldi-ink)}
 .sl-hits{display:grid;gap:4px}.sl-hits:empty{display:none}
@@ -447,6 +582,35 @@ const css=document.createElement("style");css.id="slcss";css.textContent=`
 .sl-hits span{flex:1;min-width:0;display:grid}.sl-hits b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sl-hits small{color:var(--muted);font-size:12px}
 .sl-hits em{font-style:normal;font-weight:900;font-size:20px;color:var(--leaf)}
 .sl-list{display:grid;gap:6px}
+#ltray{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:7;max-width:640px;margin:0 auto;background:var(--surface,#fff);border:1.5px solid #f59e0b;border-radius:18px;box-shadow:0 -8px 28px rgba(15,23,42,.22);overflow:hidden;display:flex;flex-direction:column}
+@media (min-width:1100px){body.hasside #ltray{right:372px}}
+html.lblon #cartbar{display:none!important}html.lblon #p-bill{padding-bottom:52vh}
+#ltray .lt-h{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 12px;background:linear-gradient(90deg,#fef3c7,#fff7ed);border-bottom:1px solid #fde68a}
+#ltray .lt-h>b{flex:1;font-size:14px;color:#92400e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ltray .lt-pr{border:0;border-radius:999px;padding:5px 10px;font-weight:800;font-size:12.5px;background:#e2e8f0;color:#0f172a;white-space:nowrap}
+#ltray .lt-pr.ok{background:#dcfce7;color:#166534}#ltray .lt-pr.no{background:#dc2626;color:#fff;animation:ltpulse 1.4s infinite}
+@keyframes ltpulse{50%{box-shadow:0 0 0 5px rgba(220,38,38,.25)}}
+#ltray .lt-mn{border:0;background:#fde68a;color:#78350f;border-radius:50%;width:30px;height:30px;font-weight:900}
+#ltray .lt-ok{padding:5px 12px;background:#dcfce7;color:#166534;font-weight:800;font-size:13px}
+#ltray .lt-l{max-height:min(44vh,360px);overflow:auto;overscroll-behavior:contain}#ltray.min .lt-l{display:none}
+#ltray .lt-e{margin:0;padding:10px 12px;font-size:13px;color:var(--muted,#64748b)}
+.lt-r{display:grid;grid-template-columns:42px minmax(0,1fr) auto 30px;gap:7px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--line,#f1f5f9);min-height:50px}
+.lt-r:last-child{border-bottom:0}.lt-r.hl{animation:ltrhl 1.6s ease}
+@keyframes ltrhl{0%{background:#fde68a}100%{background:transparent}}
+.lt-i{width:42px;height:42px;border-radius:10px;background:#fff;border:1px solid var(--line,#e5e7eb);display:grid;place-items:center;font-size:20px;overflow:hidden}.lt-i img{width:100%;height:100%;object-fit:contain}
+.lt-n{min-width:0;line-height:1.2}.lt-n b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-n small{display:block;font-size:11.5px;color:var(--muted,#64748b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lt-n em{font-style:normal;color:#b42318;font-weight:700}
+.lt-rk{font-style:normal;font-weight:900;color:#fff;background:#1e3a8a;border-radius:6px;padding:0 5px;margin-right:3px}.lt-rk.no{background:#94a3b8}
+.lt-q{display:flex;align-items:center;border:1.5px solid #d97706;border-radius:10px;overflow:hidden;background:#fffbeb}
+.lt-q button{border:0;background:transparent;color:#92400e;width:30px;height:32px;font-size:18px;font-weight:900;padding:0}
+.lt-q input{width:38px;border:0;background:#fff;text-align:center;font-size:15px;font-weight:800;height:32px;padding:0;color:var(--ink,#0f172a)}
+.lt-x{border:0;background:#fee2e2;color:#b91c1c;border-radius:50%;width:28px;height:28px;font-weight:900;padding:0}
+#ltray .lt-f{display:flex;gap:6px;padding:7px 8px;border-top:1px solid var(--line,#e5e7eb)}
+#ltray .lt-all{border:1.5px solid var(--line,#e2e8f0);background:var(--bg,#f8fafc);color:var(--ink,#0f172a);border-radius:12px;padding:0 10px;font-weight:800;font-size:13px;white-space:nowrap}
+#ltray .lt-go{flex:1;margin:0!important;padding:11px!important;font-size:16px!important;background:linear-gradient(135deg,#f59e0b,#ea580c)!important;color:#fff!important}
+#ltray .lt-go.cf{background:#b91c1c!important;font-size:14px!important}
+.sl-rk{color:#1e3a8a}
+
 .sl-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:14px;padding:6px;background:var(--surface)}
 .sl-pr{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#fde8e8;color:#b42318;font-style:normal;font-weight:700;font-size:11px}
 .sl-prn{color:#b42318}.sl-mk{display:block;margin-top:4px;color:#1f8a4c!important}

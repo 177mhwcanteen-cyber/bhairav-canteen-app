@@ -1,4 +1,4 @@
-"""177 MH कैंटीन — 🏷️ बारकोड पहरा की जाँच (डेमो):
+"""भैरव कैंटीन — 🏷️ बारकोड पहरा की जाँच (डेमो):
 बिना कंपनी बारकोड वाले सामान की सूची (बड़ी फोटो, स्टॉक) · लेबल लिस्ट में (स्टॉक जितने, छूट = MRP कटा) · "✅ लग गया" + स्कैन = पक्का ·
 बिलिंग में दुकान-लेबल स्कैन = अपने-आप पक्का · पैकेट का बारकोड स्कैन = जुड़ जाए · स्कैन/हाथ की गिनती · हिसाब (छूट, हाथ से) · AI सुझाव · नया सामान।
 उपयोग: python3 tests/bcode.py <www फ़ोल्डर> <स्क्रीनशॉट फ़ोल्डर>"""
@@ -49,6 +49,44 @@ async def main():
         box = await (await c.query_selector(".sbc-ph .tile")).bounding_box(); assert box["height"] >= 100 and box["width"] >= 120, box
         t = await c.inner_text(); assert "12" in t and "स्टॉक" in t and "छूट" in t, t
         await pg.screenshot(path=f"{SHOTS}/b1-list.png")
+        # 📄 20-11: A4 सूची — नाम, कोड, रैक, स्टॉक
+        await pg.evaluate("window.__a4=null;SE._pa=SE.printA4;SE.printA4=async(t,h)=>{window.__a4=[t,h]}")
+        await pg.click("[data-sbca4]"); await pg.wait_for_timeout(300)
+        a4 = await pg.evaluate("window.__a4"); await pg.evaluate("SE.printA4=SE._pa")
+        assert a4 and "सामान" in a4[0] and "<table>" in a4[1] and "📍 रैक" in a4[1] and "☐" in a4[1] and "कोड" in a4[1], (a4 or ["",""])[0]
+        open(f"{SHOTS}/b1-a4.html","w").write(a4[1])
+        # 📲 29-11: WhatsApp सूची — नया ऊपर, #कोड, लेबल = स्टॉक
+        await pg.evaluate("window.__wa=null;SE._wa0=SE.wa;SE.wa=(p,t)=>{window.__wa=t;return true}")
+        await pg.click("[data-sbcwa]"); await pg.wait_for_timeout(200)
+        wa = await pg.evaluate("window.__wa"); await pg.evaluate("SE.wa=SE._wa0")
+        assert wa and "1. #" in wa and "लेबल" in wa and "12 लेबल" in wa, wa
+        # 🧾 01-12: वही सूची 2 इंच प्रिंटर पर (प्रिंटर हो तो सीधी छपाई, नहीं तो झलक)
+        h = await pg.evaluate("SBC.slipCanvas().height"); assert h > 250, h
+        await pg.evaluate("(()=>{const c=SBC.slipCanvas();c.id='slipShot';c.style.cssText='position:fixed;left:0;top:0;z-index:99999;border:1px solid #000';document.body.appendChild(c)})()")
+        await pg.locator("#slipShot").screenshot(path=f"{SHOTS}/b1b-slip.png"); await pg.evaluate("document.getElementById('slipShot').remove()")
+        await pg.evaluate("window.__raw=null;SE._cd=SE.canDirect;SE._rp=SE.rawPrint;SE.canDirect=()=>true;localStorage.setItem('se_prn','AA');SE.rawPrint=async(a,d)=>{window.__raw=d.length;return true};0")
+        await pg.evaluate("localStorage.removeItem('sbc_slip');localStorage.removeItem('sbc_slog');SBC.SLIP_N=6;window.__rawN=0;const _r=SE.rawPrint;SE.rawPrint=async(a,d)=>{window.__rawN++;return _r(a,d)};0")
+        tot = await pg.evaluate("SBC.slipList().length"); assert tot >= 8, tot
+        # 🧾 दबाते ही पन्ना खुले: कुल / छपे / बाकी, अगली पर्ची क्रम 1–6, झलक
+        await pg.click("[data-sbcslip]"); await pg.wait_for_timeout(500)
+        t = await pg.inner_text("#sbcSheet .slp"); assert "अगली पर्ची: क्रम 1–6" in t and "बाकी" in t, t[:300]
+        assert await pg.evaluate("document.getElementById('slpPrev').height") > 300 and await pg.evaluate("window.__rawN") == 0
+        await pg.screenshot(path=f"{SHOTS}/b1d-slip-panel.png")
+        await pg.click("[data-sbcslipgo]"); await pg.wait_for_timeout(600)
+        assert await pg.evaluate("window.__rawN") == 1 and (await pg.evaluate("window.__raw") or 0) > 1000
+        t = await pg.inner_text("#sbcSheet .slp"); assert "अगली पर्ची: क्रम 7–" in t and "छप चुकी पर्चियाँ (1)" in t, t[:400]
+        while "अगली पर्ची: क्रम" in await pg.inner_text("#sbcSheet .slp"):
+            await pg.click("[data-sbcslipgo]"); await pg.wait_for_timeout(500)
+        assert "सब सामान पर्ची में छप चुके" in await pg.inner_text("#sbcSheet .slp")
+        n0 = await pg.evaluate("window.__rawN")
+        await pg.click("[data-sbcslipre]"); await pg.wait_for_timeout(200); await pg.click("[data-sbcslipre]"); await pg.wait_for_timeout(200)
+        assert await pg.evaluate("window.__rawN") == n0, "दोबारा बिना 3 बार नहीं"
+        await pg.click("[data-sbcslipre]"); await pg.wait_for_timeout(400)
+        assert await pg.evaluate("window.__rawN") == n0 + 1, "3 बार पर दोबारा"
+        await pg.click("[data-sbcslipback]"); await pg.wait_for_timeout(300); assert await pg.locator("#sbcSheet .slp").count() == 0
+        await pg.evaluate("(()=>{const F=SBC.slipList();const c=SBC.slipCanvas(F.slice(6,12),F,{left:3});c.id='slipShot';c.style.cssText='position:fixed;left:0;top:0;z-index:99999;border:1px solid #000';document.body.appendChild(c)})()")
+        await pg.locator("#slipShot").screenshot(path=f"{SHOTS}/b1c-slip-batch2.png"); await pg.evaluate("document.getElementById('slipShot').remove();SBC.SLIP_N=20")
+        await pg.evaluate("SE.canDirect=SE._cd;SE.rawPrint=SE._rp;localStorage.removeItem('se_prn')")
         # 🏷️ 12 लेबल (स्टॉक जितने) + MRP चालू
         await pg.click(f'.sbc-c[data-sbcid="{A}"] [data-sbcadd]')
         q = await pg.evaluate(f"SL.list().find(r=>r.id==='{A}')"); assert q and q["n"] == 12 and q.get("mrp"), q
@@ -111,6 +149,62 @@ async def main():
         assert await pg.evaluate(f"item('{own_id}').barcode") == "2000000107509,8939119455734"
         assert await pg.evaluate(f"[findByCode('8939119455734').id,findByCode('2000000107509').id]") == [own_id, own_id]
         assert await pg.evaluate(f"SF.itemCode(item('{own_id}'))") == "2000000107509", "लेबल पर दुकान वाला ही छपे"
+        # ⚠️ एक कंपनी-बारकोड दो सामान पर → स्कैन पर "कौन सा?" पूछे, लेबल पर अपना कोड
+        await pg.evaluate("closeSheet&&closeSheet()")
+        ids = await pg.evaluate("""(()=>{const a=S.items.filter(i=>!i.virtual&&i.active!==false&&isPc(i.unit)&&!isTob(i)&&priceOf(i)>0).slice(1,3);a[0].barcode='8901111222233';S.settings.dupc={'8901111222233':[a[0].id,a[1].id]};return a.map(i=>i.id)})()""")
+        await pg.evaluate("S.cart=[];S.tab='bill';showTab()")
+        await pg.evaluate("handleScan('8901111222233')"); await pg.wait_for_timeout(300)
+        assert await pg.locator("#sheet [data-dupk]").count() == 2, "दोनों सामान पूछे"
+        await pg.click(f'#sheet [data-dupk="{ids[1]}"]'); await pg.wait_for_timeout(300)
+        assert await pg.evaluate(f"S.cart.some(l=>l.id==='{ids[1]}')"), "चुना सामान बिल में"
+        assert await pg.evaluate("findByCode('8901111222233')") is None
+        assert await pg.evaluate(f"SF.itemCode(item('{ids[0]}'))") != "8901111222233", "लेबल पर अपना कोड"
+        # ✏️ भाव बदलने का मोड: स्कैन = भाव की शीट, बिल में नहीं जुड़े
+        await pg.evaluate("closeSheet&&closeSheet()")
+        await pg.evaluate(f"item('{ids[1]}').barcode='8901111222240';S.cart=[];S.rateMode=true;renderBill()")
+        await pg.evaluate("handleScan('8901111222240')"); await pg.wait_for_timeout(300)
+        assert await pg.locator("#sheet #rnIn").count() == 1, "भाव की शीट खुले"
+        assert await pg.evaluate("S.cart.length") == 0, "भाव-मोड में स्कैन से बिल न बने"
+        await pg.evaluate("closeSheet();S.rateMode=false;renderBill()")
+        # 🧪 मोड × रास्ता: भाव-मोड / लेबल-मोड / माल आया में कोई भी रास्ता बिल न बनाए
+        it1 = ids[1]
+        code1 = await pg.evaluate(f"item('{it1}').code||''")
+        async def reset():
+            await pg.evaluate("closeSheet&&closeSheet();S.cart=[];S.rateMode=false;S.lblMode=false;S.scanIn=false;SL.clear();S.tab='bill';showTab()")
+        # भाव-मोड: खोज + Enter
+        if code1:
+            await reset(); await pg.evaluate("S.rateMode=true;renderBill()")
+            await pg.fill("#q", code1); await pg.press("#q", "Enter"); await pg.wait_for_timeout(300)
+            assert await pg.evaluate("S.cart.length") == 0, "भाव-मोड: खोज-Enter से बिल न बने"
+        # भाव-मोड: दोहरा कंपनी-बारकोड → चुनो → भाव की शीट
+        await reset(); await pg.evaluate("S.rateMode=true;renderBill()")
+        await pg.evaluate("handleScan('8901111222233')"); await pg.wait_for_timeout(300)
+        await pg.click(f'#sheet [data-dupk="{it1}"]'); await pg.wait_for_timeout(300)
+        assert await pg.locator("#sheet #rnIn").count() == 1 and await pg.evaluate("S.cart.length") == 0, "भाव-मोड: दोहरा कोड"
+        # लेबल-मोड: स्कैन, दोहरा कोड, खोज-Enter → लेबल +1, बिल नहीं
+        await reset(); await pg.evaluate("S.lblMode=true;renderBill()")
+        await pg.evaluate("handleScan('8901111222240')"); await pg.wait_for_timeout(300)
+        await pg.evaluate("handleScan('8901111222233')"); await pg.wait_for_timeout(300)
+        await pg.click(f'#sheet [data-dupk="{it1}"]'); await pg.wait_for_timeout(300)
+        if code1:
+            await pg.fill("#q", code1); await pg.press("#q", "Enter"); await pg.wait_for_timeout(300)
+        n = await pg.evaluate("SL.count()")
+        assert n >= 2 and await pg.evaluate("S.cart.length") == 0, f"लेबल-मोड: लेबल {n}, बिल न बने"
+        # माल आया (scanIn): दोहरा कोड → चुनो → स्टॉक +1, बिल नहीं
+        await reset()
+        before = await pg.evaluate(f"+(S.pstock['{it1}']?.qty||0)")
+        await pg.evaluate("S.tab='day';showTab();S.scanIn=true")
+        await pg.evaluate("handleScan('8901111222233')"); await pg.wait_for_timeout(300)
+        await pg.click(f'#sheet [data-dupk="{it1}"]'); await pg.wait_for_timeout(600)
+        after = await pg.evaluate(f"+(S.pstock['{it1}']?.qty||0)")
+        assert after == before + 1 and await pg.evaluate("S.cart.length") == 0, f"माल आया: {before}->{after}"
+        # सामान्य: दोहरा कोड → चुनो → बिल में
+        await reset()
+        await pg.evaluate("handleScan('8901111222233')"); await pg.wait_for_timeout(300)
+        await pg.click(f'#sheet [data-dupk="{it1}"]'); await pg.wait_for_timeout(300)
+        assert await pg.evaluate(f"S.cart.some(l=>l.id==='{it1}')"), "सामान्य: बिल में जुड़े"
+        await reset()
+        print("मोड × रास्ता ok")
         await br.close()
     assert not errs, errs
     print("✅ बारकोड-पहरा टेस्ट पास")

@@ -25,9 +25,15 @@ const lidOf=i=>D.no+"-"+String(i).padStart(2,"0");
 function nextLid(){let n=0;D.lines.forEach(l=>{const k=+String(l.lid).split("-").pop();if(k>n)n=k});return lidOf(n+1)}
 
 /* ---------- फोटो ---------- */
-function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",q))};
+/* 📸 यहाँ की हर फोटो सीधी Firestore (mbuys) में जाती है — पक्का नियम ≤20 KB (विक्रम जी)। 24-11: सामान की फोटो रंगीन;
+   दुकान का बिल / दुकान का QR / भुगतान की रसीद (max>400) काली-सफ़ेद + गाढ़ी — 20 KB में भी लिखावट और QR साफ़ (रंगीन 20 KB में QR पढ़ा नहीं जाता था)।
+   AI वाली फोटो (forAI) कहीं सेव नहीं होती — वह बड़ी ही रहे। */
+function shrink(file,max,q,forAI){const doc=!forAI&&max>400;return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{URL.revokeObjectURL(u);let out="";const S0=forAI?[max]:doc?[max,.85,.72,.6,.5,.4].map((f,i)=>i?Math.round(max*f):max):[max,Math.round(max*.8),Math.round(max*.65),Math.round(max*.5),Math.round(max*.4)];
+    for(const m of S0){const sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+      const g=c.getContext("2d");if(doc)g.filter="grayscale(1) contrast(1.35)";g.drawImage(img,0,0,c.width,c.height);
+      if(forAI)return res(c.toDataURL("image/jpeg",q));
+      for(const qq of doc?[.62,.52,.44,.36,.3]:[q,Math.min(q,.5),.42,.35]){out=c.toDataURL("image/jpeg",qq);if(out.length*.75<=20*1024)return res(out)}}res(out)};
   img.onerror=e=>{URL.revokeObjectURL(u);rej(e)};img.src=u})}
 async function pick(cb){const wasCam=SE.cam&&SE.cam.on;if(wasCam)try{await camOff(false)}catch(e){}
   const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.capture="environment";
@@ -119,10 +125,10 @@ function matchSheet(code,open){const it=findByCode(code);
 function parseUpi(s){try{const u=new URL(String(s).replace(/^upi:\/\//i,"https://x/"));const pa=u.searchParams.get("pa");if(!pa)return null;return {pa,pn:u.searchParams.get("pn")||"",mc:u.searchParams.get("mc")||""}}catch(e){return null}}
 function setUpi(s){const u=parseUpi(s);if(!u){toast("यह UPI QR नहीं लगा");return false}D.upi=String(s);if(!D.shop&&u.pn)D.shop=decodeURIComponent(u.pn);save();draw();beep(true);toast("💳 QR मिला: "+(u.pn||u.pa));return true}
 function payLink(b){const u=parseUpi(b.upi||"");if(!u)return "";const amt=+(b.pay&&b.pay.amt||b.total)||0;
-  return `upi://pay?pa=${encodeURIComponent(u.pa)}&pn=${encodeURIComponent(u.pn||b.shop||"Shop")}&am=${amt.toFixed(2)}&cu=INR&tn=${encodeURIComponent("177 MH "+b.no)}`}
+  return `upi://pay?pa=${encodeURIComponent(u.pa)}&pn=${encodeURIComponent(u.pn||b.shop||"Shop")}&am=${amt.toFixed(2)}&cu=INR&tn=${encodeURIComponent("भैरव "+b.no)}`}
 
 /* ---------- 🤖 AI से पक्का बिल ---------- */
-SM.aiPrompt=function(ref){return `You are reading a PURCHASE BILL / INVOICE photo for "Bhairav Canteen", Jasai, Barmer (we are under GST Composition Scheme — we CANNOT claim GST input credit, so GST is part of our cost).
+SM.aiPrompt=function(ref){return `You are reading a PURCHASE BILL / INVOICE photo for "Bhairav Canteen", Barmer (we are under GST Composition Scheme — we CANNOT claim GST input credit, so GST is part of our cost).
 Read EVERY line item exactly from the bill image(s) I attach. Do not guess items that are not on the bill.
 Reply with ONLY this JSON (no other words, no markdown):
 {"app":"mh177-bill","ref":"${ref}","supplier":{"name":"","gstin":"","phone":"","billNo":"","date":"YYYY-MM-DD"},
@@ -310,7 +316,7 @@ async function receive(b,btn){if(!RCV)return;btn.disabled=true;btn.textContent="
   try{for(const l of b.lines||[]){const got=num(RCV.got[l.lid]);rl.push({lid:l.lid,got});if(got!==num(l.qty))diff.push(`${l.name} ${l.qty} लिखे, ${got} आए`);if(!(got>0))continue;
       let id=l.itemId&&item(l.itemId)?l.itemId:"";if(!id&&l.bar){const ex=findByCode(l.bar);if(ex)id=ex.id}
       if(!id){id="i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const code=nextCode("kirana");
-        const bar=/^\d{8,14}$/.test(l.bar||"")&&!findByCode(l.bar)?l.bar:ownCode(code);
+        const bar=/^\d{8,14}$/.test(l.bar||"")&&!findByCode(l.bar)?l.bar:ean13(SE.OWNPFX+code+"0");
         const it={name:l.name,hi:l.hi||"",emoji:"",cat:"kirana",sub:"",unit:"pc",size:"",mrp:num(l.mrp),sale:num(l.mrp)||0,cost:num(l.rate),code,barcode:bar,track:true,min:5,
           hue:Math.floor(Math.random()*360),order:S.items.length+1,active:true,src:"market",mp:b.no,addedBy:S.uid||"",addedByName:biller(),addedTs:ts,pending:!S.isOwner};
         if(!S.demo)await S.db.collection("items").doc(id).set(it);if(!item(id))S.items.push({id,...it});if(l.f&&!SE.photos[id])SE.photos[id]=l.f;nNew++}
@@ -358,7 +364,7 @@ SM.bind=function(){const el=$("#p-mkt");if(!el)return;
     const ln=t.closest("[data-lid]");
     if(ln&&D&&VIEW==="draft"){const l=D.lines.find(x=>x.lid===ln.dataset.lid);if(!l)return;
       const ph=t.closest("[data-ph]");if(ph){const k=t.closest("em[data-ph]")?"m":"f";pick(async f=>{try{l[k]=await shrink(f,k==="m"?240:200,.6);save();draw();
-        if(!S.demo&&(l.aiNo||!String(l.name).trim()||l.web||!l.itemId&&!num(l.mrp)||k==="m"&&!num(l.mrp))){if(SE.aiReady())imgFill(l,await shrink(f,1100,.75));else toast("🔑 AI चाबी सेटिंग में नहीं है — मालिक ⚙ सेटिंग में Gemini चाबी डालें")}}catch(x){toast("फोटो नहीं बनी")}});return}
+        if(!S.demo&&(l.aiNo||!String(l.name).trim()||l.web||!l.itemId&&!num(l.mrp)||k==="m"&&!num(l.mrp))){if(SE.aiReady())imgFill(l,await shrink(f,1100,.75,true));else toast("🔑 AI चाबी सेटिंग में नहीं है — मालिक ⚙ सेटिंग में Gemini चाबी डालें")}}catch(x){toast("फोटो नहीं बनी")}});return}
       const q=t.closest("[data-q]");if(q&&q.hasAttribute("data-crate")&&!(+q.dataset.q>0)){l.perOpen=1;save();draw();setTimeout(()=>{const pi=document.querySelector(`[data-lid="${l.lid}"] [data-f=per]`);if(pi)pi.focus()},50);return}if(q){const n=r2(num(l.qty)+(+q.dataset.q));if(n<=0){if(q.dataset.sure!=="1"){q.dataset.sure="1";toast("एक और बार − दबाएँ तो हट जाएगा");setTimeout(()=>{q.dataset.sure=""},2000);return}D.lines=D.lines.filter(x=>x!==l)}else l.qty=n;save();draw();beep(true);return}
       const dl=t.closest("[data-del]");if(dl){if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.textContent="पक्का?";setTimeout(()=>{if(dl.isConnected){dl.dataset.sure="";dl.textContent="✕"}},2500);return}D.lines=D.lines.filter(x=>x!==l);save();draw();return}
       return}

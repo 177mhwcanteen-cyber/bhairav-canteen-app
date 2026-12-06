@@ -1,4 +1,4 @@
-"""177 MH कैंटीन — नकली Firebase के साथ पूरा टेस्ट:
+"""भैरव कैंटीन — नकली Firebase के साथ पूरा टेस्ट:
 डेमो → मालिक लॉगिन → पुराना डेटा (2 बार, कुछ न बदले) → कर्मचारी जोड़ें → कर्मचारी लॉगिन + PIN →
 स्कैन से बिल → नकद भुगतान → स्टॉक घटे → भाव पर रोक → उधार खाता (मोबाइल ज़रूरी, पिछला बाकी) →
 177 MH से माल (स्टॉक बढ़े, खेप, पर्ची) → गिनती → खराब माल → मालिक को रिपोर्ट।
@@ -67,7 +67,7 @@ async def main():
         assert len(items) == 32, len(items)
         assert all(v.get("code") and v.get("barcode") for v in items.values()), "every item needs code + barcode"
         st = await pg.evaluate("window.__MOCK__.settings.main")
-        assert st["upi"] == "6367183480@okbizaxis" and st["payee"] == "177 MH WET CANTEEN", st  # नकली डेटा (fixture) की सेटिंग
+        assert st["upi"] == "6367183480@okbizaxis" and st["payee"] == "BHAIRAV CANTEEN", st
         await pg.evaluate("window.__MOCK__.items.k1001.sale=111")
         await pg.click("[data-migrate]"); await pg.wait_for_timeout(2500)
         assert await pg.evaluate("window.__MOCK__.items.k1001.sale") == 111, "migration overwrote data!"
@@ -93,7 +93,7 @@ async def main():
         await pg.wait_for_selector("#lock", state="hidden"); await pg.wait_for_timeout(800)
         tabs = await pg.eval_on_selector_all("[data-tab]", "e=>e.map(x=>x.dataset.tab)")
         assert "set" not in tabs and "report" not in tabs and "route" not in tabs, tabs
-        assert "दिनेश" in await pg.inner_text("#who")
+        assert "दिनेश" in (await pg.get_attribute("#who","title") or "") and (await pg.inner_text("#who")).strip().startswith("द")  # 01-12: सिर्फ़ पहला अक्षर
         # 12 घंटे बाद ही PIN (घंटे-घंटे पर नहीं)
         await pg.evaluate("localStorage.setItem('se_act',String(Date.now()-3*3600e3));pinGate()"); await pg.wait_for_timeout(200)
         assert await pg.locator(".pinlock").count() == 0, "PIN must not be asked after only 3 hours"
@@ -105,9 +105,23 @@ async def main():
         # ---------- 3) स्कैन से बिल ----------
         ps0 = await pg.evaluate("JSON.parse(JSON.stringify(window.__MOCK__.pstock||{}))")
         lays0 = (ps0.get("k1027") or {}).get("qty", 0)
-        # Lays (k1009) पुराने डेटा में एक्सपायर है — वो बिल में नहीं जुड़ना चाहिए
+        # Lays (k1009) पुराने डेटा में एक्सपायर है — 24-11 (विक्रम जी): एक्सपायरी से बिल कभी न रुके,
+        # पैकेट पर बस "एक बार इसकी एक्सपायरी डेट चेक कर लें" (हर सामान पर दिन में एक बार); दूध-दही/खुले पर कोई संदेश नहीं
         await pg.evaluate("handleScan('8901491981682')"); await pg.wait_for_timeout(150)
-        assert "एक्सपायर" in await pg.text_content("#toast") and await pg.evaluate("S.cart.length") == 0, "expired item must be blocked"
+        assert "एक्सपायरी डेट चेक" in await pg.text_content("#toast") and await pg.evaluate("S.cart.filter(l=>l.id==='k1009').length") == 1, "expired packet: added + reminder"
+        await pg.evaluate("handleScan('8901491981682')"); await pg.wait_for_timeout(150)
+        assert "एक्सपायरी डेट चेक" not in await pg.text_content("#toast") and await pg.evaluate("S.cart.find(l=>l.id==='k1009').qty") == 2, "reminder once a day"
+        xd = await pg.evaluate("""(()=>{const D={...item('k1009'),id:'xd1',sub:'dairy',name:'AMUL DAHI TEST'};const K={...item('k1009'),id:'xk1',unit:'kg'};
+            return [expInfo(D),expInfo(K),expNote(D),expNote(K),canSell(item('k1009'))]})()""")
+        assert xd == [None, None, "", "", True], xd
+        await pg.evaluate("S.cart=S.cart.filter(l=>l.id!=='k1009');refreshAfterCart()")
+        # 🛡️ 24-11: स्कैन की छलनी — सिर्फ़ सामान के बारकोड; UPI/वेबसाइट/वाई-फ़ाई QR, लिखाई, गलत जाँच-अंक चुपचाप छूटें; कार्टून ITF-14 → अंदर का सामान
+        sc = await pg.evaluate("""(()=>{const T=(c,f)=>SE.scanOk(SE.normCode(c),f);
+          const ok=[T('8901030865275','ean_13'),T('96385074','ean_8'),T('036000291452','upc_a'),T('ABC-1234','code_39'),T('X12345','code_128')];
+          const no=[T('8901030865274','ean_13'),T('https://amul.com/x','qr_code'),T('upi://pay?pa=x@y','qr_code'),T('WIFI:S:a;P:b;;','qr_code'),T('hello world','code_128'),T('ABCDEF','qr_code'),T('12345','itf')];
+          const c='8901030865275',b='1'+c.slice(0,12);let s=0;for(let i=0;i<13;i++)s+=(+b[12-i])*(i%2?1:3);const g14=b+((10-s%10)%10);
+          return [ok.every(Boolean),no.every(x=>!x),SE.codeVariants(g14).includes(c)]})()""")
+        assert sc == [True, True, True], sc
         for c in ["8908013982899", "8908013982899"]:
             await pg.evaluate(f"handleScan('{c}')"); await pg.wait_for_timeout(150)
         await pg.click('[data-item="k1010"]'); await pg.wait_for_timeout(150)
@@ -123,7 +137,8 @@ async def main():
         await pg.screenshot(path=f"{SHOTS}/5-after-save.png")
         bl = bills_of(await pg.evaluate("window.__MOCK__"))
         assert bl and bl[0]["byName"] == "दिनेश जी" and bl[0]["settled"] is True and bl[0]["pay"]["cash"] == bl[0]["total"], bl[:1]
-        assert bl[0]["no"].startswith("BW-"), bl[0]["no"]
+        import re as _re  # 01-12: नया बिल नंबर = महीने का अक्षर + तारीख + क्रम (L01-1)
+        assert _re.match(r"^[A-L]\d{2}-\d+$", bl[0]["no"]), bl[0]["no"]
         assert any(l.get("mrp") for l in bl[0]["lines"]), "MRP not stored on lines"
         lays1 = await pg.evaluate("(window.__MOCK__.pstock.k1027||{}).qty")
         assert abs((lays0 - 2) - lays1) < 1e-6, (lays0, lays1)
@@ -134,7 +149,8 @@ async def main():
         await pg.evaluate("S.rateMode=true;renderBill()"); await pg.click('[data-item="k1010"]'); await pg.wait_for_timeout(200)
         assert await pg.is_visible("#rnIn"), "staff should be able to open rate sheet"
         await pg.fill("#rnIn", "9999"); await pg.click("[data-rnsave]"); await pg.wait_for_timeout(200)
-        assert "बहुत बड़ा" in await pg.text_content("#toast"), "extreme rate needs 2nd press"
+        _t = await pg.text_content("#toast")  # 06-12: MRP से ज़्यादा = सीधा रोक (💲 SPC.guard), वरना 3 गुना पर दोबारा दबाना
+        assert ("बहुत बड़ा" in _t) or ("MRP" in _t and "ज़्यादा" in _t), ("extreme rate needs 2nd press", _t)
         await pg.evaluate("closeSheet();S.rateMode=false;renderBill()")
         # टैप से जोड़ो / गिनती लिखो / माइनस से हटाओ
         await pg.evaluate("S.cart=[];renderCart();renderBill()")
@@ -236,12 +252,27 @@ async def main():
         await pg.evaluate("localStorage.removeItem('mh_mkt_draft')"); await pg.click("[data-mkback]") if await pg.is_visible("[data-mkback]") else None
         await pg.click('[data-tab="bill"]'); await pg.wait_for_timeout(150)
         print("web lookup ok")
-        # 🎪 मेला स्पेशल सिर्फ़ 177 MH में — भैरव में नहीं
+        # 🎪 मेला स्पेशल + टोकन
+        mig = json.load(open(os.path.join(H, "fixture-mela.json"), encoding="utf-8")); mel = [dict(v, id=k) for k, v in mig["items"].items() if v.get("cat") == "mela"]
+        await pg.evaluate("x=>{S.items.push(...x);S.cat='all';S.cart=[];renderCart();renderBill()}", mel); await pg.wait_for_timeout(200)
+        assert await pg.locator('#grid [data-item="m-pnr-kadhai"]').count() == 0, "मेला बंद: सामान नहीं दिखना चाहिए"
+        cats = await pg.evaluate("[...document.querySelectorAll('#cats [data-cat]')].map(x=>x.dataset.cat)"); assert cats[-1] == "mela", cats
+        await pg.evaluate("S.settings.melaOn=true;S.cat='mela';renderBill()"); await pg.wait_for_timeout(200)
+        print("mela off/on ok")
+        await pg.click('#grid [data-item="m-pnr-kadhai"] .tile'); await pg.click('#grid [data-item="m-pnr-kadhai"] .tile'); await pg.click('#grid [data-item="m-btr-roti"] .tile')
+        await pg.wait_for_timeout(300); await pg.screenshot(path=f"{SHOTS}/8a-mela.png")
+        await pg.evaluate("showReceipt({no:'MH-31-7',date:today(),ts:Date.now(),byName:'दिनेश जी',partyName:'VIP',mode:'walk',lines:S.cart.map(l=>({...l})),total:395,disc:0,pay:{cash:395,upi:0,udhar:0}},true)"); await pg.wait_for_timeout(400)
+        assert await pg.locator(".tok").count() == 0, "token box must be off"
+        await pg.screenshot(path=f"{SHOTS}/8b-tokens.png"); await pg.evaluate("closeSheet();S.cart=[];S.items=S.items.filter(i=>i.cat!=='mela');S.cat='all';renderCart();renderBill()")
+        print("mela ok")
         await pg.click('[data-tab="bill"]'); await pg.wait_for_timeout(200)
         print("market buy ok", mb[0]["no"], mb[0]["total"])
         # झलक: तम्बाकू टाइलें + मिठाई का छोटा पॉपअप (सिर्फ़ स्क्रीनशॉट)
-        mig = json.load(open(os.path.join(H, "sample-tob.json"), encoding="utf-8"))
-        extra = [dict(v, id=k, sale=(v.get("mrp") or 20)) for k, v in mig["items"].items() if k.startswith("t-")]
+        # नकली (टेस्ट वाले) कोड-सामान — असली सिगरेट-कोड/डेटा टेस्ट में कभी नहीं (भैरव में भी यही टेस्ट चलता है)
+        T = dict(cat="kirana", sub="tob", unit="pc", active=True, emoji="📦", hi="", order=0)
+        extra = [dict(T, id="t-vimal", name="TEST POUCH (1 पाउच)", perPack=22, secret="X-20", mrp=8, sale=8, track=True, code="6020", barcode=""),
+                 dict(T, id="t-vimal-pk", name="TEST POUCH पैकेट (22 पाउच)", packOf="t-vimal", perPack=22, secret="X-21", mrp=176, sale=176, track=False, code="6021", barcode=""),
+                 dict(T, id="t-rajni", name="TEST POUCH ₹20 (1 पाउच)", secret="X-25", mrp=20, sale=20, track=True, code="6025", barcode="")]
         extra.append(dict(id="m-kaju", name="Kaju Katli", hi="काजू कतली", emoji="", cat="mithai", unit="kg", sale=880, active=True, order=0))
         extra.append(dict(id="m-paneer", name="Paneer", hi="पनीर", emoji="", cat="mithai", unit="kg", sale=360, active=True, order=0))
         await pg.evaluate("x=>{S.items.push(...x);S.cat='kirana';S.sub='all';renderBill()}", extra)
@@ -251,13 +282,13 @@ async def main():
         await pg.screenshot(path=f"{SHOTS}/3b-pack-popup.png")
         await pg.click('#sheet [data-pk="t-vimal"]'); await pg.wait_for_timeout(150)
         await pg.click('#grid [data-item="t-vimal"] .tile'); await pg.click('#sheet [data-pk="t-vimal-pk"]'); await pg.wait_for_timeout(150)
-        # टाइल नीचे की बिल-पट्टी के पीछे न रहे (भैरव का लेआउट) — पहले बीच में लाओ
-        await pg.locator('#grid [data-item="t-rajni"] .tile').evaluate("e=>e.scrollIntoView({block:'center'})"); await pg.wait_for_timeout(100)
         await pg.click('#grid [data-item="t-rajni"] .tile')
         c = await pg.evaluate("S.cart.map(l=>[l.id,l.qty])")
         assert ["t-vimal",1] in c and ["t-vimal-pk",1] in c and ["t-rajni",1] in c, c
         print("pack popup ok", c)
         await pg.wait_for_timeout(400); await pg.screenshot(path=f"{SHOTS}/3c-tobacco.png")
+        # 🍬 01-12: मिठाई ग्रिड में सिर्फ़ काउंटर वाली — यहाँ m-kaju काउंटर पर है
+        await pg.evaluate("S.settings.counter=['m-kaju',...(S.settings.counter||[])]")
         await pg.evaluate("S.cat='mithai';S.sub='all';renderBill()"); await pg.wait_for_timeout(200)
         await pg.screenshot(path=f"{SHOTS}/3d-mithai.png")
         await pg.click('#grid [data-item="m-kaju"] .tile'); await pg.wait_for_timeout(300)
@@ -291,7 +322,7 @@ async def main():
         assert abs(m["pstock"]["k1010"]["qty"] - (pis0 + 3)) < 1e-6, (pis0, m["pstock"]["k1010"])
         assert any(x["itemId"] == "k1010" for x in m.get("batches", {}).values()), "batch missing"
         assert await pg.locator("[data-mhsent]").count() == 1 and "wa.me/91" in (await pg.get_attribute("[data-mhsent]", "href"))
-        print("177 MH ok")
+        print("भैरव ok")
         await pg.evaluate("closeSheet()")
 
         # ---------- 7) गिनती (कर्मचारी को ऐप का स्टॉक नहीं दिखता) ----------
@@ -324,22 +355,7 @@ async def main():
         await pg.click('[data-lg="owner-go"]'); await pg.wait_for_selector("#lock", state="hidden"); await pg.wait_for_timeout(800)
         await pg.click('[data-tab="report"]'); await pg.wait_for_timeout(600)
         txt = await pg.evaluate("SK.ownerText()")
-        assert "बिक्री" in txt and "मुनाफ़ा" in txt and "भैरव" in txt, txt
-        # 🏢 सभी फर्म (भैरव की अपनी रिपोर्ट) — रिपोर्ट-सूची में
-        await pg.evaluate("document.querySelectorAll('#p-report .rp-g.shut').forEach(g=>g.classList.remove('shut'))")  # समूह मुड़े हों तो खोलो (13-11 से)
-        await pg.click('#p-report .rp-go[data-rsel="firms"]'); await pg.wait_for_selector(".sfm"); await pg.wait_for_timeout(600)
-        if await pg.locator("#sfmPw").count():
-            await pg.fill("#sfmPw", "secret123"); await pg.click("[data-sfmlogin]"); await pg.wait_for_timeout(1500)
-        await pg.click('[data-sfmman="mh"]'); await pg.wait_for_selector("#mfS"); await pg.fill("#mfS", "5400"); await pg.fill("#mfC", "3000"); await pg.fill("#mfU", "2400"); await pg.click("[data-mfsave]"); await pg.wait_for_timeout(500)
-        assert (await pg.evaluate("window.__MOCK__"))["firmDays"][await pg.evaluate("today()")]["mh"]["sale"] == 5400
-        assert "₹5,400" in await pg.text_content(".sfm")
-        await pg.locator(".sfm").screenshot(path=f"{SHOTS}/15-firms.png")
-        await pg.evaluate("S.repSel='';renderReport()")
-        # 📥 स्टॉक फाइल का बटन स्टॉक टैब में
-        await pg.click('[data-tab="stock"]'); await pg.wait_for_timeout(400)
-        assert await pg.locator("[data-sfiopen]").count() == 1, "स्टॉक फाइल बटन"
-        await pg.click('[data-tab="report"]'); await pg.wait_for_timeout(300)
-        print("firms + stock file ok")
+        assert "बिक्री" in txt and "मुनाफ़ा" in txt and "177" in txt, txt
         await pg.screenshot(path=f"{SHOTS}/8-owner-report.png")
         await pg.click('[data-tab="stock"]'); await pg.wait_for_timeout(500)
         assert await pg.locator("[data-skview]").count() >= 1, "owner should see count report"

@@ -13,12 +13,12 @@ const THEMES=[["classic","क्लासिक"],["modern","मॉडर्न 
 const SHOW=[
   ["logo","🛒 लोगो"],["tag","टैगलाइन"],["addr","📍 पता"],["phone","📞 ऑर्डर नंबर (ऊपर)"],["gst","GSTIN"],
   ["custTag","⭐ ग्राहक टैग (VIP/उधार)"],["billno","बिल नंबर"],["date","तारीख-समय"],["cust","ग्राहक का नाम/नंबर"],
-  ["sr","क्र. कॉलम"],["en","अंग्रेज़ी नाम भी"],["rate","भाव कॉलम"],["count","कुल सामान/मात्रा"],["saved","🎉 MRP से बचत"],
+  ["sr","क्र. कॉलम"],["en","अंग्रेज़ी नाम भी"],["rate","भाव कॉलम"],["count","कुल सामान/मात्रा"],["seg","🗂️ हिस्से (किराना · सब्ज़ी · मिठाई · अन्य · फास्ट फूड)"],["saved","🎉 MRP से बचत"],
   ["pay","भुगतान का तरीका"],["balance","खाते में बाकी"],["qr","UPI QR"],["stampPay","✅ PAID ठप्पा"],["stampBy","🧑 बिलर का ठप्पा (नाम+समय)"],
   ["points","🎁 ग्राहक के पॉइंट"],["delivery","📲 घर बैठे मँगाएँ डिब्बा"],["nutri","🥗 सेहत का हिसाब"],["note","💬 अपनी लाइन"],["barcode","🔢 बिल नंबर का बारकोड"],
   ["foot","🙏 धन्यवाद लाइन"],["biller","बिलर का नाम"]];
-const DEF={theme:"classic",size:"m",lang:"en",shop:"BHAIRAV CANTEEN",tag:"Sweets · Snacks · Grocery · Daily Needs",addr:"Jasai, Barmer",gst:"",note:"",foot:"🙏 Thank you! Visit again",
-  show:{logo:1,tag:1,addr:1,phone:1,gst:0,custTag:1,billno:1,date:1,cust:1,sr:1,en:1,rate:1,count:1,saved:1,pay:1,balance:1,qr:1,stamps:1,stampPay:1,stampBy:1,delivery:1,points:1,nutri:0,note:0,barcode:1,foot:1,biller:1}};
+const DEF={theme:"classic",size:"m",lang:"en",shop:"BHAIRAV CANTEEN",tag:"Sweets · Snacks · Grocery · Daily Needs",addr:"Barmer",gst:"",note:"",foot:"🙏 Thank you! Visit again",
+  show:{seg:1,logo:1,tag:1,addr:1,phone:1,gst:0,custTag:1,billno:1,date:1,cust:1,sr:1,en:1,rate:1,count:1,saved:1,pay:1,balance:1,qr:1,stamps:1,stampPay:1,stampBy:1,delivery:1,points:1,nutri:0,note:0,barcode:1,foot:1,biller:1}};
 SRc.THEMES=THEMES;SRc.SHOW=SHOW;
 SRc.cfg=function(){let s={};try{s=(S.settings&&S.settings.rcpt)||{}}catch(e){}const sh={...DEF.show,...(s.show||{})};
   if(s.show&&s.show.stamps===0&&s.show.stampPay==null&&s.show.stampBy==null){sh.stampPay=0;sh.stampBy=0}/* पुरानी "दोनों ठप्पे बंद" सेटिंग */
@@ -37,7 +37,7 @@ const EN_R=[[/VIP ग्राहक/,"VIP CUSTOMER"],[/🧑‍🌾 बिलि
   [/खाते में कुल बाकी (₹[\d.,]+) — इसी QR से चुकाएँ/,"Balance due $1 — pay with this QR"],[/✓ भुगतान हो गया · अगली बार भी इसी QR से भुगतान करें/,"✓ Paid · Use this QR for future payments"],
   [/स्कैन करके भुगतान करें/,"Scan & pay"],[/नकद ₹/g,"Cash ₹"],[/उधार ₹/g,"Credit ₹"],[/खाते में ₹/g,"On account ₹"],
   [/(\d) ग्राम/g,"$1 g"],[/ कि\.ग्रा/g," kg"],[/ पीस/g," pc"],[/ पैकेट/g," pkt"],[/ प्लेट/g," plate"],[/ दर्जन/g," dozen"],[/ गड्डी/g," bundle"],
-  [/धन्यवाद! फिर पधारें/,"Thank you! Visit again"],[/किराना · मिठाई · फास्ट फूड/,"Grocery · Sweets · Fast Food"],[/जसाई, बाड़मेर/,"Jasai, Barmer"],[/भैरव कैंटीन/,"BHAIRAV CANTEEN"]];
+  [/धन्यवाद! फिर पधारें/,"Thank you! Visit again"],[/किराना · मिठाई · फास्ट फूड/,"Grocery · Sweets · Fast Food"],[/बाड़मेर/,"Barmer"],[/भैरव कैंटीन/,"BHAIRAV CANTEEN"]];
 /* बची हुई हिंदी (ग्राहक/बिलर के नाम) → सरल रोमन: "मुकेश भाई" → "Mukesh Bhai" */
 const DV_C={"क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"n","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"n","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n",
   "प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h","क़":"q","ख़":"kh","ग़":"g","ज़":"z","ड़":"d","ढ़":"rh","फ़":"f","ळ":"l"};
@@ -103,8 +103,12 @@ SRc.draw=function(b,o,widthPx,cfg){
   /* ---------- सामान ---------- */
   const L=b.lines||[];const nm=l=>SE.capNm(sh.en&&window.SN?SN.withEn(String(l.name||"")):String(l.name||""));/* 🔠 पुराने बिल भी CAPITAL में छपें */const qf=l=>(o.fq?o.fq(l.qty,l.unit):String(l.qty)).replace(" कि.ग्रा"," kg");
   const rateT=l=>l.free?"मुफ्त":money(l.rate);
+  /* 🗂️ 03-12 (विक्रम जी): सामान हिस्सों में — किराना·दुकान / सब्ज़ी-फल / मिठाई / दूध-दही·बेकरी·अन्य / फास्ट फूड (आख़िर, टोकन के ठीक ऊपर)।
+     सिर्फ़ तब जब बिल में 2+ हिस्से हों; हर हिस्से की काली पट्टी पर नाम + उस हिस्से का जोड़। क्र. पूरे बिल में लगातार। billSegs = index.html */
+  const SG=(sh.seg!==0&&typeof billSegs==="function")?billSegs(L):null,SEGON=!!(SG&&SG.length>1);const SEQ=[];{let n=0;(SEGON?SG:[{lines:L}]).forEach(g=>{if(SEGON)SEQ.push({h:g});g.lines.forEach(l=>SEQ.push({l,i:n++}))})}
+  const segH=g=>{const h=fs(25);y+=px(2);x.save();x.fillStyle="#000";x.fillRect(P,y,W-2*P,h);x.fillStyle="#fff";font(fs(15),800);const ty=y+(h-fs(15)*1.15)/2;x.fillText(g.en,P+px(8),ty);const t=money(g.sum),tw=x.measureText(t).width;x.fillText(t,W-P-px(8)-tw,ty);x.restore();y+=h+px(5)};
   if(th==="modern"){/* दो लाइन: नाम … रकम / नीचे छोटा "2 × ₹40" — Swiggy/Amazon जैसा साफ़ */
-    L.forEach((l,i)=>{const sz=fs(17);font(sz,700);const am=money(l.amt),aw=x.measureText(am).width;const pre=sh.sr?(i+1)+". ":"";
+    SEQ.forEach(q=>{if(q.h){segH(q.h);return}const l=q.l,i=q.i;const sz=fs(17);font(sz,700);const am=money(l.amt),aw=x.measureText(am).width;const pre=sh.sr?(i+1)+". ":"";
       const nl=wrap(x,pre+nm(l),W-2*P-aw-px(12));x.fillText(am,W-P-aw,y);nl.forEach((t,j)=>x.fillText(t,P,y+j*Math.round(sz*1.28)));y+=Math.round(sz*1.28)*nl.length;
       font(fs(14),500);x.fillText(qf(l)+(sh.rate?" × "+rateT(l):""),P+(sh.sr?x.measureText(pre).width:0),y);y+=Math.round(fs(14)*1.45)});
   }else{
@@ -114,7 +118,7 @@ SRc.draw=function(b,o,widthPx,cfg){
       if(sr)x.fillText(a,cS,y);ls.forEach((ln,i)=>x.fillText(ln,cN,y+i*h));
       const R=(t,xr)=>{const w=x.measureText(t).width;x.fillText(t,xr-w,y)};R(q,cQ+px(18));if(rt)R(r,cR+px(14));R(am,cA);y+=h*ls.length+px(3)};
     row("क्र.","सामान","मात्रा","भाव","रकम",true);th==="premium"?LINE(1):DASH();
-    L.forEach((l,i)=>row(String(i+1),nm(l),qf(l),rateT(l),money(l.amt)));
+    SEQ.forEach(q=>q.h?segH(q.h):row(String(q.i+1),nm(q.l),qf(q.l),rateT(q.l),money(q.l.amt)));
   }
   SEP();
   /* 🧮 superstore जैसा: कितनी किस्म, कितने नग (मुफ़्त भी गिने), वज़न अलग — गिनकर देने के लिए */
@@ -138,7 +142,7 @@ SRc.draw=function(b,o,widthPx,cfg){
   const qrOn=sh.qr&&o.qr,stL=sh.stampPay?o.stampL:null,stR=sh.stampBy?o.stampR:null;
   if(qrOn||stL){SEP();if(qrOn)T(o.qrLabel||"स्कैन करके भुगतान करें",fs(16),"c",800);
     const s=qrOn?Math.round(W*(th==="compact"?0.36:0.44)):0,pad=px(8),y0=y+pad+(qrOn?px(12):0),sideW=Math.round((W-2*P-s)/2)-px(12);
-    if(qrOn){x.imageSmoothingEnabled=false;x.drawImage(o.qr,(W-s)/2,y0,s,s);
+    if(qrOn){x.imageSmoothingEnabled=false;{const sq=window.SE&&SE.qrFit?SE.qrFit(o.qr,s):s;x.drawImage(o.qr,Math.round((W-sq)/2),Math.round(y0+(s-sq)/2),sq,sq)}
       const bx=(W-s)/2-pad,by=y0-pad,bw=s+2*pad;x.lineWidth=Math.max(3,px(3.5));rr(bx,by,bw,bw,px(12));x.stroke();
       font(px(13),800);const tg="UPI · स्कैन करें",tw=x.measureText(tg).width+px(14);x.fillRect((W-tw)/2,by-px(9),tw,px(18));x.fillStyle="#fff";x.fillText(tg,(W-tw)/2+px(7),by-px(8));x.fillStyle="#000"}
     const stamp=(st,x0,side)=>{if(!st||sideW<px(60))return 0;
@@ -171,7 +175,22 @@ SRc.draw=function(b,o,widthPx,cfg){
   if(th==="premium"){x.lineWidth=px(1.5);x.setLineDash([px(4),px(4)]);x.strokeRect(px(4),px(4),W-px(8),y-px(8));x.setLineDash([])}
   const out=document.createElement("canvas");out.width=W;out.height=Math.ceil(y);out.getContext("2d").drawImage(c,0,0);return out;
 };
-SE.receiptCanvas=function(b,o,w){o=o||{};if(o.points==null&&window.SA&&SA.points&&b&&b.custPhone)try{o={...o,points:SA.points(b.custPhone)}}catch(e){}try{return SRc.draw(b,o,w)}catch(e){console.warn("receipt",e);return OLD(b,o,w)}};
+/* ================= 🧾 2 इंच (58mm) की छोटी पर्ची — सब्ज़ी एक्सप्रेस जैसी (विक्रम जी 01-12-2026, docs/चार-काम-01-12-प्रॉम्प्ट.txt) =================
+   सिर्फ़ प्रिंटर पर (o.slim) — WhatsApp/PDF वाली रसीद पूरी ही। सब अंग्रेज़ी: BHAIRAV CANTEEN · Bill+समय · VIP CUSTOMER · ITEM | QTY × RATE | AMT ·
+   TOTAL बड़ा · भुगतान/बचत एक लाइन · पैसा बाकी हो तो बड़ा QR (रकम भरी) · Thank you। तम्बाकू का नाम पहले से "Misc Item …" (billNm)। */
+const DV=/[\u0900-\u097F]/;
+SRc.slimName=function(t){t=String(t||"").replace(/\s+/g," ").trim();let e=t.split(" ").filter(w=>w&&!DV.test(w)).join(" ").replace(/\(\s*\)/g,"").replace(/\s+/g," ").trim();
+  if(!e||!/[A-Za-z0-9]/.test(e))e=SRc.en(t);return SE.capNm(String(e||t).toUpperCase())};
+/* SRc.slim (7 डिज़ाइन) + टोकन + प्रिंटर-शीट → web/se-slim.js (01-12) */
+SRc.slimOn=()=>{try{const v=localStorage.getItem("se_slim");return v==null?SE.printer.mm==="58":v!=="0"}catch(e){return true}};
+SRc.autoPrn=()=>{try{return localStorage.getItem("se_autoprn")!=="0"}catch(e){return true}};
+/* छोटी पर्ची के विकल्प: QR सिर्फ़ जब पैसा लेना बाकी हो (रकम भरा) — पैसा मिल चुका तो कागज़ बचे */
+SRc.money=money;SRc.wrap=wrap;
+SRc.slimOpts=function(b,o){o={...(o||{})};const q=window.SF&&SF.qrFor?SF.qrFor(b):null;const due=q&&q.amt>0&&(b.settled===false||!b.pay||(b.pay&&b.pay.udhar>0));
+  o.slim=true;o.qr=due?SF.qrCanvas(q.amt,b.no,Math.round(SE.printer.width*0.8)):null;o.qrLabel=due?(b.settled===false||!b.pay?"SCAN & PAY  "+money(q.amt):"BALANCE "+money(q.amt)+" · SCAN & PAY"):"";
+  if(o.points==null&&window.SA&&SA.points&&b&&b.custPhone)try{o.points=SA.points(b.custPhone)}catch(e){}
+  if(o.vip&&!o.custTag)o.custTag="VIP";return o};
+SE.receiptCanvas=function(b,o,w){o=o||{};if(o.slim&&b&&b.mode!=="inst"){try{return SRc.slim(b,o,w)}catch(e){console.warn("slim",e)}}if(o.points==null&&window.SA&&SA.points&&b&&b.custPhone)try{o={...o,points:SA.points(b.custPhone)}}catch(e){}try{return SRc.draw(b,o,w)}catch(e){console.warn("receipt",e);return OLD(b,o,w)}};
 SE.receiptCanvasOld=OLD;
 
 /* ================= नमूना बिल (झलक के लिए) ================= */
@@ -219,3 +238,7 @@ const css=document.createElement("style");css.textContent=`
 .rc-prev canvas{display:block;margin:0 auto;width:100%;max-width:300px;height:auto;background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.3)}`;document.head.appendChild(css);
 bindSettings();
 })();
+/* 🧾 01-12: प्रिंटर कार्ड में छोटी पर्ची की झलक + चेकबॉक्स */
+try{const st=document.createElement("style");st.textContent=`
+label.chk{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;margin:6px 2px;cursor:pointer}label.chk input{width:22px;height:22px;flex:none;accent-color:#ea580c}
+.slimprev{margin:8px auto 0;max-width:240px;border:1px dashed #cbd5e1;border-radius:10px;padding:6px;background:#fff;max-height:420px;overflow:auto}.slimprev canvas{width:100%;height:auto;display:block}`;document.head.appendChild(st)}catch(e){}

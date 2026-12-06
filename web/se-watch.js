@@ -4,7 +4,8 @@
    • बिना SDK — सीधे Sentry के envelope पते पर (ऐप हल्का रहे) */
 (function(){
 "use strict";
-const DSN={host:"o4512374822797312.ingest.us.sentry.io",pid:"4512374836559872",key:"43706bc0b739a0a6488a0f0f4b609736"};
+/* 06-12-2026: vbe-tt (177mhwcanteen@gmail.com, पासवर्ड वाला) से vbe-46 (vikram7charan, Claude से जुड़ा) पर — विक्रम जी "3600 Sentry बदलो" */
+const DSN={host:"o4512552656044032.ingest.us.sentry.io",pid:"4512553057648640",key:"b66c9e45bfb30828cb28dde4ffcb3aa5"};
 const off=/^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname)||/[?&]nowatch/.test(location.search);
 const seen={};let sent=0;const crumbs=[];
 const uid=()=>([1e7]+1e3+4e3+8e3+1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)).replace(/-/g,"");
@@ -14,10 +15,10 @@ function ctx(){const S=window.__S__||{};return {tab:S.tab||"",owner:!!S.isOwner,
 function send(type,value,stack,extra){
   if(off||sent>=15)return;const k=type+"|"+value;if(seen[k])return;seen[k]=1;sent++;
   const id=uid(),c=ctx();if(c.demo)return;
-  const ev={event_id:id,timestamp:Date.now()/1000,platform:"javascript",level:"error",logger:"bhairav",
-    release:"bhairav@"+(window.SE_BUILD||"dev"),environment:c.native?"android":"web",
-    tags:{app:"bhairav",tab:c.tab,owner:String(c.owner),online:String(c.online)},
-    user:{id:(()=>{try{let v=localStorage.getItem("bh_wid");if(!v){v=uid().slice(0,12);localStorage.setItem("bh_wid",v)}return v}catch(e){return "x"}})()},
+  const ev={event_id:id,timestamp:Date.now()/1000,platform:"javascript",level:"error",logger:(window.SE_CONFIG||{}).org||"mh177",
+    release:((window.SE_CONFIG||{}).org||"mh177")+"@"+(window.SE_BUILD||"dev"),environment:c.native?"android":"web",
+    tags:{tab:c.tab,owner:String(c.owner),online:String(c.online)},
+    user:{id:(()=>{try{let v=localStorage.getItem("se_wid");if(!v){v=uid().slice(0,12);localStorage.setItem("se_wid",v)}return v}catch(e){return "x"}})()},
     request:{url:location.pathname,headers:{"User-Agent":navigator.userAgent}},
     exception:{values:[{type:type||"Error",value:clean(value),stacktrace:{frames:frames(stack)}}]},
     breadcrumbs:{values:crumbs.slice(-20)},extra:extra||{}};
@@ -30,5 +31,5 @@ window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;if(r&&(r.co
 /* टैब/बटन की हल्की पगडंडी — गलती से पहले क्या दबाया */
 document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("button,[data-tab],a");if(!b)return;
   crumbs.push({timestamp:Date.now()/1000,category:"ui.click",message:clean((b.dataset&&b.dataset.tab)||b.getAttribute("aria-label")||b.textContent).slice(0,40)});if(crumbs.length>40)crumbs.shift()},true);
-window.SEW={report:(msg,extra)=>send("AppReport",msg,new Error(msg).stack,extra),off};
+window.SEW={report:(msg,extra)=>send("AppReport",msg,new Error(msg).stack,extra),off,crumb:(cat,msg)=>{crumbs.push({timestamp:Date.now()/1000,category:String(cat||"app"),message:clean(msg).slice(0,80)});if(crumbs.length>40)crumbs.shift()}};
 })();

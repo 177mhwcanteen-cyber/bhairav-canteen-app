@@ -7,7 +7,9 @@ const FV=()=>window.firebase&&firebase.firestore&&firebase.firestore.FieldValue;
 const outboxGet=()=>{try{return JSON.parse(localStorage.getItem("se_outbox")||"[]")}catch(e){return []}};
 const outboxSet=o=>{try{localStorage.setItem("se_outbox",JSON.stringify(o))}catch(e){}};
 const findBill=no=>(S.dayBills||[]).find(b=>b.no===no);
-const unpaid=()=>(S.dayBills||[]).filter(b=>b.settled===false&&!b.cancelled&&b.date===today());
+/* 23-11: जिस बिल की रद्द-अर्ज़ी विक्रम जी के पास है, वह "भुगतान बाकी" में नहीं (उसका फ़ैसला मालिक के पास) */
+const crOf=no=>window.SF&&SF.crOf?SF.crOf(no):null;
+const unpaid=()=>(S.dayBills||[]).filter(b=>b.settled===false&&!b.cancelled&&b.date===today()&&!crOf(b.no));
 SB.unpaid=unpaid;
 /* सर्वर पर या फोन (बिना नेट) में बिल बदलो */
 SB.patchBill=(b,ch)=>patchBill(b,ch);
@@ -24,7 +26,10 @@ const lineTxt=l=>l.name+" "+fq(l.qty,l.unit);
 
 /* ================= 💰 भुगतान (सेटल) ================= */
 SB.settleSheet=function(b,offline){
-  if(!b)return;const tot=num(b.total);
+  if(!b)return;
+  {const cr=crOf(b.no);if(cr&&!b.cancelled){if(S.isOwner&&window.SF&&SF.crSheet){SF.crSheet(cr.id);return}
+    toast("⏳ इस बिल को रद्द करने की अर्ज़ी विक्रम जी के पास है — उनके फ़ैसले तक भुगतान/बदलाव नहीं");return}}
+  const tot=num(b.total);
   const st={pay:b._np||(b.mode==="udhar"&&b.partyId)?"udhar":"upi",given:"",cashPart:"",partyId:b._np||b.partyId||"",q:"",ph:"",why:""};delete b._np;
   const draw=()=>{
     const party=S.parties.find(p=>p.id===st.partyId);
@@ -116,7 +121,7 @@ SB.udharHTML=function(){
   const nos=L.filter(b=>!b.udSent).length,fl=L.filter(b=>b.udChk&&(b.udChk.over||b.udChk.stale)).length;
   return `<div class="card2" style="border:2px solid var(--chili)"><h3>📒 आज का उधार — जाँच (${L.length} बिल · ${rs(r2(L.reduce((a,b)=>a+num(b.pay.udhar),0)))})</h3>
   ${nos||fl?`<p class="ud-w" style="margin:0 0 6px">${nos?nos+" बिल की पर्ची ग्राहक को नहीं गई":""}${nos&&fl?" · ":""}${fl?fl+" बिल सीमा/पुराने बकाये के बाद भी दिए":""}</p>`:""}
-  ${L.map(b=>{const c=b.udChk||{};return `<div class="creq-row"><div><b>${esc(b.partyName||"")} · ${rs(b.pay.udhar)}</b><span class="note">${esc(b.no)} · ${ftime(b.ts)} · बिल ${esc(b.byName||"")}${c.after!=null?" · अब बाकी "+rs(c.after):""}</span>
+  ${L.map(b=>{const c=b.udChk||{};return `<div class="creq-row" data-skob="${esc(b.no)}" data-skd="${esc(b.date||"")}" role="button" tabindex="0" style="cursor:pointer"><div><b>${esc(b.partyName||"")} · ${rs(b.pay.udhar)}</b><span class="note">${esc(b.no)} · ${ftime(b.ts)} · बिल ${esc(b.byName||"")}${c.after!=null?" · अब बाकी "+rs(c.after):""}</span>
     <span>${b.udSent?"✅ पर्ची गई":"❌ पर्ची नहीं गई"}${c.over?" · ⚠ सीमा "+rs(c.lim)+" पार":""}${c.stale?" · ⚠ "+(c.days||"")+" दिन से जमा नहीं":""}${c.newPh?" · 📱 नंबर अभी डाला":""}</span>${c.why?`<span>📝 ${esc(c.why)}</span>`:""}</div></div>`}).join("")}</div>`;
 };
 /* सेव होते ही: अलग रसीद वाली स्क्रीन नहीं — सीधे खाली बिलिंग, संदेश + बीप + कंपन; उधार हो तो सिर्फ़ "पर्ची भेजें" की छोटी पट्टी */
@@ -152,14 +157,14 @@ async function doSettle(b,st){
   }catch(err){toast("सेटल नहीं हुआ: "+(err.code||err.message||""))}
 }
 
-/* ================= 🚫 बिल रद्द — कर्मचारी: अर्ज़ी (मालिक की हाँ पर); मालिक: सीधे · माल स्टॉक में वापस, उधार खाते से हटे, बिल कभी नहीं मिटता ================= */
+/* ================= 🚫 बिल रद्द — साथी: अर्ज़ी (मालिक की हाँ पर); मालिक: सीधे · माल स्टॉक में वापस, उधार खाते से हटे, बिल कभी नहीं मिटता ================= */
 SB.cancelSheet=function(b){
   const own=S.isOwner&&!S.demo;
   $("#sheet").innerHTML=`<div class="scrim" data-close><div class="sheet px" role="dialog" aria-label="बिल रद्द"><div class="grab"></div>
-  <div class="sh-head"><div><h3>🚫 बिल ${esc(b.no)} रद्द करें</h3><span class="note">${rs(b.total)} · ${(b.lines||[]).map(l=>esc(l.name)).join(", ")}</span></div><button class="x" data-close aria-label="बंद करें">✕</button></div>
-  <p class="note" style="margin:0 0 6px">${own?"रद्द होते ही माल स्टॉक में वापस जुड़ेगा, उधार हो तो खाते से हटेगा। बिल मिटेगा नहीं — \"रद्द\" का निशान रहेगा।":"बिल अभी रद्द होगा, माल स्टॉक में वापस जुड़ेगा और विक्रम जी को सूचना जाएगी (वजह के साथ)।"}</p>
-  <label class="fld">रद्द करने की वजह (ज़रूरी)<input class="inp" id="crWhy" placeholder="जैसे ग्राहक ने सामान नहीं लिया / गलत बिल बना" autocomplete="off"></label>
-  <button class="big" data-cxgo style="margin-top:8px;background:var(--chili);color:#fff">🚫 बिल रद्द करें</button>
+  <div class="sh-head"><div><h3>🚫 बिल ${esc(b.no)} ${own?"रद्द करें":"— रद्द की अर्ज़ी"}</h3><span class="note">${rs(b.total)} · ${(b.lines||[]).map(l=>esc(l.name)).join(", ")}</span></div><button class="x" data-close aria-label="बंद करें">✕</button></div>
+  <p class="note" style="margin:0 0 6px">${own?"रद्द होते ही माल स्टॉक में वापस जुड़ेगा, उधार हो तो खाते से हटेगा। बिल मिटेगा नहीं — \"रद्द\" का निशान रहेगा।":"अर्ज़ी विक्रम जी के पास जाएगी — वे मंज़ूर करें तो बिल रद्द होगा और माल स्टॉक में वापस। तब तक यह बिल आपकी \"भुगतान बाकी\" सूची से हट जाएगा।"}</p>
+  <label class="fld">रद्द करने की वजह (ज़रूरी)<input class="inp" id="crWhy" placeholder="जैसे ग्राहक ने सामान नहीं लिया / गलत बिल बना" autocomplete="off"></label>${window.SF&&SF.crWhyHTML?SF.crWhyHTML():""}
+  <button class="big" data-cxgo style="margin-top:8px;background:var(--chili);color:#fff">${own?"🚫 बिल रद्द करें":"📩 रद्द की अर्ज़ी विक्रम जी को भेजें"}</button>
   <button class="big ghost" data-cxback style="margin-top:8px">← वापस बिल पर</button></div></div>`;
   setTimeout(()=>{const f=$("#crWhy");if(f)f.focus()},100);
   $("#sheet").oninput=null;$("#sheet").onchange=null;
@@ -168,20 +173,21 @@ SB.cancelSheet=function(b){
     if(e.target.closest("[data-cxback]")){SB.settleSheet(b);return}
     const go=e.target.closest("[data-cxgo]");if(!go)return;
     const why=($("#crWhy").value||"").trim();if(why.length<3){toast("पहले रद्द करने की वजह लिखें");$("#crWhy").focus();return}
+    if(!own){if(window.SF){go.disabled=true;go.textContent="⏳ भेज रहे हैं…";try{await SF.sendCancelReq(b)}finally{if(go.isConnected){go.disabled=false;go.textContent="📩 रद्द की अर्ज़ी विक्रम जी को भेजें"}}}return}/* साथी: अर्ज़ी — एक दबाव (फ़ैसला मालिक करेंगे) */
     if(go.dataset.sure!=="1"){go.dataset.sure="1";go.textContent="पक्का रद्द करें? दोबारा दबाएँ";return}
-    if(!own){if(window.SF)SF.sendCancelReq(b);return}
     try{await SF.doCancel(b,why);closeSheet();try{renderPane()}catch(x){}toast("🚫 बिल "+b.no+" रद्द — माल स्टॉक में वापस")}catch(err){toast("रद्द नहीं हुआ: "+(err.code||err.message||""))}
   };
 };
 /* ================= ✏️ सेव के बाद बिल बदलें ================= */
 SB.editSheet=function(b){
   if(!b||b.settled!==false){toast("भुगतान हो चुका है — अब बिल नहीं बदल सकते, रद्द की अर्ज़ी भेजें");return}
+  if(crOf(b.no)&&!S.isOwner){toast("⏳ इस बिल की रद्द-अर्ज़ी विक्रम जी के पास है — अभी बदलाव नहीं");return}
   const E=(b.lines||[]).map(l=>({...l,board:l.board!=null?l.board:l.rate}));let q="",RI=-1;
   const WHY=["पुराना ग्राहक","थोक में","अफसर/जवान रियायत","MRP बदली","दूसरा"];
   const step=l=>l.unit==="kg"?0.25:1;
   const draw=()=>{
     const tot=Math.round(sumLines(E));
-    const L=q?S.items.filter(i=>i.active!==false&&!i.virtual&&(+i.sale||0)>0&&(i.name+" "+(window.SN?SN.en(i):"")+" "+i.id).toLowerCase().includes(q.toLowerCase())).slice(0,12):[];
+    const L=q?S.items.filter(i=>i.active!==false&&!i.virtual&&(+i.sale||0)>0&&((i.name+" "+(i.short||"")+" "+(i.hi||"")+" "+(i.alias||"")+" "+(window.SN?SN.en(i):"")+" "+i.id).toLowerCase().includes(q.toLowerCase())||String(i.code||"")===q.trim())).slice(0,12):[];/* 23-11: हिंदी नाम / 4 अंक कोड से भी */
     $("#sheet").innerHTML=`<div class="scrim" data-close><div class="sheet px" role="dialog" aria-label="बिल बदलें"><div class="grab"></div>
     <div class="sh-head ppc-sh"><h3>✏️ बिल बदलें <small class="note">· ${esc(b.no)}</small></h3><button class="x" data-close aria-label="बंद करें">✕</button></div>
     <p class="note" style="margin:0 0 8px">मात्रा बदलें, नया सामान जोड़ें, या <b>भाव पर दबाकर</b> सिर्फ़ इस बिल का भाव बदलें। हर बदलाव दर्ज होगा${S.isOwner?"":" और विक्रम जी को दिखेगा"}।</p>
@@ -256,12 +262,51 @@ SB.rateLine=function(bills){const B=(bills||[]).filter(b=>!b.cancelled&&b.rateCh
   let d=0;B.forEach(b=>(b.lines||[]).forEach(l=>{if(l.changed)d+=(num(l.board)-num(l.rate))*num(l.qty)}));
   return "✏️ भाव बदले: "+B.length+" बिल"+(d>0?" · ग्राहक को कुल ₹"+r2(d)+" कम":d<0?" · ₹"+r2(-d)+" ज़्यादा लिए":"")+"\n"+B.slice(0,5).map(b=>"   "+b.no+" ("+(b.byName||"")+"): "+(b.lines||[]).filter(l=>l.changed).map(l=>l.name+" ₹"+l.board+"→₹"+l.rate+(l.why?" "+l.why:"")).join(", ")).join("\n")+"\n"};
 /* ================= जगह-जगह जुड़ाव ================= */
-SB.pendingHTML=function(){
-  const U=unpaid();if(!U.length)return "";
-  return `<div class="sb-pend"><b>⏳ ${U.length} बिल का भुगतान बाकी</b><div>${U.slice(0,6).map(b=>`<button data-sbopen="${esc(b.no)}">${esc(b.partyName&&b.partyName!=="VIP ग्राहक"?b.partyName:b.no)} · ${rs(b.total)}</button>`).join("")}</div></div>`;
+/* 04-12 शाम (विक्रम जी): सूचनाएँ 5 मिनट बिलिंग में, फिर 👤 गोले में — docs/सूचना-घंटी-प्रॉम्प्ट-04-12.txt */
+SB.FRESH=5*60*1000;
+const tsMs=b=>{const t=b&&b.ts;return typeof t==="number"?t:t&&t.toMillis?t.toMillis():t&&t.seconds?t.seconds*1000:0};
+SB.isFresh=b=>{const t=tsMs(b);return !!t&&Date.now()-t<SB.FRESH};
+SB.oldPend=()=>unpaid().filter(b=>!SB.isFresh(b));
+SB.rmFresh=()=>{const L=SB.rmOpen();return L.length&&Date.now()-(+(L[0][1]||{}).ts||0)<SB.FRESH};
+SB.whoCount=()=>SB.oldPend().length+(S.isOwner&&SB.rmOpen().length&&!SB.rmFresh()?1:0);
+SB.chipsHTML=function(U){const ow=S.isOwner;
+  const chip=(b,i)=>`<span style="display:inline-flex;gap:2px"><button data-sbopen="${esc(b.no)}"><i>${i+1}</i>${esc(b.partyName&&b.partyName!=="VIP ग्राहक"?b.partyName:b.no)} · ${rs(b.total)}</button>${ow?`<button class="spx" data-sbx="${esc(b.no)}" aria-label="बिल ${esc(b.no)} नकद सेटल">✕</button>`:""}</span>`;
+  return U.map(chip).join("")};
+SB.whoBoxHTML=function(){const U=unpaid(),L=S.isOwner?SB.rmOpen():[];
+  if(!U.length&&!L.length)return `<div class="sb-who"><p class="note" style="margin:0">🔔 कोई सूचना नहीं</p></div>`;
+  return `<div class="sb-who"><h4>🔔 सूचनाएँ</h4>${U.length?`<div class="sb-pend sm sb-pin"><b>⏳ ${U.length} बिल का भुगतान बाकी · ${rs(U.reduce((a,b)=>a+num(b.total),0))}</b><div>${SB.chipsHTML(U)}</div>${S.isOwner?`<p class="note" style="margin:4px 0 0">✕ दो बार दबाएँ = पूरा नकद मिला मानकर सेटल</p>`:""}</div>`:""}
+    ${L.length?`<button class="sb-rmchip" data-sbrm style="border:0;background:#fee2e2;color:#991b1b;font-weight:800;border-radius:999px;padding:6px 12px;margin:6px 0;font-size:13px">🗑️ आज ${L.length} सामान साथी ने बिल से हटाए — देखें</button>`:""}</div>`};
+/* हर 30 s: नए→पुराने हुए तो बिलिंग दोबारा (लिखते/खोजते समय नहीं), गोले की गिनती हमेशा */
+SB._sig="";SB.tick=function(){try{const n=SB.whoCount(),w=document.getElementById("who");if(w){if(n)w.dataset.n=n>99?"99+":String(n);else delete w.dataset.n}
+  const sig=unpaid().filter(SB.isFresh).map(b=>b.no).join(",")+"|"+(SB.rmFresh()?1:0);if(sig===SB._sig)return;SB._sig=sig;
+  const a=document.activeElement;if(S.tab!=="bill"||S.q||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||document.querySelector("#sheet .scrim"))return;renderBill()}catch(e){}};
+setInterval(SB.tick,30000);
+SB.pendingHTML=function(){/* 27-11 (विक्रम जी): छोटी पट्टी, नंबर 1,2,3…; मालिक ✕ (दो बार) = सीधा नकद सेटल · 04-12: सिर्फ़ 5 मिनट से नए */
+  const U=unpaid().filter(SB.isFresh);setTimeout(SB.tick,0);if(!U.length)return "";const ow=S.isOwner;
+  const chip=(b,i)=>`<span style="display:inline-flex;gap:2px"><button data-sbopen="${esc(b.no)}"><i>${i+1}</i>${esc(b.partyName&&b.partyName!=="VIP ग्राहक"?b.partyName:b.no)} · ${rs(b.total)}</button>${ow?`<button class="spx" data-sbx="${esc(b.no)}" aria-label="बिल ${esc(b.no)} नकद सेटल">✕</button>`:""}</span>`;
+  return `<details class="sb-pend sm"${SB._pOpen?" open":""}><summary>⏳ ${U.length} बिल का भुगतान बाकी · ${rs(U.reduce((a,b)=>a+num(b.total),0))} <small class="note">▾ खोलें</small></summary><div>${U.map(chip).join("")}</div>${ow?`<p class="note" style="margin:4px 0 0">✕ दो बार दबाएँ = पूरा नकद मिला मानकर सेटल</p>`:""}</details>`;
 };
+document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches(".sb-pend.sm"))SB._pOpen=e.target.open},true);
+/* 🗑️ 27-11 (विक्रम जी): साथी ने बिल बनाने से पहले ✕/− से जो हटाया वह मालिक के पास मंज़ूरी को (days/<आज>/meta/cartrm {e:{k:…}, ok:{k:ts}}) */
+SB._rm={e:{},ok:{}};SB._rmT=0;
+SB.rmLoad=function(force){if(!S.isOwner||S.demo||!S.db)return;if(!force&&Date.now()-SB._rmT<60000)return;SB._rmT=Date.now();
+  S.db.doc("days/"+today()+"/meta/cartrm").get().then(d=>{const v=(d&&d.exists&&d.data())||{};const old=SB.rmOpen().length;SB._rm={e:v.e||{},ok:v.ok||{}};if(SB.rmOpen().length!==old)try{renderBill()}catch(x){}}).catch(()=>{})};
+SB.rmOpen=function(){return Object.entries(SB._rm.e||{}).filter(([k])=>!(SB._rm.ok||{})[k]).sort((a,b)=>b[1].ts-a[1].ts)};
+SB.rmHTML=function(){if(!S.isOwner)return "";SB.rmLoad();const L=SB.rmOpen();if(!L.length||!SB.rmFresh())return "";
+  return `<button class="sb-rmchip" data-sbrm style="border:0;background:#fee2e2;color:#991b1b;font-weight:800;border-radius:999px;padding:5px 12px;margin:0 0 6px;font-size:13px">🗑️ आज ${L.length} सामान साथी ने बिल से हटाए — देखें</button>`};
+SB.rmLine=function(){SB.rmLoad();const A=Object.values(SB._rm.e||{});if(!A.length)return "";const n=SB.rmOpen().length;
+  return `🗑️ बिल बनने से पहले हटाए: ${A.length} सामान · ${rs(A.reduce((a,x)=>a+num(x.amt),0))}${n?` (⚠ ${n} पर आपका ✓ बाकी)`:""} — ${A.slice(0,6).map(x=>(x.name||x.id)+" ("+(x.byName||"")+")").join(", ")}\n`};
+SB.rmSheet=function(){const L=SB.rmOpen();
+  $("#sheet").innerHTML=`<div class="scrim" data-close><div class="sheet px" role="dialog" aria-label="हटाए सामान"><div class="grab"></div>
+  <div class="sh-head"><div><h3>🗑️ बिल से हटाए सामान (आज)</h3><span class="note">स्कैन के बाद बिल बनने से पहले हटाए — ठीक हो तो ✓ दबाएँ</span></div><button class="x" data-close aria-label="बंद करें">✕</button></div>
+  ${L.length?L.map(([k,x],i)=>`<div class="creq-row"><div><b>${i+1}. ${esc(x.name||x.id)} · ${esc(String(x.qty))} · ${rs(x.amt)}</b><span class="note">${esc(x.byName||"")} · ${ftime(x.ts)}</span></div><button class="big" style="width:auto;padding:6px 14px" data-sbrmok="${esc(k)}">✓ ठीक</button></div>`).join("")+`<button class="big" data-sbrmok="*" style="margin-top:8px">✓ सब ठीक है</button>`:`<p class="note">कुछ बाकी नहीं।</p>`}</div></div>`;
+  $("#sheet").onclick=e=>{if(e.target.matches("[data-close]"))closeSheet()}};
+document.addEventListener("click",e=>{if(e.target.closest("[data-sbrm]")){SB.rmSheet();return}
+  const ok=e.target.closest("[data-sbrmok]");if(!ok||!S.isOwner)return;const ks=ok.dataset.sbrmok==="*"?SB.rmOpen().map(x=>x[0]):[ok.dataset.sbrmok];const m={};ks.forEach(k=>{m[k]=Date.now();SB._rm.ok[k]=m[k]});
+  if(!S.demo&&S.db)S.db.doc("days/"+today()+"/meta/cartrm").set({ok:m},{merge:true}).catch(()=>toast("सेव नहीं हुआ — नेट देखें"));SB.rmSheet();try{renderBill()}catch(x){}});
 SB.receiptActionsHTML=function(b){
   if(b.cancelled)return "";
+  {const cr=crOf(b.no);if(cr)return S.isOwner&&window.SF&&SF.crBoxHTML?SF.crBoxHTML(cr):""/* साथी को नीचे "अर्ज़ी विक्रम जी के पास है" दिखता है */}
   if(b.mode==="inst")return `<div data-icb="${esc(b.no)}">${SB.instContactsHTML(b)}</div>`;
   if(b.settled!==false&&num(b.pay&&b.pay.udhar)>0)return SB.udSendHTML(b)+((b.edits&&b.edits.length&&S.isOwner)?`<div class="sb-ract"><p class="note" style="margin:0">✏️ सेव के बाद ${b.edits.length} बार बदला</p></div>`:"");
   if(b.settled===false)return `<div class="sb-ract"><span class="pill blue">⏳ भुगतान बाकी</span><div class="sb-row"><button class="big" data-sbopen="${esc(b.no)}">💰 सेटल करें</button><button class="big ghost" data-sbeditno="${esc(b.no)}">✏️ बिल बदलें</button></div></div>`;
@@ -271,9 +316,11 @@ SB.editsHTML=function(){
   if(!S.isOwner)return "";const L=(S.dayBills||[]).filter(b=>b.edits&&b.edits.length);const U=unpaid();
   if(!L.length&&!U.length)return "";
   return `<div class="card2" style="border:2px solid #7c3aed">${L.length?`<h3>✏️ सेव के बाद बदले गए बिल (${L.length})</h3>${L.map(b=>`<div class="creq-row"><div><b>${esc(b.no)} · ${esc(b.partyName||"")} · अब ${rs(b.total)}</b>${b.edits.map(x=>`<span class="note">${esc(x.byName)} · ${ftime(x.ts)} · ${esc(x.diff)} · ${rs(x.totalBefore)} → ${rs(x.totalAfter)}</span>`).join("")}</div></div>`).join("")}`:""}
-  ${U.length?`<p style="margin:8px 0 0"><b>⏳ ${U.length} बिल का भुगतान अभी बाकी:</b> ${U.map(b=>esc(b.no)+" "+rs(b.total)+" ("+esc(b.byName||"")+")").join(", ")}</p>`:""}</div>`;
+  ${U.length?`<p style="margin:8px 0 4px"><b>⏳ ${U.length} बिल का भुगतान अभी बाकी</b> <small class="note">— दबाकर खोलें</small></p><div class="sb-pend" style="margin:0;padding:2px 8px 8px"><div>${U.map(b=>`<button data-sbopen="${esc(b.no)}">${esc(b.no)} · ${rs(b.total)} · ${esc(b.byName||"")}</button>`).join("")}</div></div>`:""}</div>`;/* 23-11: पहले सिर्फ़ लिखा आता था, खुलता नहीं था */
 };
 document.addEventListener("click",e=>{
+  const sx=e.target.closest("[data-sbx]");if(sx){if(!S.isOwner)return;if(!sx.classList.contains("cf")){document.querySelectorAll(".spx.cf").forEach(x=>{x.classList.remove("cf");x.textContent="✕"});sx.classList.add("cf");sx.textContent="✓ नकद?";setTimeout(()=>{sx.classList.remove("cf");sx.textContent="✕"},4000);return}
+    const b=findBill(sx.dataset.sbx);if(!b)return;sx.disabled=true;doSettle(b,{pay:"cash"}).then(()=>{toast("✅ बिल "+b.no+" नकद सेटल");try{renderBill()}catch(x){}}).catch(()=>{sx.disabled=false;toast("सेटल नहीं हुआ — नेट देखें")});return}
   const o=e.target.closest("[data-sbopen]");if(o){const b=findBill(o.dataset.sbopen);if(b)SB.settleSheet(b);return}
   const ed=e.target.closest("[data-sbeditno]");if(ed){const b=findBill(ed.dataset.sbeditno);if(b)SB.editSheet(b);return}
 });
@@ -331,7 +378,7 @@ const qtxt=l=>fq(l.qty,l.unit).replace(" कि.ग्रा"," kg");
 SB.challanHTML=function(b,o){
   o=o||{};const L=b.lines||[];const miss=L.filter(l=>l.noCost);
   return `<div class="paper pp-ch${o.anim?" pp-anim":""}">
-  <div class="pp-head"><div class="pp-logo">🛒</div><b>भैरव कैंटीन</b><small>माल चालान · जसाई, बाड़मेर</small></div>
+  <div class="pp-head"><div class="pp-logo">🛒</div><b>भैरव कैंटीन</b><small>माल चालान · बाड़मेर</small></div>
   <div class="pp-rule"></div>
   <div class="ch-to">🏢 ${esc(b.partyName||"संस्था")}</div>
   <div class="pp-meta"><span>चालान नं <b>${esc(b.no||"…")}</b></span><span>${fdate(b.date||today())} · ${ftime(b.ts||Date.now())}</span></div>
@@ -369,7 +416,7 @@ SB.peopleFor=function(inst){
 };
 SB.instText=function(b,p){
   const L=b.lines||[],LN="━━━━━━━━━━━━━━";const kind=p?p.kind:"manager";
-  let t=`🙏 नमस्ते${p?" "+p.n:""},\n🛒 *भैरव कैंटीन* से *${b.partyName}* के लिए सामान भेजी गई है।\n🧾 चालान: ${b.no}\n📅 ${fdate(b.date)} · ${ftime(b.ts)}\n🚚 माल लाए: ${b.byName||""}\n${LN}\n`;
+  let t=`🙏 नमस्ते${p?" "+p.n:""},\n🛒 *भैरव कैंटीन* से *${b.partyName}* के लिए सामान भेजा गया है।\n🧾 चालान: ${b.no}\n📅 ${fdate(b.date)} · ${ftime(b.ts)}\n🚚 माल लाए: ${b.byName||""}\n${LN}\n`;
   if(kind==="chef"){
     L.forEach((l,i)=>t+=`${i+1}. ${l.name} — *${qtxt(l)}*\n`);
     t+=`${LN}\nकुल ${L.length} सामान\n\n✅ कृपया तौलकर/गिनकर मिलान करें और *"मिल गई ✓"* लिखकर जवाब दें।\nकुछ कम, ज़्यादा या खराब हो तो अभी फोटो के साथ बताएँ।\n`;
@@ -378,7 +425,7 @@ SB.instText=function(b,p){
     L.forEach((l,i)=>{const s=saleOf(l),m=r2((s-num(l.rate))*num(l.qty));st+=num(l.qty)*s;pf+=m;
       t+=`${i+1}. ${l.name} — *${qtxt(l)}*\n    खरीद ₹${l.rate} → बेचना *₹${s}*${m>0?" · मुनाफ़ा ₹"+m:" ⚠ मुनाफ़ा नहीं"}\n`});
     st=r2(st);pf=r2(pf);
-    t+=`${LN}\n📦 माल की कीमत (खरीद भाव): *₹${b.total}*\n🏷️ भैरव कैंटीन के भाव से पूरी बिक्री: *₹${st}*\n💚 *${p?p.n+", ":""}यह सब्ज़ी ${(p&&p.place)||b.partyName} में इन्हीं भाव पर पूरी बिक गई तो ₹${pf} का मुनाफ़ा होगा।*\n\n📌 बिक्री भाव वही रखें जो ऊपर लिखा है (भैरव कैंटीन का भाव) — न कम, न ज़्यादा।\n🌙 रोज़ शाम बिकी और बची सब्ज़ी की जानकारी भेजें।\n✅ माल मिलान करके *"मिल गई ✓"* लिखकर जवाब दें।\n`;
+    t+=`${LN}\n📦 माल की कीमत (खरीद भाव): *₹${b.total}*\n🏷️ भैरव कैंटीन के भाव से पूरी बिक्री: *₹${st}*\n💚 *${p?p.n+", ":""}यह सामान ${(p&&p.place)||b.partyName} में इन्हीं भाव पर पूरा बिक गया तो ₹${pf} का मुनाफ़ा होगा।*\n\n📌 बिक्री भाव वही रखें जो ऊपर लिखा है (भैरव कैंटीन का भाव) — न कम, न ज़्यादा।\n🌙 रोज़ शाम बिका और बचा सामान बताएँ।\n✅ माल मिलान करके *"मिल गई ✓"* लिखकर जवाब दें।\n`;
   }else{
     L.forEach((l,i)=>t+=`${i+1}. ${l.name}\n    ${qtxt(l)} × ₹${l.rate} = *₹${l.amt}*\n`);
     t+=`${LN}\n💰 *कुल: ₹${b.total}* (खरीद भाव पर)\n\n✅ कृपया मिलान करके *"मिल गई ✓"* लिखकर जवाब दें। कुछ फर्क हो तो अभी बताएँ।\n`;

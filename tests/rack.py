@@ -1,4 +1,4 @@
-"""177 MH कैंटीन — 📍 रैक व्यवस्था की जाँच (डेमो):
+"""भैरव कैंटीन — 📍 रैक व्यवस्था की जाँच (डेमो):
 रैक नंबर लिखो → स्कैन/खोज से सामान उस खाने का · खाने की चिप और सूची · A4 भाव-पट्टी (रैक, भाव, MRP कटा, बारकोड, तम्बाकू = Misc) ·
 भाव बदला = "दोबारा छापें" · बिल की खोज में रैक नंबर · ऑनलाइन ऑर्डर रैक के क्रम में · सामान के editor में रैक खाना।
 उपयोग: python3 tests/rack.py <www फ़ोल्डर> <स्क्रीनशॉट फ़ोल्डर>"""
@@ -80,8 +80,7 @@ async def main():
         assert await pg.evaluate(f"item('{B}').rack") == "1-7", "पुराना नंबर = नया खाना"
         await pg.fill("#srkR", "11-23"); await pg.fill("#srkQ", nm[:6]); await pg.wait_for_timeout(150); await pg.click(f'[data-srkset="{B}"]'); await pg.wait_for_timeout(300)
         # 🧭 घर: मसाला → 6, चिप्स → 10, स्टेशनरी → 15
-        # भैरव में "stationery" श्रेणी नहीं (जनरल) — इसलिए सिर्फ़ मसाला/नमकीन (यह टेस्ट MH का नक्शा org डिफ़ॉल्ट से चलाता है; असली भैरव में नक्शा खाली)
-        assert await pg.evaluate("[SRK.home({name:'EVEREST GARAM MASALA',sub:'masala',cat:'kirana'}).r,SRK.home({name:'LAYS MAGIC MASALA',cat:'kirana',sub:'namkeen'}).r]") == [6, 10]
+        assert await pg.evaluate("[SRK.home({name:'EVEREST GARAM MASALA',sub:'masala',cat:'kirana'}).r,SRK.home({name:'LAYS MAGIC MASALA',cat:'kirana',sub:'namkeen'}).r,SRK.home({name:'CELLO PEN',cat:'stationery'}).r]") == [6, 10, 15]
         await pg.evaluate(f"window.__cc=[item('{C}').sub,item('{C}').cat];item('{C}').sub='masala';item('{C}').cat='kirana'")
         au = await pg.evaluate("(()=>{const A=SRK.audit();return {m:A.move.map(x=>x.it.id),g:A.groups.find(g=>g.k==='masala')}})()")
         assert C in au["m"] and au["g"]["r"] == 6, au
@@ -198,9 +197,9 @@ async def main():
         if await pg.evaluate("!!document.querySelector('#ni-rack')&&document.querySelector('#ni-rack').offsetParent!==null"):
             await pg.evaluate("handleScan('R6-4')"); await pg.wait_for_timeout(200)
             assert await pg.input_value("#ni-rack") == "6-4"
-            await pg.fill("#ni-name", "LAYS MAGIC MASALA"); await pg.select_option("#ni-cat", "kirana"); await pg.wait_for_timeout(100)
-            await pg.evaluate("SRK.niHome()")  # भैरव की उप-श्रेणियाँ अलग — नाम (चिप्स) से घर
-            assert "रैक 10" in await pg.inner_text("#ni-rkhome")
+            await pg.fill("#ni-name", "EVEREST GARAM MASALA"); await pg.select_option("#ni-cat", "kirana"); await pg.wait_for_timeout(100)
+            await pg.evaluate("document.getElementById('ni-sub').value='masala';SRK.niHome()")
+            assert "रैक 6" in await pg.inner_text("#ni-rkhome")
             print("नया सामान फ़ॉर्म ok")
         await br.close()
     assert not errs, errs

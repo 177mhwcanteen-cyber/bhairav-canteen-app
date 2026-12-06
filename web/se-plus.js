@@ -1,5 +1,5 @@
 /* भैरव कैंटीन — नए काम (04-11-2026): खरीद सूची, भाव सलाह, समय-जगह, खराबी, हिसाब-लिंक, ऑर्डर, भाव-पोस्टर, बैकअप, महीने का A4, Vyapar फ़ाइल
-   नियम: हर हिसाब तभी जब डिब्बा खोला जाए; पुराने दिन का जोड़ फ़ोन में याद (localStorage); कर्मचारी को बिक्री/मुनाफ़ा नहीं */
+   नियम: हर हिसाब तभी जब डिब्बा खोला जाए; पुराने दिन का जोड़ फ़ोन में याद (localStorage); साथी को बिक्री/मुनाफ़ा नहीं */
 (function(){
 const SX=window.SX={};
 const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return isFinite(n)?n:0};
@@ -115,7 +115,7 @@ SX.hisabLink=async function(pid){const p=(S.parties||[]).find(x=>x.id===pid);if(
   try{if(!S.demo)await S.db.collection("pub").doc(tok).set(doc)}catch(e){toast("लिंक नहीं बना (सर्वर नियम नए चिपकाएँ): "+(e.code||""));return}
   const url=pubBase()+"h.html?t="+tok;
   const txt=`🙏 नमस्ते ${p.name} जी,\nभैरव कैंटीन में आपका हिसाब: *₹${r2(b)} बाकी*\nपूरा तारीख-वार हिसाब और UPI से चुकाने का बटन इस लिंक पर 👇\n${url}\nधन्यवाद 🙏`;
-  window.open(waLink(txt,p.phone||""),"_blank");SX._lastLink=url;return url};
+  if(window.SE&&SE.isNative&&SE.wa)SE.wa(p.phone||"",txt);else window.open(waLink(txt,p.phone||""),"_blank");SX._lastLink=url;return url};
 
 /* ======================= 5b) 📄 उधार का हिसाब PDF (तारीख-वार + UPI QR) ======================= */
 function loadPdfLib(){return window.jspdf?Promise.resolve():new Promise((res,rej)=>{const x=document.createElement("script");x.src="lib/jspdf.min.js";x.onload=res;x.onerror=rej;document.head.appendChild(x)})}
@@ -126,14 +126,14 @@ SX.hisabPdf=async function(pid){const p=(S.parties||[]).find(x=>x.id===pid);if(!
   toast("📄 हिसाब का PDF बन रहा है…");
   try{await loadPdfLib();try{await document.fonts.load('700 30px "Baloo 2"')}catch(e){}
     const L=(S.ledger||[]).filter(l=>l.partyId===pid).sort((a,b)=>a.ts-b.ts);let run=0;
-    const R=L.map(l=>{const u=l.type==="udhar",a=num(l.amt);run=r2(run+(u?a:-a));return {d:l.date||"",t:u?(l.opening?"पुराना बाकी"+(l.note?" ("+String(l.note).slice(0,28)+")":""):"बिल "+(l.billNo||"")):"जमा — "+(l.mode==="upi"?"UPI":"नकद"),u:u?a:0,j:u?0:a,b:run}});
+    const R=L.map(l=>{const u=l.type==="udhar",a=num(l.amt);run=r2(run+(u?a:-a));return {d:l.date||"",t:u?(l.opening||l.billNo==="पिछला बाकी"?"पुराना बाकी"+(l.note?" ("+String(l.note).slice(0,28)+")":""):"बिल "+(l.billNo||"")):l.mode==="return"?"माल वापसी"+(l.billNo?" — बिल "+l.billNo:""):"जमा — "+(l.mode==="upi"?"UPI":"नकद"),u:u?a:0,j:u?0:a,b:run}});
     const due=r2(typeof balRaw==="function"?balRaw(pid):bal(pid));
     const W=1240,H=1754,M=80,RH=46,F='"Baloo 2","Noto Sans Devanagari",sans-serif';
     const qr=due>0?await qrCanvas(`upi://pay?pa=${encodeURIComponent(upiId())}&pn=${encodeURIComponent(UPI_FIXED.payee)}&am=${due.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Bhairav Canteen hisab "+p.name)}`,320):null;
     const pages=[];let i=0;
     while(i<R.length||!pages.length){const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);
       const first=!pages.length;let y=M;
-      if(first){g.fillStyle="#7c2d12";g.fillRect(0,0,W,190);g.fillStyle="#fff";g.font=`800 60px ${F}`;g.fillText("🛒 भैरव कैंटीन",M,95);g.font=`500 30px ${F}`;g.fillText("किराना · फास्ट फूड · सब्ज़ी · जसाई, बाड़मेर",M,145);
+      if(first){g.fillStyle="#7c2d12";g.fillRect(0,0,W,190);g.fillStyle="#fff";g.font=`800 60px ${F}`;g.fillText("🛒 भैरव कैंटीन",M,95);g.font=`500 30px ${F}`;g.fillText("किराना · मिठाई · फास्ट फूड · बाड़मेर",M,145);
         y=250;g.fillStyle="#111827";g.font=`800 44px ${F}`;g.fillText("उधार का हिसाब — "+p.name,M,y);y+=48;g.font=`500 28px ${F}`;g.fillStyle="#4b5563";
         g.fillText([p.qtr?"क्वार्टर "+p.qtr:"",p.phone?"मो. "+p.phone:"","तारीख "+fdate(today())].filter(Boolean).join("  ·  "),M,y);y+=40;
         g.fillStyle=due>0?"#fef2f2":"#f0fdf4";g.fillRect(M,y,W-2*M,110);g.fillStyle=due>0?"#b91c1c":"#15803d";g.font=`800 52px ${F}`;g.fillText((due>0?"कुल बाकी: ₹":"हिसाब साफ़ ✓  ₹")+due.toLocaleString("en-IN"),M+30,y+72);y+=150}
@@ -159,7 +159,7 @@ SX.hisabPdf=async function(pid){const p=(S.parties||[]).find(x=>x.id===pid);if(!
   }catch(e){toast("PDF नहीं बना: "+(e.message||e))}};
 /* ======================= 7) पहले से ऑर्डर ======================= */
 SX.orders=[];SX._oUn=null;
-SX.watchOrders=function(){if(window.SE_CONFIG&&SE_CONFIG.online===false)return;if(S.demo||!S.db||SX._oUn)return;try{SX._oUn=S.db.collection("orders").where("status","in",["new","billing"]).onSnapshot(s=>{SX.orders=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>num(b.ts)-num(a.ts));SX.orderPill()},()=>{})}catch(e){}};
+SX.watchOrders=function(){if(S.demo||!S.db||SX._oUn)return;try{SX._oUn=S.db.collection("orders").where("status","in",["new","billing"]).onSnapshot(s=>{SX.orders=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>num(b.ts)-num(a.ts));SX.orderPill()},()=>{})}catch(e){}};
 SX.orderPill=function(){let el=document.getElementById("sxOrd");const n=SX.orders.filter(o=>o.status==="new").length,m=SX.orders.length;
   if(!m){if(el)el.remove();return}if(!el){el=document.createElement("button");el.id="sxOrd";el.className="sx-ord";el.type="button";el.setAttribute("data-sxorders","1");document.body.appendChild(el)}
   el.innerHTML=`📥 ऑर्डर <b>${m}</b>${n?'<i></i>':""}`;
@@ -178,15 +178,18 @@ SX.ordersSheet=function(){const L=SX.orders;$("#sheet").innerHTML=`<div class="s
     <div class="row2" style="margin-top:6px"><button class="big ghost" data-sxodone="${esc(o.id)}">✓ पूरा हो गया</button><button class="big ghost" data-sxono="${esc(o.id)}" style="color:var(--chili)">✕ रद्द</button></div></div>`).join(""):'<div class="empty">अभी कोई ऑर्डर नहीं</div>'}
   <button class="big ghost" data-sxolink style="margin-top:6px">🔗 ऑर्डर-लिंक ग्राहकों को भेजें</button></div></div>`};
 SX.orderBill=async function(id){const o=SX.orders.find(x=>x.id===id);if(!o)return;closeSheet();S.tab="bill";showTab();
-  if(String(o.phone||"").length===10){S.mode="walk";S.cust={phone:o.phone,name:o.name||""}}
-  (o.items||[]).forEach(x=>{const it=item(x.id);if(it&&num(x.q)>0)try{quickAdd(it,num(x.q))}catch(e){}});
+  /* 23-11: चालू बिल में किसी और ग्राहक का सामान हो तो ऑर्डर नए बिल-टैब में (पहले उसी बिल में मिल जाता था) */
+  if((S.cart||[]).length&&typeof newTab==="function")try{newTab()}catch(e){}
+  if(S.rateMode)S.rateMode=false;if(S.lblMode)S.lblMode=false;
+  if(String(o.phone||"").length===10){S.mode="walk";S.cust={phone:o.phone,name:o.name||""};try{if(typeof syncTab==="function")syncTab()}catch(e){}}
+  const xw=[];(o.items||[]).forEach(x=>{const it=item(x.id);if(it&&num(x.q)>0)try{quickAdd(it,num(x.q));if(typeof expInfo==="function"&&expInfo(it)?.d<0)xw.push(SE.capNm(it.short||it.name))}catch(e){}});
   try{if(!S.demo)await S.db.collection("orders").doc(id).update({status:"billing",byName:biller()||"",bts:Date.now()})}catch(e){}
   const cp=window.SON&&SON.parse?SON.parse(o):{};/* 🎟️ ऑनलाइन कूपन की छूट बिल में अपने-आप (बिलर बदल सकता है) */
-  S.sxOrder={id,phone:o.phone,ts:Date.now(),cpn:cp.cpn||"",cpnOff:num(cp.cpnOff)};try{refreshAfterCart()}catch(e){}toast(cp.cpn?"📥 ऑर्डर बिल में — 🎟️ कूपन "+cp.cpn+" की ₹"+num(cp.cpnOff)+" छूट लग जाएगी":"📥 ऑर्डर का सामान बिल में — तौलकर मात्रा ठीक करें, फिर सेव करें")};
+  S.sxOrder={id,phone:o.phone,ts:Date.now(),cpn:cp.cpn||"",cpnOff:num(cp.cpnOff)};try{refreshAfterCart()}catch(e){}toast((cp.cpn?"📥 ऑर्डर बिल में — 🎟️ कूपन "+cp.cpn+" की ₹"+num(cp.cpnOff)+" छूट लग जाएगी":"📥 ऑर्डर का सामान बिल में — तौलकर मात्रा ठीक करें, फिर सेव करें")+(xw.length?" · ⚠ "+xw.slice(0,3).join(", ")+" — एक बार एक्सपायरी डेट चेक कर लें":""),xw.length?5000:0)};/* 24-11: एक्सपायरी से कोई सामान नहीं रुकता — पैक करते समय बस संदेश */
 SX.orderSet=async function(id,status,extra){try{if(!S.demo)await S.db.collection("orders").doc(id).update({status,dts:Date.now(),byName:biller()||"",...(extra||{})})}catch(e){toast("नहीं हुआ: "+(e.code||""))}};
 /* बिल सेव हुआ तो उसी ग्राहक का ऑर्डर अपने-आप पूरा */
 SX.checkOrderDone=function(){const o=S.sxOrder;if(!o)return;const b=(S.dayBills||[]).find(x=>!x.cancelled&&x.ts>o.ts&&(!o.phone||x.custPhone===o.phone));if(b){S.sxOrder=null;SX.orderSet(o.id,"done",{billNo:b.no});toast("✓ ऑर्डर पूरा — बिल "+b.no)}};
-SX.pubRates=async function(force){if(window.SE_CONFIG&&SE_CONFIG.online===false)return;if(S.demo||!S.db||!S.isOwner)return;const k="sx_pubr";const last=LS.get(k)||0;
+SX.pubRates=async function(force){if(S.demo||!S.db||!S.isOwner)return;const k="sx_pubr";const last=LS.get(k)||0;
   const L=S.items.filter(i=>i.active!==false&&!i.virtual&&!i.pending&&num(i.sale)>0&&i.id!=="xyz"&&!i.track).map(i=>{const ps=SE.photoSrc(i);return {id:i.id,n:i.name,e:window.SN&&SN.en?SN.en(i):"",u:i.unit,s:num(i.sale),c:i.cat||"",p:ps&&!/^data:/.test(ps)?ps:"",h:num(i.hue)}});
   const h=JSON.stringify(L.map(i=>[i.id,i.s,i.p]));if(!force&&Date.now()-last<6*3600e3&&LS.get("sx_pubh")===h)return;
   try{await S.db.collection("pub").doc("rates").set({type:"rates",items:L,ts:Date.now(),phone:String(S.settings.ownerPh||"").replace(/\D/g,"").slice(-10)});LS.set(k,Date.now());LS.set("sx_pubh",h)}catch(e){}};
@@ -194,7 +197,7 @@ SX.pubRates=async function(force){if(window.SE_CONFIG&&SE_CONFIG.online===false)
 /* ======================= 8) रोज़ का भाव-पोस्टर ======================= */
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 SX.poster=async function(){toast("🖼️ भाव-पोस्टर बन रहा है…");try{await document.fonts.load('800 40px "Baloo 2"');await document.fonts.load('700 28px "Mukta"')}catch(e){}
-  const L=S.items.filter(i=>i.active!==false&&!i.virtual&&!i.pending&&num(i.sale)>0&&i.id!=="xyz"&&!i.track).sort((a,b)=>(+a.order||0)-(+b.order||0)).slice(0,24);
+  const L=S.items.filter(i=>i.active!==false&&!i.virtual&&!i.pending&&num(i.sale)>0&&i.id!=="xyz"&&!i.track&&!i.secret&&i.sub!=="tob"&&!(typeof isTob==="function"&&isTob(i))/* 🔒 23-11: ग्राहकों वाले पोस्टर पर तम्बाकू कभी नहीं */).sort((a,b)=>(+a.order||0)-(+b.order||0)).slice(0,24);
   const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0d1a33");g.addColorStop(1,"#1b3566");x.fillStyle=g;x.fillRect(0,0,W,H);
   x.fillStyle="#fff";x.font='800 64px "Baloo 2",sans-serif';x.textAlign="center";x.fillText("🛒 भैरव कैंटीन",W/2,92);
@@ -214,7 +217,7 @@ SX.poster=async function(){toast("🖼️ भाव-पोस्टर बन �
   const url=pubBase()+"order/";let qr=null;try{if(window.QRCode){const d=document.createElement("div");new QRCode(d,{text:url,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});await new Promise(r=>setTimeout(r,60));qr=d.querySelector("canvas")||await loadImg((d.querySelector("img")||{}).src)}}catch(e){}
   x.fillStyle="#fff";x.fillRect(40,1175,200,200-30);if(qr)x.drawImage(qr,50,1180,160,160);
   x.textAlign="left";x.fillStyle="#fff";x.font='800 40px "Baloo 2",sans-serif';x.fillText("📱 घर बैठे ऑर्डर करें — QR स्कैन करें",270,1235);
-  x.font='600 28px "Mukta",sans-serif';x.fillStyle="#cfe0ff";x.fillText("UPI / नकद · जसाई, बाड़मेर · सामान आपकी गली में 🚐",270,1285);
+  x.font='600 28px "Mukta",sans-serif';x.fillStyle="#cfe0ff";x.fillText("UPI / नकद · बाड़मेर · सामान आपकी गली में 🚐",270,1285);
   x.fillStyle="#ffb067";x.fillText(url.replace(/^https?:\/\//,""),270,1325);
   const blob=await new Promise(r=>c.toBlob(r,"image/png"));await SX.shareBlob(blob,"BhairavCanteen_Bhav_"+today(),"png","image/png","🛒 भैरव कैंटीन — आज के ताज़ा भाव 👇 घर बैठे ऑर्डर: "+url)};
 
@@ -236,9 +239,7 @@ SX.autoBackup=async function(){if(!S.isOwner||S.demo||!S.db)return;const y=dayAd
     if(js.length<1000000)await ref.set(JSON.parse(js));LS.set("sx_bk",y)}catch(e){}};
 SX.backupFile=async function(){if(!S.isOwner)return;toast("📦 बैकअप फ़ाइल बन रही है… (30 दिन)");const out={app:"भैरव कैंटीन",made:new Date().toISOString(),days:{}};
   try{const g=async c=>(await S.db.collection(c).get()).docs.map(d=>({id:d.id,...d.data()}));
-    [out.items,out.parties,out.ledger,out.suppliers,out.supPay,out.pstock,out.openings,out.returns]=await Promise.all(["items","parties","ledger","suppliers","supPay","pstock","openings","returns"].map(g));
-    /* 📒 स्टॉक की पूरी बही + गिनतियाँ + सेटिंग (विक्रम जी 18-11: Claude बैकअप से असली स्टॉक जाँच सके) */
-    try{out.stockLog=(await S.db.collection("stockLog").where("ts",">=",Date.now()-90*864e5).get()).docs.map(d=>({id:d.id,...d.data()}));out.counts=(await S.db.collection("counts").get()).docs.map(d=>({id:d.id,...d.data()}));const st=await S.db.doc("settings/main").get();if(st.exists){const x={...st.data()};delete x.gk;out.settings=x}}catch(e){}
+    [out.items,out.parties,out.ledger,out.suppliers,out.supPay]=await Promise.all(["items","parties","ledger","suppliers","supPay"].map(g));
     out.purchases=(await S.db.collection("purchases").where("date",">=",dayAdd(today(),-30)).get()).docs.map(d=>({id:d.id,...d.data()}));
     for(let k=0;k<30;k++){const d=dayAdd(today(),-k);const b=(await S.db.collection("days/"+d+"/bills").get()).docs.map(x=>x.data());const st=await S.db.doc("days/"+d+"/meta/stock").get();if(b.length||st.exists)out.days[d]={bills:b,stock:st.exists?st.data():null}}
   }catch(e){toast("बैकअप अधूरा: "+(e.code||e.message||""))}
@@ -264,7 +265,7 @@ SX.monthA4=async function(ym){if(!S.isOwner)return;toast("📄 "+ym+" का ह
   <h3>दिन-वार</h3><table><thead><tr><th>दिन</th><th class="r">बिल</th><th class="r">बिक्री</th><th class="r">नकद</th><th class="r">UPI</th><th class="r">उधार</th><th class="r">संस्था</th><th class="r">फायदा</th><th class="r">खर्च</th></tr></thead><tbody>
   ${D.map(d=>{const o=days[d];return `<tr><td>${fdate(d).slice(0,5)}</td><td class="r">${o.n}</td>${td(o.sale)}${td(o.cash)}${td(o.upi)}${td(o.ud)}${td(o.inst)}${td(o.pf)}${td(num(o.kh))}</tr>`}).join("")}
   <tr class="tot"><td>कुल</td><td class="r">${T.n}</td>${td(T.sale)}${td(T.cash)}${td(T.upi)}${td(T.ud)}${td(T.inst)}${td(T.pf)}${td(kh)}</tr></tbody></table>
-  <h3>कर्मचारी-वार</h3><table><tbody>${Object.entries(per).map(([k,o])=>`<tr><td>${esc(k)}</td><td class="r">${o.n} बिल</td>${td(o.sale)}</tr>`).join("")}</tbody></table>`;
+  <h3>साथी-वार</h3><table><tbody>${Object.entries(per).map(([k,o])=>`<tr><td>${esc(k)}</td><td class="r">${o.n} बिल</td>${td(o.sale)}</tr>`).join("")}</tbody></table>`;
   await SE.printA4(mName+" का हिसाब","<style>body{font-size:17px}td,th{font-size:16px}h2{font-size:24px}</style>"+body)};
 
 /* ======================= 16) Vyapar के लिए फ़ाइल (CSV) ======================= */

@@ -24,23 +24,24 @@ const ACTS=[
  {k:"ring",i:"🔔",t:"ऑर्डर की घंटी",d:"घर बैठे ऑर्डर पर अलार्म — ऐप बंद हो तब भी",g:"roz",run:()=>SRG.sheet(),need:"SRG",kw:"order alarm ghanti bell notification"},
  {k:"omenu",i:"🌐",t:"ऑनलाइन मेन्यू",d:"ग्राहक को क्या दिख रहा — किराना · सब्ज़ी · रसोई",g:"roz",run:()=>SON.menuSheet(),need:"SON",kw:"online menu order rasoi sabji restaurant"},
  {k:"khula",i:"🪙",t:"खुले का डिब्बा",d:"₹10-20-50 के खुले पैसे · बदलाव",g:"roz",run:()=>SKH.sheet(),need:"SKH",kw:"change chillar चिल्लर"},
+ {k:"health",i:"📱",t:"फोन की सेहत",d:"धीमा फोन — कैश साफ़ · रीस्टार्ट · हल्का मोड",g:"roz",run:()=>SHL.open(),need:"SHL",kw:"cache kachra safai slow dheema restart phone fon ram storage"},
  {k:"kharid",i:"🚚",t:"माल आया",d:"सप्लायर का बिल चढ़ाएँ · कार्टून",g:"maal",tab:"kharid",kw:"purchase kharid खरीद supplier"},
  {k:"mkt",i:"🛍️",t:"बाज़ार खरीद",d:"बाज़ार से लाया सामान लिखें",g:"maal",tab:"mkt",kw:"market bazaar"},
  {k:"stock",i:"📦",t:"स्टॉक",d:"कितना बचा · कम स्टॉक · गिनती",g:"maal",tab:"stock",kw:"stock ginti count expiry एक्सपायरी"},
  {k:"rkx",i:"📍",t:"रैक बदलें",d:"माल एक खाने से दूसरे खाने में",g:"maal",run:()=>SRX.open(),need:"SRX",kw:"rack transfer khana जगह"},
  {k:"rkv",i:"🗄️",t:"रैक देखें",d:"किस खाने में क्या रखा है",g:"maal",run:()=>SRX.open(null,{tab:"rack"}),need:"SRX",kw:"rack khana kahan कहाँ"},
  {k:"rki",i:"🧠",t:"जमावट के सुझाव",d:"क्या कहाँ रखना ठीक रहेगा",g:"maal",run:()=>SRX.open(null,{tab:"idea"}),need:"SRX",kw:"sujhav idea supermarket"},
- {k:"bahi",i:"📒",t:"स्टॉक बही",d:"इस तारीख को कितना था · आया · बिका · बचा",g:"maal",run:()=>SBH.range(),need:"SBH",own:1,kw:"bahi ledger hisab stock history kitna tha तारीख"},
- {k:"hand",i:"🤝",t:"दुकान सौंपने की रिपोर्ट",d:"हर सामान की गिनती + दस्तख़त (A4)",g:"maal",run:()=>SBH.handover(),need:"SBH",own:1,kw:"handover saunpna report charge"},
+ {k:"mtag",i:"🍬",t:"मिठाई टैग",d:"ट्रे के आगे सुंदर नाम-भाव टैग (बिना बारकोड)",g:"chhap",run:()=>SMT.open(),need:"SMT",kw:"mithai sweet tag tray label mithaai मिठाई टैग ट्रे"},
  {k:"label",i:"🏷️",t:"लेबल छापें",d:"भाव और बारकोड के स्टिकर",g:"chhap",tab:"label",kw:"label barcode sticker print"},
  {k:"prn",i:"🖨️",t:"प्रिंटर जोड़ें",d:"इस फोन में बिल / लेबल प्रिंटर चुनें",g:"chhap",run:()=>prnGo(),need:"prnGo",kw:"printer printar प्रिंटर bluetooth naya नया label bill"},
  {k:"sbc",i:"🔖",t:"बारकोड पहरा",d:"जिन पर बारकोड नहीं — छापें, लगाएँ",g:"chhap",run:()=>SBC.open("need"),need:"SBC",kw:"barcode pehra"},
+ {k:"sbcslip",i:"🧾",t:"बारकोड सूची (2 इंच)",d:"क्या छपा, क्या बाकी · अगले 20 की पर्ची",g:"chhap",run:()=>{SBC.open("need");setTimeout(()=>SBC.listSlip(),150)},need:"SBC",kw:"barcode list parchi 2 inch slip suchi"},
  {k:"report",i:"📈",t:"रिपोर्ट",d:"बिक्री · मुनाफ़ा · सामान-वार",g:"malik",tab:"report",kw:"report profit munafa bikri"},
  {k:"route",i:"🧭",t:"लोकेशन",d:"साथी कहाँ हैं · ग्राहक रजिस्टर",g:"malik",tab:"route",kw:"location map grahak customer"},
  {k:"set",i:"⚙️",t:"सेटिंग",d:"भाव, साथी, प्रिंटर, डिज़ाइन, बैकअप",g:"malik",tab:"set",kw:"setting rate bhav"}
 ];
 const tabsNow=()=>{try{return typeof tabsList==="function"?tabsList().map(x=>x[0]):[]}catch(e){return []}};
-SMN.acts=function(){const T=tabsNow();return ACTS.filter(a=>(!a.own||own())&&(a.tab?T.includes(a.tab):!!window[a.need]))};
+SMN.acts=function(){const T=tabsNow();return ACTS.filter(a=>a.tab?T.includes(a.tab):!!window[a.need])};
 const HV={open:false,q:""};
 function bump(k){const U=LS.get("smn_use",{});U[k]=(U[k]||0)+1;LS.set("smn_use",U)}
 SMN.go=function(k){const a=ACTS.find(x=>x.k===k);if(!a)return false;bump(k);SMN.closeHome();
@@ -75,13 +76,14 @@ const MAP=[
  {key:"new",i:"➕",n:"नया सामान जोड़ें",d:"नाम, भाव, बारकोड, रैक — हाथ से",g:"saman",kw:"new item add"},
  {key:"photo",id:/^sphCard$/,i:"📸",n:"सामान की फोटो",d:"असली फोटो जोड़ें · बाकी फोटो देखें",g:"saman",kw:"photo image"},
  {key:"sbc",id:/^sbcCard$/,i:"🔖",n:"बारकोड पहरा",d:"बिना बारकोड वाले सामान · छपे / लगे",g:"saman",kw:"barcode"},
+ {key:"pchk",id:/^spcSet$/,i:"💲",n:"भाव जाँच",d:"छूट की सीमा % — इससे ज़्यादा पर साथी को दोबारा दबाना",g:"saman",kw:"bhav jaanch discount limit pcmax mrp"},
  {key:"rack",id:/^srkCard$/,i:"📍",n:"रैक और खाने",d:"रैक का नक्शा · खाने के स्टिकर · रैक बदलें",g:"saman",kw:"rack khana sticker"},
  {key:"plog",t:/रेट बदलने का रिकॉर्ड/,i:"📝",n:"भाव बदलने का रिकॉर्ड",d:"किसने, कब, कौन-सा भाव बदला",g:"saman",kw:"price log"},
  {key:"shop",i:"🏪",n:"दुकान की जानकारी",d:"WhatsApp व ऑर्डर नंबर · UPI · संस्थाएँ",g:"dukan",kw:"upi whatsapp number sanstha"},
  {key:"staff",t:/कर्मचारी|साथी/,i:"👥",n:"साथी और PIN",d:"नया साथी जोड़ें · PIN बदलें · बंद करें",g:"dukan",kw:"staff login pin karmchari"},
  {key:"online",id:/^sonSet$/,i:"🛵",n:"ऑनलाइन दुकान",d:"घर बैठे ऑर्डर · QR कार्ड · डिलीवरी शुल्क",g:"dukan",kw:"online order delivery qr"},
  {key:"printer",t:/^\S*\s*ब्लूटूथ प्रिंटर/,i:"🖨️",n:"बिल का प्रिंटर",d:"ब्लूटूथ प्रिंटर चुनें",g:"chhap",kw:"printer bluetooth"},
- {key:"rc",id:/^rcDesign$/,i:"🧾",n:"बिल का डिज़ाइन",d:"बिल पर क्या छपे · थीम · भाषा",g:"chhap",kw:"bill design receipt theme"},
+ {key:"rc",id:/^(rcDesign|slimDesign)$/,i:"🧾",n:"बिल का डिज़ाइन",d:"बड़ा बिल · 2 इंच पर्ची · चालान · 🎟️ टोकन",g:"chhap",kw:"bill design receipt theme 2 inch slim challan token kot टोकन चालान पर्ची"},
  {key:"lblp",t:/लेबल प्रिंटर/,i:"🖨️",n:"लेबल का प्रिंटर",d:"बारकोड लेबल वाला प्रिंटर",g:"chhap",kw:"label printer"},
  {key:"sl",id:/^slDesign$/,i:"🎨",n:"लेबल का डिज़ाइन",d:"लेबल का आकार · नमूना · क्या छपे",g:"chhap",kw:"label design size"},
  {key:"upd",t:/ऐप अपडेट/,i:"🔄",n:"ऐप अपडेट",d:"नया संस्करण लें",g:"system",kw:"update version"},
