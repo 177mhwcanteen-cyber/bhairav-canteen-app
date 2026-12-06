@@ -140,7 +140,7 @@ for old in ("pehchan.yml", "claude-in.yml"):
     if os.path.exists(p): os.remove(p)
 # ---------- docs (सिर्फ़ ऊपर वाली कोड की फ़ाइलें; डेटा वाले फ़ोल्डर नहीं) ----------
 D, MD = os.path.join(BH, "docs"), os.path.join(MH, "docs")
-wipe(D, keep={"SHURU-YAHAN-SE.md"})
+wipe(D, keep={"SHURU-YAHAN-SE.md", "हैंडओवर-भैरव-पूरी-जानकारी.md"})
 for f in os.listdir(MD):
     p = os.path.join(MD, f)
     if os.path.isfile(p) and f.endswith((".txt", ".md")) and f not in ("SHURU-YAHAN-SE.md", "sentry-log.md"):
