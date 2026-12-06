@@ -23,5 +23,7 @@ window.SE_CONFIG = {
   wa: "6367183480",
   stores: { sabji: { pid: "sabji-express-9a8f0", key: "AIzaSyBBaZF1E58Ybxemy5HPj8T3L0gnyg9eOPI", base: "https://177mhwcanteen-cyber.github.io/sabji-express-app/" },
     rasoi: { pid: "marwar-rasoi-24d56", key: "AIzaSyBRBI02RqhoNztujaI46xajEOu7ETguE4U" } },
+  // 🛰️ Sentry: गलतियाँ vbe-46/bhairav-canteen में (06-12-2026) — 177 वाला project अलग
+  sentry: "https://f841c87e4e202623c009fc7ce0277f64@o4512552656044032.ingest.us.sentry.io/4512555606736896",
   updateUrl: "https://177mhwcanteen-cyber.github.io/bhairav-canteen-app/"
 };
