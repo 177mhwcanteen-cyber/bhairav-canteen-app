@@ -14,6 +14,8 @@ window.SE_CONFIG = {
   },
   // मालिक की ईमेल की छाप (SHA-256) — ईमेल यहाँ साफ़ नहीं लिखी जाती
   ownerHash: ["d05c53d3cdca521782c90e21f807a1add61726965096709cb1ae4f3612b96151", "faa61c07b7ccc34cd10502cf475eb852ff0413a045c95108294f12fbe07c2d37"], // भैरव वाली + 177 वाली ईमेल (एक मालिक)
+  // 📦 07-12: चालान (177 MH → भैरव) — 177 का सिर्फ़ सार्वजनिक pub/tr_* (चालान) पढ़ने के लिए
+  peer: { name: "177 MH", project: "mh177-canteen", key: "AIzaSyBhvxZD72IquK2VFda9IbtWuDd5kh4EpPY" },
   ownerName: "विक्रम जी",
   // Google Apps Script वेब-ऐप का URL (…/exec) — खरीद के बिल की फोटो Drive में भेजने के लिए
   photoUrl: "",

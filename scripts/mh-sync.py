@@ -77,14 +77,16 @@ def wipe(path, keep=()):
 # ---------- web ----------
 W, MW = os.path.join(BH, "web"), os.path.join(MH, "web")
 WEB_KEEP = {"config.js", "icon.png", "manifest.webmanifest"}
-wipe(W, keep=WEB_KEEP)
+wipe(W, keep=WEB_KEEP | {"data", "p", "migrate.json"})  # ⛔ भैरव का डेटा/पहचान-सूची/फोटो कभी नहीं मिटे
 def web_skip(rel):
     top = rel.split(os.sep)[0]
     return top in WEB_KEEP or top in ("data", "p", "migrate.json") or rel == os.path.join("order", "qr.png")
 copytree(MW, W, web_skip, code=True)
 os.makedirs(os.path.join(W, "data", "items"), exist_ok=True)
-json.dump({"org": "bhairav", "packs": []}, open(os.path.join(W, "data/items/index.json"), "w"), ensure_ascii=False)
-json.dump({"_org": "bhairav", "items": {}}, open(os.path.join(W, "migrate.json"), "w"), ensure_ascii=False, indent=1)
+if not os.path.exists(os.path.join(W, "data/items/index.json")):
+    json.dump({"org": "bhairav", "packs": []}, open(os.path.join(W, "data/items/index.json"), "w"), ensure_ascii=False)
+if not os.path.exists(os.path.join(W, "migrate.json")):
+    json.dump({"_org": "bhairav", "items": {}}, open(os.path.join(W, "migrate.json"), "w"), ensure_ascii=False, indent=1)
 
 # ---------- android (भैरव पहचान बचाकर) ----------
 A, MA = os.path.join(BH, "android"), os.path.join(MH, "android")
