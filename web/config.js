@@ -23,8 +23,8 @@ window.SE_CONFIG = {
   freshTs: 1796566317980,
   // 💬 ग्राहक-पेज का WhatsApp बटन · 🛍️ ऑर्डर-पेज (177 जैसा, विक्रम जी 06-12: "सब कुछ 177 जैसा")
   wa: "6367183480",
-  stores: { sabji: { pid: "sabji-express-9a8f0", key: "AIzaSyBBaZF1E58Ybxemy5HPj8T3L0gnyg9eOPI", base: "https://177mhwcanteen-cyber.github.io/sabji-express-app/" },
-    rasoi: { pid: "marwar-rasoi-24d56", key: "AIzaSyBRBI02RqhoNztujaI46xajEOu7ETguE4U" } },
+  // 🚫🥬 07-12-2026 (विक्रम जी): भैरव में सब्ज़ी-फल बिल्कुल नहीं — sabji हटाया (se-sabji/ऑर्डर-पेज अपने-आप बंद)। वापस कभी न जोड़ें।
+  stores: { rasoi: { pid: "marwar-rasoi-24d56", key: "AIzaSyBRBI02RqhoNztujaI46xajEOu7ETguE4U" } },
   // 🛰️ Sentry: गलतियाँ vbe-46/bhairav-canteen में (06-12-2026) — 177 वाला project अलग
   sentry: "https://f841c87e4e202623c009fc7ce0277f64@o4512552656044032.ingest.us.sentry.io/4512555606736896",
   updateUrl: "https://177mhwcanteen-cyber.github.io/bhairav-canteen-app/"
