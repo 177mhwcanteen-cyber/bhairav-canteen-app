@@ -9,7 +9,7 @@
 
 ## भैरव का अपना (स्क्रिप्ट इन्हें कभी नहीं छूती)
 - `web/config.js`: `org:"bhairav"`, Firebase `bhairav-canteen` (वही पुराना — लॉगिन, पुराने बिल, उधार सुरक्षित), मालिक की दोनों ईमेल-छाप,
-  `freshTs` (🆕 नई शुरुआत: इस समय से पहले के सारे सामान मालिक का फोन एक बार छिपाता है — `active:false, hiddenBy:"fresh-…"`, मिटते नहीं; SPK.fresh),
+  ~~`freshTs`~~ ♻️ **07-12 हटाया** (विक्रम जी: "किराना का सामान डिलीट नहीं करना था") → `unfresh:"fresh-1796566317980"`: उस नई शुरुआत से छिपा सामान मालिक के फोन पर एक बार वापस (SPK.unfresh; फास्ट फूड/मेला/सब्ज़ी छिपे रहें)। ⛔ freshTs दोबारा कभी न डालें — सामान छिपाना हो तो पहले विक्रम जी को सूची दिखाकर पूछें।
   `wa`, `stores` (ऑर्डर-पेज 177 जैसा — 🚫🥬 **sabji नहीं**, विक्रम जी 07-12: भैरव में सब्ज़ी-फल बिल्कुल न दिखें; वापस कभी न जोड़ें), updateUrl (भैरव का Pages)।
 - UPI `8696283600@okbizaxis` · CHARAN KANCHAN NAKHATDAN · साथियों का लॉगिन-डोमेन `staff.bhairavcanteen.in` · अपना बारकोड `2900000…` (SE.OWNPFX)।
 - `web/icon.png`, `web/manifest.webmanifest`, `capacitor.config.json` (in.bhairav.canteen), android आइकन/strings, APK चाबी `BH_KEYSTORE_B64/BH_KS_PASS`।
