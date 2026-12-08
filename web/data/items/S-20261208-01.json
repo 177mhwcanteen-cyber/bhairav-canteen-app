@@ -1,0 +1,673 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261208-01",
+ "date": "2026-12-08",
+ "by": "विक्रम जी",
+ "note": "भैरव काउंटर + अमूल फ्रीज़र (08-12 दोपहर)",
+ "items": [
+  {
+   "id": "g-gold-flake-super-star-mint-switch",
+   "name": "GOLD FLAKE SUPER STAR MINT SWITCH",
+   "short": "GF SUPERSTAR MINT",
+   "hi": "गोल्ड फ्लेक सुपर स्टार मिंट (खुली)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 10,
+   "sale": 10,
+   "secret": "101",
+   "ph": "d6b7d126",
+   "open": {
+    "qty": 30
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901725135812",
+   "name": "GOLD FLAKE SUPER STAR MINT SWITCH 10 PACK",
+   "short": "GF SUPERSTAR MINT 10PK",
+   "hi": "गोल्ड फ्लेक सुपर स्टार मिंट — पूरा पैकेट (10)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "barcode": "8901725135812",
+   "mrp": 100,
+   "sale": 100,
+   "perPack": 10,
+   "packOf": "g-gold-flake-super-star-mint-switch",
+   "track": false,
+   "secret": "101",
+   "ph": "d6b7d126",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-gold-flake-premium-mint-switch",
+   "name": "GOLD FLAKE PREMIUM MINT SWITCH",
+   "short": "GF PREMIUM MINT",
+   "hi": "गोल्ड फ्लेक प्रीमियम मिंट (खुली)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 15,
+   "sale": 15,
+   "secret": "102",
+   "ph": "e02dc0c9",
+   "open": {
+    "qty": 50
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901725100612",
+   "name": "GOLD FLAKE PREMIUM MINT SWITCH 10 PACK",
+   "short": "GF PREMIUM MINT 10PK",
+   "hi": "गोल्ड फ्लेक प्रीमियम मिंट — पूरा पैकेट (10)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "barcode": "8901725100612",
+   "mrp": 140,
+   "sale": 140,
+   "perPack": 10,
+   "packOf": "g-gold-flake-premium-mint-switch",
+   "track": false,
+   "secret": "102",
+   "ph": "e02dc0c9",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-wills-classic-double-burst",
+   "name": "WILLS CLASSIC DOUBLE BURST",
+   "short": "WILLS CLASSIC DBL BURST",
+   "hi": "विल्स क्लासिक डबल बर्स्ट (खुली)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 25,
+   "sale": 25,
+   "secret": "103",
+   "ph": "6946ed16",
+   "open": {
+    "qty": 13
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901725120610",
+   "name": "WILLS CLASSIC DOUBLE BURST 20 PACK",
+   "short": "WILLS CLASSIC DBL 20PK",
+   "hi": "विल्स क्लासिक डबल बर्स्ट — पूरा पैकेट (20)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "barcode": "8901725120610",
+   "mrp": 480,
+   "sale": 480,
+   "perPack": 20,
+   "packOf": "g-wills-classic-double-burst",
+   "track": false,
+   "secret": "103",
+   "ph": "6946ed16",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-miraj-tobacco-keer-kokil-chhap",
+   "name": "MIRAJ TOBACCO (KEER KOKIL CHHAP)",
+   "short": "MIRAJ TOBACCO",
+   "hi": "मिराज तम्बाकू (कीर कोकिल) (खुली)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 10,
+   "sale": 10,
+   "secret": "104",
+   "ph": "1d50b1c5",
+   "open": {
+    "qty": 48
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-miraj-tobacco-keer-kokil-chhap-pk",
+   "name": "MIRAJ TOBACCO (KEER KOKIL CHHAP) 20 PACK",
+   "short": "MIRAJ TOBACCO 20PK",
+   "hi": "मिराज तम्बाकू (कीर कोकिल) — पूरा पैकेट (20)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 200,
+   "sale": 200,
+   "perPack": 20,
+   "packOf": "g-miraj-tobacco-keer-kokil-chhap",
+   "track": false,
+   "secret": "104",
+   "ph": "1d50b1c5",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764052910",
+   "name": "LIMCA 250 ML",
+   "short": "LIMCA 250ML",
+   "hi": "लिम्का 250 मि.ली.",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764052910",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "57ad4848",
+   "open": {
+    "qty": 33
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764042911",
+   "name": "THUMS UP 250 ML",
+   "short": "THUMS UP 250ML",
+   "hi": "थम्स अप 250 मि.ली.",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764042911",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "11db4123",
+   "open": {
+    "qty": 30
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8908013982882",
+   "name": "LAHORI ZEERA 300 ML",
+   "short": "LAHORI ZEERA 300ML",
+   "hi": "लाहोरी जीरा 300 मि.ली.",
+   "size": "300ml",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8908013982882",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "2ecb4cf7",
+   "open": {
+    "qty": 31
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764012914",
+   "name": "COCA COLA 250 ML",
+   "short": "COCA COLA 250ML",
+   "hi": "कोका कोला 250 मि.ली.",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764012914",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "1415ab4f",
+   "open": {
+    "qty": 40
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764042270",
+   "name": "THUMS UP 750 ML",
+   "short": "THUMS UP 750ML",
+   "hi": "थम्स अप 750 मि.ली.",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764042270",
+   "mrp": 40,
+   "sale": 40,
+   "ph": "2777071e",
+   "open": {
+    "qty": 17
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764032271",
+   "name": "SPRITE 750 ML",
+   "short": "SPRITE 750ML",
+   "hi": "स्प्राइट 750 मि.ली.",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764032271",
+   "mrp": 40,
+   "sale": 40,
+   "ph": "c861829e",
+   "open": {
+    "qty": 15
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764072277",
+   "name": "KINLEY STRONG SODA 750 ML",
+   "short": "KINLEY SODA 750ML",
+   "hi": "किनले स्ट्रॉन्ग सोडा 750 मि.ली.",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764072277",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "7344d8a9",
+   "open": {
+    "qty": 44
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764082405",
+   "name": "KINLEY PACKAGED DRINKING WATER 1L",
+   "short": "KINLEY WATER 1L",
+   "hi": "किनले पानी 1 लीटर",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764082405",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "0a0d8bf6",
+   "open": {
+    "qty": 17
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-dhariwal-swadeshi-tobacco",
+   "name": "DHARIWAL SWADESHI TOBACCO",
+   "short": "DHARIWAL TOBACCO",
+   "hi": "धारीवाल स्वदेशी तम्बाकू (खुली)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 10,
+   "sale": 10,
+   "secret": "105",
+   "ph": "e6e7a7c8",
+   "open": {
+    "qty": 17
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8904263802604",
+   "name": "BLUE CHIP INTENSIVE LIP BALM STRAWBERRY 7 ML",
+   "short": "BLUE CHIP LIP BALM 7ML",
+   "hi": "ब्लू चिप स्ट्रॉबेरी लिप बाम 7 ml",
+   "cat": "daily",
+   "unit": "pc",
+   "barcode": "8904263802604",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "9080f23f",
+   "open": {
+    "qty": 3
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906005502322",
+   "name": "BIKAJI CLASSIC SALTED CHIPS 28G",
+   "short": "BIKAJI SALTED CHIPS 28G",
+   "hi": "बीकाजी क्लासिक सॉल्टेड चिप्स 28 ग्राम",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8906005502322",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "430cd62b",
+   "open": {
+    "qty": 30,
+    "exp": "2027-01-29"
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906005504623",
+   "name": "BIKAJI TOMATO SALSA CHIPS 28G",
+   "short": "BIKAJI TOMATO CHIPS 28G",
+   "hi": "बीकाजी टोमैटो साल्सा चिप्स 28 ग्राम",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8906005504623",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "9da17a6b",
+   "open": {
+    "qty": 30,
+    "exp": "2027-01-15"
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8905950003908",
+   "name": "BIKAJI SOYA STICKS MASALA MUNCH 38G",
+   "short": "BIKAJI SOYA STICKS 38G",
+   "hi": "बीकाजी सोया स्टिक्स मसाला मंच 38 ग्राम",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8905950003908",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "16a7a44c",
+   "open": {
+    "qty": 27,
+    "exp": "2027-03-29"
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8905950003892",
+   "name": "BIKAJI SOYA STICKS MASALA MUNCH 200G",
+   "short": "BIKAJI SOYA STICKS 200G",
+   "hi": "बीकाजी सोया स्टिक्स मसाला मंच (बड़ा पैकेट)",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8905950003892",
+   "mrp": 60,
+   "sale": 60,
+   "ph": "c814e136",
+   "open": {
+    "qty": 1
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901491366229",
+   "name": "KURKURE SOLID MASTI 61G",
+   "short": "KURKURE SOLID MASTI 61G",
+   "hi": "कुरकुरे सॉलिड मस्ती मसाला 61 ग्राम",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8901491366229",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "ec130c39",
+   "open": {
+    "qty": 20
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-kala-chana-500g",
+   "name": "KALA CHANA 500G",
+   "short": "KALA CHANA 500G",
+   "hi": "काला चना 500 ग्राम (खुला पैक)",
+   "size": "500g",
+   "cat": "kirana",
+   "sub": "rashan",
+   "unit": "pc",
+   "code": "9851",
+   "barcode": "2900000985100",
+   "mrp": 60,
+   "sale": 60,
+   "ph": "aebba72f",
+   "open": {
+    "qty": 4
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-gas-lighter",
+   "name": "GAS LIGHTER",
+   "short": "LIGHTER",
+   "hi": "लाइटर",
+   "cat": "daily",
+   "unit": "pc",
+   "code": "9852",
+   "barcode": "2900000985209",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "374f02bb",
+   "open": {
+    "qty": 40
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b0820294212299",
+   "name": "BC ALOO BHUJIA 400G",
+   "short": "BC ALOO BHUJIA 400G",
+   "hi": "बीसी आलू भुजिया 400 ग्राम",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "0820294212299",
+   "mrp": 135,
+   "sale": 135,
+   "ph": "d787050f",
+   "open": {
+    "qty": 2,
+    "exp": "2027-04-07"
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906005509215",
+   "name": "BIKAJI BOONDI BHUJIA 400G",
+   "short": "BIKAJI BOONDI BHJ 400G",
+   "hi": "बीकाजी बूंदी भुजिया 400 ग्राम",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8906005509215",
+   "mrp": 100,
+   "sale": 100,
+   "ph": "f5f849a3",
+   "open": {
+    "qty": 2
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  }
+ ]
+}
