@@ -1,0 +1,61 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261208-02",
+ "date": "2026-12-08",
+ "by": "विक्रम जी",
+ "note": "भैरव काउंटर — BC नमकीन (08-12 शाम)",
+ "items": [
+  {
+   "id": "b0820294212237",
+   "name": "BC BIKANERI BHUJIA 400G",
+   "short": "BC BIKANERI BHUJIA 400G",
+   "hi": "बीसी बीकानेरी भुजिया 400 ग्राम",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "0820294212237",
+   "mrp": 135,
+   "sale": 135,
+   "ph": "3d30a2c4",
+   "open": {
+    "qty": 3,
+    "exp": "2027-03-12"
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b0820294212459",
+   "name": "BC NAVRATAN MIXTURE 400G",
+   "short": "BC NAVRATAN MIX 400G",
+   "hi": "बीसी नवरतन मिक्सचर (चबेनी मिक्स) 400 ग्राम",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "0820294212459",
+   "mrp": 135,
+   "sale": 135,
+   "ph": "75bf02b8",
+   "open": {
+    "qty": 4,
+    "exp": "2027-04-06"
+   },
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  }
+ ]
+}
