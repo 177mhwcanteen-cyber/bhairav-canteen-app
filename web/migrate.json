@@ -1,4 +1,193 @@
 {
  "_org": "bhairav",
- "items": {}
+ "items": {},
+ "purchases": {
+  "p-177-L08-221": {
+   "date": "2026-12-08",
+   "ts": 1796754600000,
+   "by": "",
+   "byName": "Claude",
+   "buyer": "",
+   "supId": "c-177-mh",
+   "supName": "177 MH कैंटीन",
+   "supPhone": "",
+   "lines": [
+    {
+     "id": "b8908013486403",
+     "name": "GAYATRI KER SANGRI 500G",
+     "unit": "pc",
+     "qty": 2,
+     "rate": 0,
+     "amt": 0,
+     "billRate": 298,
+     "billAmt": 596,
+     "prev": 0
+    },
+    {
+     "id": "b8901652140026",
+     "name": "PRIYAGOLD BTRBITE 65G",
+     "unit": "pc",
+     "qty": 20,
+     "rate": 0,
+     "amt": 0,
+     "billRate": 10,
+     "billAmt": 200,
+     "prev": 0
+    },
+    {
+     "id": "g-gur-sing-chikki-250-g-box",
+     "name": "GUR SING CHIKKI 250G",
+     "unit": "pc",
+     "qty": 5,
+     "rate": 0,
+     "amt": 0,
+     "billRate": 60,
+     "billAmt": 300,
+     "prev": 0
+    },
+    {
+     "id": "g-hing-jeera-chana-500-g-shraddha",
+     "name": "HING JEERA CHANA 500G",
+     "unit": "pc",
+     "qty": 5,
+     "rate": 0,
+     "amt": 0,
+     "billRate": 110,
+     "billAmt": 550,
+     "prev": 0
+    },
+    {
+     "id": "b8909106103856",
+     "name": "SURF EXCEL EASY WASH ₹10",
+     "unit": "pc",
+     "qty": 30,
+     "rate": 0,
+     "amt": 0,
+     "billRate": 10,
+     "billAmt": 300,
+     "prev": 0
+    },
+    {
+     "id": "b8906079510261",
+     "name": "20-20 CASHEW CHOICE 250G",
+     "unit": "pc",
+     "qty": 2,
+     "rate": 232.5,
+     "amt": 465.0,
+     "billRate": 325,
+     "billAmt": 650,
+     "prev": 0
+    },
+    {
+     "id": "b8906079510001",
+     "name": "20-20 ALMOND 250G BLUE",
+     "unit": "pc",
+     "qty": 2,
+     "rate": 0,
+     "amt": 0,
+     "billRate": 349,
+     "billAmt": 698,
+     "prev": 0
+    },
+    {
+     "id": "b8906079510520",
+     "name": "20-20 ANJEER 250G",
+     "unit": "pc",
+     "qty": 2,
+     "rate": 181.25,
+     "amt": 362.5,
+     "billRate": 255,
+     "billAmt": 510,
+     "prev": 0
+    },
+    {
+     "id": "b8906079510698",
+     "name": "20-20 BLACK RAISIN 250G",
+     "unit": "pc",
+     "qty": 2,
+     "rate": 121.25,
+     "amt": 242.5,
+     "billRate": 198,
+     "billAmt": 396,
+     "prev": 0
+    },
+    {
+     "id": "b8906079510247",
+     "name": "20-20 KISHMISH 250G",
+     "unit": "pc",
+     "qty": 2,
+     "rate": 0,
+     "amt": 0,
+     "billRate": 195,
+     "billAmt": 390,
+     "prev": 0
+    },
+    {
+     "id": "b8906079510872",
+     "name": "20-20 WALNUT KERNEL 250G",
+     "unit": "pc",
+     "qty": 2,
+     "rate": 295,
+     "amt": 590,
+     "billRate": 413,
+     "billAmt": 826,
+     "prev": 0
+    },
+    {
+     "id": "g-gold-flake-super-star-mint-switch",
+     "name": "GF SUPERSTAR MINT",
+     "unit": "pc",
+     "qty": 100,
+     "rate": 7.67,
+     "amt": 767.0,
+     "billRate": 10,
+     "billAmt": 1000,
+     "prev": 0
+    },
+    {
+     "id": "g-gold-flake-premium-mint-switch",
+     "name": "GF PREMIUM MINT",
+     "unit": "pc",
+     "qty": 100,
+     "rate": 10.74,
+     "amt": 1074.0,
+     "billRate": 14,
+     "billAmt": 1400,
+     "prev": 0
+    },
+    {
+     "id": "g-wills-classic-double-burst",
+     "name": "WILLS CLASSIC DBL BURST",
+     "unit": "pc",
+     "qty": 40,
+     "rate": 20.74,
+     "amt": 829.6,
+     "billRate": 24,
+     "billAmt": 960,
+     "prev": 0
+    },
+    {
+     "id": "g-wills-classic-connect",
+     "name": "WILLS CLASSIC CONNECT",
+     "unit": "pc",
+     "qty": 40,
+     "rate": 19.75,
+     "amt": 790.0,
+     "billRate": 21.4,
+     "billAmt": 856.0,
+     "prev": 0
+    }
+   ],
+   "total": 5120.6,
+   "pay": "internal",
+   "paid": 0,
+   "due": 0,
+   "src": "transfer",
+   "noStock": true,
+   "note": "🧾 177 MH बिल L08-221 (08-12, बिल रकम ₹11,632) · भाव = 177 का खरीद भाव · स्टॉक खेप S-20261209-01 से जुड़ा · XYZ KURKURE ₹2,000 बाकी (विक्रम जी से सूची)",
+   "photos": [],
+   "photoPending": 0,
+   "cancelled": false
+  }
+ }
 }

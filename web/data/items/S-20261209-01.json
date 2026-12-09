@@ -1,0 +1,421 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261209-01",
+ "date": "2026-12-09",
+ "by": "Claude",
+ "note": "177 MH बिल L08-221 (08-12) का माल भैरव में — भाव = 177 का",
+ "items": [
+  {
+   "id": "b8908013486403",
+   "name": "GAYATRI KER SANGARI PICKLE 500 G JAR",
+   "short": "GAYATRI KER SANGRI 500G",
+   "hi": "गायत्री केर सांगरी अचार 500 ग्राम",
+   "brand": "GAYATRI",
+   "size": "500g",
+   "cat": "kirana",
+   "sub": "achar",
+   "unit": "pc",
+   "barcode": "8908013486403",
+   "mrp": 320,
+   "sale": 298,
+   "ph": "5aac413d",
+   "inq": 2,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901652140026",
+   "name": "PRIYAGOLD BUTTER BITE BUTTER COOKIES 65G",
+   "short": "PRIYAGOLD BTRBITE 65G",
+   "hi": "प्रियागोल्ड बटर बाइट कुकीज़ 65 ग्राम",
+   "brand": "PRIYAGOLD",
+   "size": "65g",
+   "cat": "kirana",
+   "sub": "sweet",
+   "unit": "pc",
+   "barcode": "8901652140026",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "ac1b7b6f",
+   "inq": 20,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-gur-sing-chikki-250-g-box",
+   "name": "GUR SING CHIKKI 250 G (JAY KISAN)",
+   "short": "GUR SING CHIKKI 250G",
+   "hi": "गुड़ सिंग चिक्की 250 ग्राम",
+   "brand": "JAY KISAN",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "sweet",
+   "unit": "pc",
+   "barcode": "2000000135205",
+   "mrp": 70,
+   "sale": 60,
+   "ph": "823ae060",
+   "inq": 5,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-hing-jeera-chana-500-g-shraddha",
+   "name": "HING JEERA CHANA 500 G (SHRADDHA BITES)",
+   "short": "HING JEERA CHANA 500G",
+   "hi": "हींग जीरा चना 500 ग्राम",
+   "size": "500g",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "2000000136202",
+   "mrp": 100,
+   "sale": 110,
+   "ph": "04f7daca",
+   "inq": 5,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8909106103856",
+   "name": "SURF EXCEL EASY WASH ₹10 POUCH",
+   "short": "SURF EXCEL EASY WASH ₹10",
+   "hi": "सर्फ एक्सेल ईज़ी वॉश ₹10",
+   "cat": "daily",
+   "sub": "clean",
+   "unit": "pc",
+   "barcode": "8909106103856",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "4dfdfcfc",
+   "inq": 30,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510261",
+   "name": "20-20 CASHEW CHOICE PREMIUM QUALITY 250 G",
+   "short": "20-20 CASHEW CHOICE 250G",
+   "hi": "20-20 काजू चॉइस 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510261",
+   "mrp": 599,
+   "sale": 325,
+   "cost": 232.5,
+   "ph": "5b534a93",
+   "inq": 2,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510001",
+   "name": "20-20 CALIFORNIA ALMONDS GLUTEN FREE SNACK 250 G (BLUE POUCH)",
+   "short": "20-20 ALMOND 250G BLUE",
+   "hi": "20-20 कैलिफ़ोर्निया बादाम 250 ग्राम (नीला पैक)",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510001",
+   "mrp": 499,
+   "sale": 349,
+   "ph": "6461c676",
+   "inq": 2,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510520",
+   "name": "20-20 ANJEER DAILY NEEDS DRY FIG 250 G BOX",
+   "short": "20-20 ANJEER 250G",
+   "hi": "20-20 अंजीर डेली नीड्स 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510520",
+   "mrp": 549,
+   "sale": 255,
+   "cost": 181.25,
+   "ph": "f99b0b2c",
+   "inq": 2,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510698",
+   "name": "20-20 BLACK RAISINS SEED 250 G POUCH",
+   "short": "20-20 BLACK RAISIN 250G",
+   "hi": "20-20 काली किशमिश (बीज वाली) 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510698",
+   "mrp": 499,
+   "sale": 198,
+   "cost": 121.25,
+   "ph": "8a8520ac",
+   "inq": 2,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510247",
+   "name": "20-20 HEALTHY RAISINS KISHMISH 250 G POUCH",
+   "short": "20-20 KISHMISH 250G",
+   "hi": "20-20 हेल्दी किशमिश 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510247",
+   "mrp": 599,
+   "sale": 195,
+   "ph": "e57b8ece",
+   "inq": 2,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510872",
+   "name": "20-20 BRAIN NUT WALNUT KERNELS 250 G BOX",
+   "short": "20-20 WALNUT KERNEL 250G",
+   "hi": "20-20 ब्रेन नट अखरोट गिरी 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510872",
+   "mrp": 599,
+   "sale": 413,
+   "cost": 295,
+   "ph": "e2fac560",
+   "inq": 2,
+   "bill": "L08-221",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-gold-flake-super-star-mint-switch",
+   "name": "GOLD FLAKE SUPER STAR MINT SWITCH",
+   "short": "GF SUPERSTAR MINT",
+   "hi": "गोल्ड फ्लेक सुपर स्टार मिंट (खुली)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 10,
+   "sale": 10,
+   "cost": 7.67,
+   "secret": "101",
+   "inq": 100,
+   "bill": "L08-221"
+  },
+  {
+   "id": "b8901725135812",
+   "name": "GOLD FLAKE SUPER STAR MINT SWITCH 10 PACK",
+   "short": "GF SUPERSTAR MINT 10PK",
+   "hi": "गोल्ड फ्लेक सुपर स्टार मिंट — पूरा पैकेट (10)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "barcode": "8901725135812",
+   "mrp": 100,
+   "sale": 100,
+   "cost": 76.66,
+   "perPack": 10,
+   "packOf": "g-gold-flake-super-star-mint-switch",
+   "track": false,
+   "secret": "101"
+  },
+  {
+   "id": "g-gold-flake-premium-mint-switch",
+   "name": "GOLD FLAKE PREMIUM MINT SWITCH",
+   "short": "GF PREMIUM MINT",
+   "hi": "गोल्ड फ्लेक प्रीमियम मिंट (खुली)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 15,
+   "sale": 15,
+   "cost": 10.74,
+   "secret": "102",
+   "inq": 100,
+   "bill": "L08-221"
+  },
+  {
+   "id": "b8901725100612",
+   "name": "GOLD FLAKE PREMIUM MINT SWITCH 10 PACK",
+   "short": "GF PREMIUM MINT 10PK",
+   "hi": "गोल्ड फ्लेक प्रीमियम मिंट — पूरा पैकेट (10)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "barcode": "8901725100612",
+   "mrp": 140,
+   "sale": 140,
+   "cost": 107.44,
+   "perPack": 10,
+   "packOf": "g-gold-flake-premium-mint-switch",
+   "track": false,
+   "secret": "102"
+  },
+  {
+   "id": "g-wills-classic-double-burst",
+   "name": "WILLS CLASSIC DOUBLE BURST",
+   "short": "WILLS CLASSIC DBL BURST",
+   "hi": "विल्स क्लासिक डबल बर्स्ट (खुली)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 25,
+   "sale": 25,
+   "cost": 20.74,
+   "secret": "103",
+   "inq": 40,
+   "bill": "L08-221"
+  },
+  {
+   "id": "b8901725120610",
+   "name": "WILLS CLASSIC DOUBLE BURST 20 PACK",
+   "short": "WILLS CLASSIC DBL 20PK",
+   "hi": "विल्स क्लासिक डबल बर्स्ट — पूरा पैकेट (20)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "barcode": "8901725120610",
+   "mrp": 480,
+   "sale": 480,
+   "cost": 414.82,
+   "perPack": 20,
+   "packOf": "g-wills-classic-double-burst",
+   "track": false,
+   "secret": "103"
+  },
+  {
+   "id": "g-wills-classic-connect",
+   "name": "WILLS CLASSIC CONNECT",
+   "short": "WILLS CLASSIC CONNECT",
+   "hi": "क्लासिक कनेक्ट — खुली 1",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 25,
+   "sale": 25,
+   "cost": 19.75,
+   "secret": "106",
+   "ph": "09cb0ecc",
+   "inq": 40,
+   "bill": "L08-221"
+  },
+  {
+   "id": "b8901725307912",
+   "name": "WILLS CLASSIC CONNECT 20 PACK",
+   "short": "WILLS CLASSIC CNCT 20PK",
+   "hi": "क्लासिक कनेक्ट — पूरा पैकेट (20)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "barcode": "8901725307912",
+   "mrp": 428,
+   "sale": 428,
+   "cost": 395,
+   "perPack": 20,
+   "packOf": "g-wills-classic-connect",
+   "track": false,
+   "secret": "106",
+   "ph": "09cb0ecc"
+  }
+ ]
+}
