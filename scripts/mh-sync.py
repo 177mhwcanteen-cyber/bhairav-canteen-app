@@ -132,14 +132,12 @@ for f in ("package.json", "package-lock.json", "firestore.rules"):
     if f == "package.json": t = t.replace('"name": "177-mh', '"name": "bhairav')
     open(os.path.join(BH, f), "w", encoding="utf8").write(rename(t))
 G, MG = os.path.join(BH, ".github/workflows"), os.path.join(MH, ".github/workflows")
-for f in ("build.yml", "check.yml", "design-check.yml", "pehchan.yml"):  # 06-12: design-check = GitHub पर पूरी डिज़ाइन+टेस्ट जाँच
+for f in ("build.yml", "check.yml", "design-check.yml", "pehchan.yml", "claude-in.yml", "kharid.yml"):  # 06-12: design-check · 11-12: claude-in (🧑‍💼 Claude-डिब्बा, claude_box.py अब संस्था-वार) + kharid (📒 भैरव का अपना खरीद-रजिस्टर)
     t = open(os.path.join(MG, f), encoding="utf8").read()
     t = (t.replace("MH_KEYSTORE_B64", "BH_KEYSTORE_B64").replace("MH_KS_PASS", "BH_KS_PASS").replace("mh177-release.jks", "bhairav-release.jks")
           .replace("mh-wet-canteen", "bhairav-canteen"))
     open(os.path.join(G, f), "w", encoding="utf8").write(rename(t))
-for old in ("claude-in.yml",):  # 07-12: pehchan.yml अब नई (177 से), हटानी नहीं
-    p = os.path.join(G, old)
-    if os.path.exists(p): os.remove(p)
+# 11-12: claude-in.yml अब नहीं हटती — claude_box.py भैरव के config.js से bhairav-canteen पढ़ता है
 # ---------- docs (सिर्फ़ ऊपर वाली कोड की फ़ाइलें; डेटा वाले फ़ोल्डर नहीं) ----------
 D, MD = os.path.join(BH, "docs"), os.path.join(MH, "docs")
 wipe(D, keep={"SHURU-YAHAN-SE.md", "हैंडओवर-भैरव-पूरी-जानकारी.md", "बड़ा-काम-07-12.txt"})  # 07-12: भैरव की अपनी फ़ाइलें
