@@ -21,7 +21,7 @@ async def main():
         br = await p.chromium.launch()
         pg = await (await br.new_context(viewport={"width": 400, "height": 860}, service_workers="block")).new_page()
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.add_init_script("window.__MOCK__={};window.__USERS__={};localStorage.clear();")
+        await pg.add_init_script("window.__MOCK__={};window.__USERS__={};if(window===window.top)localStorage.clear();")
         await pg.route("**/lib/vendor.js", lambda r: r.fulfill(body=MOCK, content_type="application/javascript"))
         await pg.route("**/config.js", lambda r: r.fulfill(body="window.SE_CONFIG={stores:{sabji:{pid:'x',key:'y',base:'https://ex.com/'}}};", content_type="application/javascript"))
         await pg.route("**/raw.githubusercontent.com/**", lambda r: r.fulfill(status=404, body=""))
@@ -87,7 +87,7 @@ async def main():
           const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},kp.privateKey,un(o.wk));const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
           const t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(o.iv)},k,un(o.ct)));return [t,o.kid,!!SCL.cardHTML()]})()""")
         assert r == ["नमस्ते 177", "t", True], r
-        S_ok = await pg.evaluate("(async()=>{const t=await SF.auditPack();return t.length>200})()"); assert S_ok
+        S_ok = await pg.evaluate("(async()=>{const t=await SF.auditPack();return t.length>200&&!t.includes('3b नहीं बना')&&t.includes('## 4. माल खरीद')})()"); assert S_ok, "ऑडिट पैक (3b गिने माल का हिसाब) टूटा"
         print("✓ Claude-डिब्बा")
 
         # 🥬 4. सब्ज़ी एक्सप्रेस पैकेट का बारकोड
