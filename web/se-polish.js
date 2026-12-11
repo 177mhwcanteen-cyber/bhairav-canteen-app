@@ -358,8 +358,35 @@ html:not(.spl-q) body #grid.grid .card .pr b{white-space:nowrap}
 html:not(.spl-q) body #grid.grid .card:not(.off) .pr::after{content:"+ Add";margin-left:auto;height:28px;padding:0 9px;border-radius:9px;background:var(--leaf);color:#fff;font:800 12px/28px var(--f-display,inherit);white-space:nowrap;box-shadow:0 2px 6px rgba(21,128,61,.28)}
 html:not(.spl-q) body #grid.grid .card.u-kg:not(.off) .pr::after{content:"⚖️ तौलें"}
 html:not(.spl-q) body #grid.grid .card.in:not(.u-kg) .pr::after{display:none}
-html[data-theme="dark"] html:not(.spl-q) body #grid.grid .card:not(.off) .pr::after{color:#0a0b14}
+html[data-theme="dark"]:not(.spl-q) body #grid.grid .card:not(.off) .pr::after{color:var(--leaf-ink,#00180a)}
 html:not(.spl-q) body #grid.grid .card .cstep{margin:0 6px 7px}
+/* ✨ 12-12 बिलिंग अनुभव (docs/बिलिंग-अनुभव-और-ग्राफिक्स-प्रॉम्प्ट-12-12.txt) */
+/* OFF अब फोटो पर फीता — भाव + "+ Add" हमेशा एक लाइन, टाइल बराबर ऊँचाई */
+html body .card .tile .offr{position:absolute;left:0;bottom:6px;z-index:3;display:flex;align-items:baseline;gap:4px;max-width:calc(100% - 6px);box-sizing:border-box;padding:3px 7px 3px 6px;border-radius:0 9px 9px 0;background:var(--leaf);color:var(--leaf-ink,#fff);font:800 10.5px/1.1 var(--f-display,inherit);font-style:normal;white-space:nowrap;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+html body .card .tile .offr s{font-weight:600;font-size:9.5px;opacity:.85;color:inherit!important;margin:0!important}
+html:not(.spl-q) body #grid.grid .card .pr s,html:not(.spl-q) body #grid.grid .card .pr .offp:not([style]){display:none!important}
+html:not(.spl-q) body #grid.grid .card .pr{flex-wrap:nowrap}
+html:not(.spl-q) body #grid.grid .card .pr b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* फोटो वाली टाइल: फोटो पूरी साफ़ (हल्का किनारा, खाने का सामान पूरा भरे) */
+html body #grid .card .tile.hasimg{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+/* एक पंक्ति की सब टाइलें एक जैसी ऊँची (फोटो 1:1 और बिना फोटो 2.3:1 से बीच में बड़ी खाली जगह बनती थी) */
+html:not(.spl-q) body #grid.grid:not(.rows):not(.mela) .card .tile{aspect-ratio:4/3!important}
+/* पैकेट की फोटो पूरी दिखे (कटे नहीं) + पीछे उसी फोटो की धुंधली भराई — खाने का सामान पूरा भरे (food) */
+html body #grid .card .tile{isolation:isolate}/* फोटो "सिर्फ N पीस"/📍 पट्टी के ऊपर न चढ़े */
+html body #grid .card .tile .phbg{position:absolute;inset:-12px;z-index:0;background-size:cover;background-position:center;filter:blur(10px) saturate(1.25);opacity:.5;pointer-events:none}
+html body #grid .card .tile.hasimg:not(.food) img{z-index:1;object-fit:contain!important;padding:3px!important;filter:drop-shadow(0 2px 5px rgba(0,0,0,.18))}
+html body #grid.rows .card .tile .phbg{display:none}
+/* टैप पर हल्का दबना (मज़ा) — कम-हलचल वालों पर नहीं */
+@media (prefers-reduced-motion:no-preference){html body #grid .card{transition:transform .12s ease,box-shadow .12s ease}html body #grid .card:active{transform:scale(.965)}}
+/* खोज-पॉपअप: छोटे फोन (≤400px) पर 3 कॉलम, बड़ी फोटो, −/＋ टाइल के अंदर */
+@media (max-width:400px){html.spl-q body #p-bill #grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}html.spl-q body #grid .card .tile{height:74px!important}}
+html.spl-q body #grid .card .cstep{max-width:calc(100% - 6px);box-sizing:border-box}
+html.spl-q body #grid .card .tile .offr{bottom:3px;font-size:9.5px;padding:2px 5px}html.spl-q body #grid .card .tile .offr s{display:none!important}
+html.spl-q body #grid .card.addnew .pr{display:none!important}
+html.spl-q body #grid .card.addnew .nm{align-self:center;margin:0 8px!important;font-size:13px!important;-webkit-line-clamp:1!important}
+/* बिल-टाइप (ग्राहक/उधार/संस्था) पट्टी पतली — पहली टाइल ऊपर आए */
+html body #p-bill .modes{padding:2px!important;border-radius:11px}
+html body #p-bill .modes>button{padding:4px 8px!important;min-height:34px;font-size:13px}
 `;
 function addCss(){if($("#spl-css"))return;const st=document.createElement("style");st.id="spl-css";st.textContent=css;document.head.appendChild(st)}
 
