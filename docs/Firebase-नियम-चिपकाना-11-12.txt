@@ -1,7 +1,7 @@
 ❌ पुरानी — मत चिपकाओ, Firebase-नियम-नए.txt देखें
 ❌ OLD — DO NOT PASTE. Use docs/Firebase-नियम-नए.txt (12-12-2026)
 
-🔥 भैरव — Firebase नियम चिपकाने के 3 आसान कदम (11-12-2026)
+🔥 177 MH — Firebase नियम चिपकाने के 3 आसान कदम (11-12-2026)
 =====================================================
 
 विक्रम जी, यह काम आपको ख़ुद करना है (फ़ोन चार्ज करके, नेट चालू रखकर)।
@@ -17,7 +17,7 @@
 
 -----------------------------------------------------
 कदम 1: फ़ोन के Chrome में खोलें:  https://console.firebase.google.com
-        अपने Google खाते से अंदर जाएँ और प्रोजेक्ट  "bhairav-canteen"  चुनें।
+        अपने Google खाते से अंदर जाएँ और प्रोजेक्ट  "mh177-canteen"  चुनें।
 
 कदम 2: बाईं सूची में  Build → Firestore Database  → ऊपर  "Rules"  टैब।
         वहाँ जो लिखा है, सब चुनकर मिटा दें।
@@ -33,7 +33,7 @@
 
 ===== यहाँ से =====
 rules_version = '2';
-// भैरव कैंटीन — सर्वर के पक्के नियम
+// 177 MH वेट कैंटीन — सर्वर के पक्के नियम
 // • रेट, सब्ज़ी, सेटिंग, कर्मचारी: सिर्फ़ मालिक (विक्रम जी) बदल सकते हैं
 // • बिल, उधार, स्टॉक का इतिहास: कर्मचारी सिर्फ़ नया जोड़ सकते हैं — मिटा या बदल नहीं सकते
 // • कोई भी बिल कभी नहीं मिटता (रद्द होने पर भी निशान रहता है)
@@ -76,7 +76,7 @@ service cloud.firestore {
       allow create: if isOwner() || (active() && request.resource.data.pending == true && request.resource.data.addedBy == request.auth.uid);
       // कर्मचारी किसी भी सामान का बिक्री भाव बदल सकते हैं — किसने, कब, पुराना भाव सब दर्ज, मालिक की रिपोर्ट में
       allow update: if isOwner() || (active() && onlyKeys(['sale', 'rateTs', 'rateBy', 'rateByName', 'ratePrev', 'uts']) && request.resource.data.rateBy == request.auth.uid)
-        // भैरव: रैक-वार गिनती में कर्मचारी सिर्फ़ रैक लिख सकते हैं
+        // 177 MH: रैक-वार गिनती में कर्मचारी सिर्फ़ रैक लिख सकते हैं
         || (active() && onlyKeys(['rack', 'uts']))
         // 🛠️ 02-12 सुधार: साथी MRP/खरीद भाव/हिंदी नाम/रैक/फोटो ठीक कर सकें — हर बदलाव पर अपना नाम (fixBy = खुद), मालिक की रिपोर्ट में
         || (active() && onlyKeys(['mrp', 'cost', 'hi', 'rack', 'photo', 'photoBad', 'photoOk', 'photoSrc', 'fixTs', 'fixBy', 'fixByName', 'uts']) && request.resource.data.fixBy == request.auth.uid);
@@ -117,7 +117,7 @@ service cloud.firestore {
     match /customers/{id} { allow read, create, update: if active(); allow delete: if false; }
     // हर ग्राहक की पूरी खरीद का इतिहास — कभी नहीं मिटता
     match /customers/{id}/hist/{h} { allow read, create, update: if active(); allow delete: if false; }
-    // 📦 07-12-2026 चालान (भैरव → भैरव): भेजे/आए चालान सिर्फ़ मालिक; सार्वजनिक हिस्सा pub/tr_* / pub/trin_* (ऊपर pub नियम)
+    // 📦 07-12-2026 चालान (177 MH → भैरव): भेजे/आए चालान सिर्फ़ मालिक; सार्वजनिक हिस्सा pub/tr_* / pub/trin_* (ऊपर pub नियम)
     match /transfers/{id}   { allow read, create, update: if isOwner(); allow delete: if false; }
     match /transfersIn/{id} { allow read, create: if isOwner(); allow update, delete: if false; }
     match /pstock/{id}    { allow read, create, update: if active(); allow delete: if false; }

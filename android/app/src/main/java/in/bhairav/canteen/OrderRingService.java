@@ -183,6 +183,103 @@ public class OrderRingService extends Service {
         return "";
     }
 
+    /** नोट में "🔁RS<रसोई का ऑर्डर id>" हो तो वह id, नहीं तो "" */
+    static String rsOf(String note) {
+        int i = note == null ? -1 : note.indexOf("🔁RS");
+        if (i < 0) return "";
+        StringBuilder b = new StringBuilder();
+        for (int k = i + "🔁RS".length(); k < note.length() && b.length() < 40; k++) {
+            char ch = note.charAt(k);
+            if (Character.isLetterOrDigit(ch) && ch < 128) b.append(ch); else break;
+        }
+        return b.toString();
+    }
+
+    /** 🍛→🛒 12-12 दोपहर: 177 के ऑर्डर के नोट में "🍛RK<रसोई-नकल id>" — स्वरूप जी (रसोई ऐप) के पास गई नकल; नहीं तो "" */
+    static String rkOf(String note) {
+        int i = note == null ? -1 : note.indexOf("🍛RK");
+        if (i < 0) return "";
+        StringBuilder b = new StringBuilder();
+        for (int k = i + "🍛RK".length(); k < note.length() && b.length() < 40; k++) {
+            char ch = note.charAt(k);
+            if (Character.isLetterOrDigit(ch) && ch < 128) b.append(ch); else break;
+        }
+        return b.toString();
+    }
+
+    private final Set<String> rkDone = new HashSet<>();
+    private final java.util.Map<String, Long> rkAt = new java.util.HashMap<>();
+    private final java.util.Map<String, Boolean> rkNew = new java.util.HashMap<>();
+
+    /** रसोई-नकल अब भी "new"? (स्वरूप जी ने स्वीकार नहीं किया) — हर नकल 30 सेकंड में एक बार। सिर्फ़ पढ़ना; 177 का ऑर्डर नहीं बदलता।
+        नकल न मिले (404 — बनी ही नहीं) या नेट न हो = "new" मानो, ताकि 177 के फ़ोन बजें (चूकने से बेहतर)। */
+    private boolean rkStillNew(SharedPreferences p, String rkId) {
+        if (rkDone.contains(rkId)) return false;
+        long t = System.currentTimeMillis();
+        Long at = rkAt.get(rkId);
+        if (at != null && t - at < 30000L && rkNew.containsKey(rkId)) return rkNew.get(rkId);
+        rkAt.put(rkId, t);
+        String rp = p.getString("rsPid", ""), rk = p.getString("rsKey", "");
+        if (rp.length() == 0 || rk.length() == 0) return true;
+        boolean isNew = true;
+        try {
+            java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://firestore.googleapis.com/v1/projects/" + rp
+                    + "/databases/(default)/documents/orders/" + java.net.URLEncoder.encode(rkId, "UTF-8") + "?key=" + java.net.URLEncoder.encode(rk, "UTF-8")).openConnection();
+            h.setConnectTimeout(12000);
+            h.setReadTimeout(15000);
+            if (h.getResponseCode() < 400) {
+                JSONObject j = new JSONObject(Fs.readAll(h.getInputStream()));
+                JSONObject f = j.optJSONObject("fields");
+                isNew = f == null || "new".equals(sv(f, "status")) || sv(f, "status").length() == 0;
+            }
+        } catch (Exception ignore) { }
+        rkNew.put(rkId, isNew);
+        if (!isNew) { rkDone.add(rkId); if (rkDone.size() > 300) rkDone.clear(); }
+        return isNew;
+    }
+
+    private final Set<String> rsDone = new HashSet<>();
+    private final java.util.Map<String, Long> rsAt = new java.util.HashMap<>();
+    private final java.util.Map<String, Boolean> rsNew = new java.util.HashMap<>();
+
+    /** रसोई के Firebase में असली ऑर्डर अब भी "new"? (बिना लॉगिन — रसोई के नियम में orders get सबको खुला) — हर ऑर्डर 45 सेकंड में एक बार।
+        नहीं रहा तो 177 की नकल को "rs" कर दो (सूची से हटे, किसी फ़ोन पर न बजे)। नेट न हो तो बजने दो (चूकने से बेहतर)। */
+    private boolean rsStillNew(SharedPreferences p, String myId, String rsId) {
+        if (rsDone.contains(rsId)) return false;
+        long t = System.currentTimeMillis();
+        Long at = rsAt.get(rsId);
+        if (at != null && t - at < 45000L && rsNew.containsKey(rsId)) return rsNew.get(rsId);
+        rsAt.put(rsId, t);
+        String rp = p.getString("rsPid", ""), rk = p.getString("rsKey", "");
+        if (rp.length() == 0 || rk.length() == 0) return true;
+        boolean isNew = true;
+        try {
+            java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://firestore.googleapis.com/v1/projects/" + rp
+                    + "/databases/(default)/documents/orders/" + java.net.URLEncoder.encode(rsId, "UTF-8") + "?key=" + java.net.URLEncoder.encode(rk, "UTF-8")).openConnection();
+            h.setConnectTimeout(12000);
+            h.setReadTimeout(15000);
+            int code = h.getResponseCode();
+            if (code == 404) isNew = false;
+            else if (code < 400) {
+                JSONObject j = new JSONObject(Fs.readAll(h.getInputStream()));
+                JSONObject f = j.optJSONObject("fields");
+                isNew = f == null || "new".equals(sv(f, "status")) || sv(f, "status").length() == 0;
+            }
+        } catch (Exception ignore) { }
+        rsNew.put(rsId, isNew);
+        if (!isNew) {
+            rsDone.add(rsId);
+            if (rsDone.size() > 300) rsDone.clear();
+            try {
+                JSONObject fl = new JSONObject().put("status", Fs.str("rs")).put("rsSt", Fs.str("app")).put("dts", Fs.intv(t));
+                JSONObject w = new JSONObject().put("update", new JSONObject().put("name", Fs.docPath(this, "orders/" + myId)).put("fields", fl))
+                        .put("updateMask", new JSONObject().put("fieldPaths", new JSONArray().put("status").put("rsSt").put("dts")));
+                Fs.commit(this, new JSONArray().put(w));
+            } catch (Exception ignore) { }
+        }
+        return isNew;
+    }
+
     private void poll() throws Exception {
         SharedPreferences p = prefs(this);
         String pid = p.getString("pid", "");
@@ -203,6 +300,28 @@ public class OrderRingService extends Service {
             if ("signup".equals(sv(f, "src"))) continue; // नया खाता — ऑर्डर नहीं
             String name = d.optString("name", "");
             String id = name.substring(name.lastIndexOf('/') + 1);
+            // 📶 12-12 (विक्रम जी): घंटी की सीढ़ी — ऑर्डर की उम्र (ts) इस फ़ोन की बारी (wait) से कम हो तो अभी नहीं।
+            // 🍛 रसोई-नकल (नोट में "🔁RS<id>"): असली ऑर्डर रसोई ऐप में — सिर्फ़ rs वाले फ़ोन पर, 1 मिनट बाद, और तभी जब रसोई में अब भी "new" हो
+            long age = -1;
+            try { String tv = sv(f, "ts"); if (tv.length() > 0) age = System.currentTimeMillis() - (long) Double.parseDouble(tv); } catch (Exception ignore) { }
+            String rsId = rsOf(sv(f, "note"));
+            if (rsId.length() > 0) {
+                if (!p.getBoolean("rs", false)) continue;
+                if (age >= 0 && (age < 60000L || age > 3 * 3600000L)) continue;
+                if (!rsStillNew(p, id, rsId)) continue;
+            } else {
+                // 🍛→🛒 12-12 दोपहर: स्वरूप जी (रसोई ऐप) पहले — नकल गई हो तो पूरी बारी (कैंटीन 1 मि, मालिक 2 मि) और तभी जब नकल अब भी "new";
+                // नकल नहीं गई (रात / नेट) तो सीढ़ी 1 मिनट आगे (कैंटीन तुरंत, मालिक 1 मि)
+                int wait = p.getInt("wait", 0);
+                String rkId = rkOf(sv(f, "note"));
+                if (rkId.length() > 0) {
+                    if (wait > 0 && age >= 0 && age < wait * 1000L) continue;
+                    if (!rkStillNew(p, rkId)) continue;
+                } else {
+                    int w2 = Math.max(0, wait - 60);
+                    if (w2 > 0 && age >= 0 && age < w2 * 1000L) continue;
+                }
+            }
             int items = 0;
             JSONObject it = f.optJSONObject("items");
             if (it != null && it.optJSONObject("arrayValue") != null) {

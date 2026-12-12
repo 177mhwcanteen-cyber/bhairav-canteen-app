@@ -21,7 +21,7 @@ SON.inStock=it=>{const q=id=>+(S.pstock&&S.pstock[id]&&S.pstock[id].qty)||0;
   if(!it.track&&it.packOf&&+it.perPack>0){const pa=typeof item==="function"?item(it.packOf):null;if(pa&&pa.track)return q(pa.id)>=+it.perPack||q(it.id)>0?1:0}/* पैकेट की अपनी गिनती हो तब भी "स्टॉक में" */
   return !it.track?1:(q(it.id)>0?1:0)};
 SON.list=function(){const top=S.top7||{};
-  return S.items.filter(i=>i.active!==false&&!i.virtual&&!i.pending&&!i.noOnline&&num(i.sale)>0&&i.id!=="xyz"&&!(typeof isTob==="function"&&isTob(i))&&!i.secret&&i.sub!=="tob")
+  return S.items.filter(i=>i.active!==false&&!i.virtual&&!i.pending&&!i.noOnline&&num(i.sale)>0&&i.id!=="xyz"&&!/^xyz\b/i.test(String(i.name||i.short||"").trim())/* 12-12 शाम (विक्रम जी): XYZ वाला कोई भी सामान ग्राहक-पेज पर नहीं */&&!(typeof isTob==="function"&&isTob(i))&&!i.secret&&i.sub!=="tob")
     .map(i=>{const ps=SE.photoSrc(i);const o={id:i.id,n:SE.capNm(i.short||i.name),u:i.unit||"pc",s:num(i.sale),c:i.cat||"",k:SON.inStock(i)};
       if(num(i.mrp)>num(i.sale))o.m=num(i.mrp);if(i.hi)o.hi=String(i.hi).slice(0,40);const en=window.SN&&SN.en?SN.en(i):"";if(en)o.e=en;if(i.sub)o.sb=i.sub;
       if(ps&&!/^data:/.test(ps))o.p=ps;if(i.emoji)o.em=i.emoji;if(num(i.hue))o.h=num(i.hue);if(i.size)o.sz=String(i.size).slice(0,16);if(top[i.id])o.t=Math.round(top[i.id]);return o})};
@@ -61,14 +61,26 @@ if(window.SX)SX.pubRates=SON.publish;
 /* ================= 📥 ऑर्डर ================= */
 const ACTIVE=["new","billing","acc","pack","out"];
 SON.parse=function(o){const n=String(o.note||"");if(!n.includes("¦"))return {note:n};const [meta,rest]=n.split("¦");const p=meta.split("|");const r={note:rest||""};
-  p.forEach(x=>{if(x==="🛵")r.mode="d";else if(x==="🏪")r.mode="p";else if(x==="💵")r.pay="नकद";else if(x==="📱")r.pay="UPI";else if(x.startsWith("⏰"))r.when=x.slice(1).trim();else if(x.startsWith("📍"))r.ll=x.slice(2);else if(x.startsWith("☎️"))r.alt=x.slice(2).replace(/\D/g,"");else if(x.startsWith("₹"))r.total=num(x.slice(1));else if(x.startsWith("🎟")){const m=x.slice(2).split("-₹");r.cpn=m[0];r.cpnOff=num(m[1])}else if(x.startsWith("🏬"))r.store=x.slice(2).trim();else if(x.startsWith("🧺"))r.grp=x.slice(2).trim()});return r};
+  p.forEach(x=>{if(x==="🛵")r.mode="d";else if(x==="🏪")r.mode="p";else if(x==="💵")r.pay="नकद";else if(x==="📱")r.pay="UPI";else if(x.startsWith("⏰"))r.when=x.slice(1).trim();else if(x.startsWith("📍"))r.ll=x.slice(2);else if(x.startsWith("☎️"))r.alt=x.slice(2).replace(/\D/g,"");else if(x.startsWith("₹"))r.total=num(x.slice(1));else if(x.startsWith("🎟")){const m=x.slice(2).split("-₹");r.cpn=m[0];r.cpnOff=num(m[1])}else if(x.startsWith("🏬"))r.store=x.slice(2).trim();else if(x.startsWith("🧺"))r.grp=x.slice(2).trim();else if(x.startsWith("🔁RS"))r.rs=x.replace(/^🔁RS/,"").replace(/[^A-Za-z0-9]/g,"");else if(x.startsWith("🍛RK"))r.rk=x.replace(/^🍛RK/,"").replace(/[^A-Za-z0-9]/g,"")});return r};
+/* 🔁 12-12 (विक्रम जी): रसोई के ऑर्डर की नकल 177 में ("🔁RS<रसोई id>") — असली ऑर्डर रसोई ऐप में; 1 मिनट तक वहाँ कोई न उठाए तो 177 कैंटीन फ़ोन पर घंटी */
+SON.isRS=o=>!!SON.parse(o).rs;
+/* 🍛→🛒 12-12 दोपहर: 177 के ऑर्डर की नकल स्वरूप जी के रसोई ऐप में ("🍛RK<नकल id>")। यहाँ सिर्फ़ पढ़ते हैं — नकल रसोई में अब भी "new"?
+   SON.rkSt[177 id] = new / x177 (स्वरूप जी ने स्वीकार किया) … — घंटी (SRG.due) और कार्ड पर निशान इसी से। 177 का ऑर्डर कभी नहीं बदलता। */
+SON.isRK=o=>!!SON.parse(o).rk;SON.rkSt={};SON._rkAt={};
+SON.rkSync=async function(){const rc=((window.SE_CONFIG||{}).stores||{}).rasoi||{};if(!rc.pid||!rc.key)return;
+  for(const o of (SX.orders||[]).filter(o=>o.status==="new"&&SON.isRK(o))){if(SON.rkSt[o.id]&&SON.rkSt[o.id]!=="new")continue;if(Date.now()-(SON._rkAt[o.id]||0)<20000)continue;SON._rkAt[o.id]=Date.now();
+    try{const r=await fetch("https://firestore.googleapis.com/v1/projects/"+rc.pid+"/databases/(default)/documents/orders/"+encodeURIComponent(SON.parse(o).rk)+"?key="+rc.key,{cache:"no-store"});
+      if(r.ok){const j=await r.json(),st=((j.fields||{}).status||{}).stringValue||"new",by=((j.fields||{}).aby||{}).stringValue||"";SON.rkSt[o.id]=st;if(by)SON.rkBy=Object.assign(SON.rkBy||{},{[o.id]:by})}}catch(e){}}
+  try{if(SX.orderPill)SX.orderPill()}catch(e){}};
 /* 🛍️ तीन दुकानें एक पेज पर (11-11-2026): 🛒 भैरव (यही) · 🥬 सब्ज़ी एक्सप्रेस · 🍛 मारवाड़ रसोई — हर दुकान का अलग ऑर्डर/बिल */
-SON.STORES={mh:{i:"🛒",n:"भैरव कैंटीन"},sabji:{i:"🥬",n:"सब्ज़ी एक्सप्रेस",ph:"6367183480"},rasoi:{i:"🍛",n:"मारवाड़ रसोई",ph:"8696283600"}};
+SON.STORES={mh:{i:"🛒",n:"भैरव कैंटीन"},sabji:{i:"🥬",n:"सब्ज़ी एक्सप्रेस",ph:"6367183480"},rasoi:{i:"🍛",n:"मारवाड़ रसोई",ph:"8696283600",mgr:"9166753417",mgrN:"स्वरूप जी"}};
 SON.storeOf=o=>{const s=String(o.src||"");return s.startsWith("web2:")?s.slice(5):(SON.parse(o).store||"mh")};
 SON.storePh=k=>{const c=((SON.cfg().stores||{})[k])||{};return String(c.ph||(SON.STORES[k]||{}).ph||"").replace(/\D/g,"").slice(-10)};
 SON.storeText=function(o){const p=SON.parse(o),k=SON.storeOf(o),st=SON.STORES[k]||{n:k};const items=(o.items||[]).map((x,i)=>`${i+1}. ${SE.capNm(x.n)} — *${fq(num(x.q),x.u||"pc")}*${num(x.s)?" × ₹"+num(x.s):""}`).join("\n");
   const est=p.total||(o.items||[]).reduce((a,x)=>a+num(x.q)*num(x.s),0);
   return `🛵 *नया ऑर्डर — ${st.n}*\n👤 ${o.name||"ग्राहक"} · 📞 ${o.phone||""}${p.alt?" / "+p.alt:""}\n${p.mode==="p"?"🏪 दुकान से लेंगे":"📍 "+(o.addr||"")}${p.ll?"\n🗺️ https://maps.google.com/?q="+p.ll:""}\n⏰ ${p.when||"अभी"} · ${p.pay==="UPI"?"📱 UPI":"💵 नकद"}\n\n${items}\n\n💰 लगभग ₹${Math.round(est)}${p.note?"\n📝 "+p.note:""}\n— भैरव कैंटीन ऑनलाइन (${new Date(num(o.ts)||Date.now()).toLocaleTimeString("hi-IN",{hour:"numeric",minute:"2-digit"})})`};
+/* 📲 12-12: ग्रुप में भेजें — WhatsApp खुले, ग्रुप खुद चुनें (भैरव ग्रुप / सब्ज़ी एक्सप्रेस ग्रुप) */
+SON.groupText=o=>SON.storeText(o)+(SON.isRS(o)?"\n⚠️ रसोई ऐप में 1 मिनट से किसी ने नहीं उठाया":"");
 SON.billText=function(o){const p=SON.parse(o),k=SON.storeOf(o),st=SON.STORES[k]||{n:k};const L=(o.items||[]).map(x=>`${SE.capNm(x.n)} ${fq(num(x.q),x.u||"pc")} = ₹${Math.round(num(x.q)*num(x.s)*100)/100}`).join("\n");
   const sub=(o.items||[]).reduce((a,x)=>a+num(x.q)*num(x.s),0),tot=p.total||sub;
   return `🧾 *${st.n}* — बिल\n${o.name||""} जी\n\n${L}\n\nसामान ₹${Math.round(sub*100)/100}${tot>sub+0.5?"\nडिलीवरी ₹"+Math.round(tot-sub):""}\n*कुल ₹${Math.round(tot)}*\n🙏 धन्यवाद — भैरव कैंटीन ऑनलाइन`};
@@ -78,9 +90,15 @@ SON.watch=function(){if(S.demo||!S.db||SON._un)return;
   try{SON._un=S.db.collection("orders").where("status","in",ACTIVE).onSnapshot(s=>{const all=s.docs.map(d=>({id:d.id,...d.data()}));
     /* 👤 नया खाता / नंबर बदला — ऑर्डर नहीं: अलार्म नहीं, सूचना + "acct" */
     all.filter(o=>o.src==="signup"&&o.status==="new").forEach(o=>{SON.seenAcct(o);S.db.collection("orders").doc(o.id).update({status:"acct",seenTs:Date.now()}).catch(()=>{})});
-    SX.orders=all.filter(o=>o.src!=="signup").sort((a,b)=>num(b.ts)-num(a.ts));SX.orderPill();
+    SX.orders=all.filter(o=>o.src!=="signup").sort((a,b)=>num(b.ts)-num(a.ts));SX.orderPill();SON.rsSync();SON.rkSync();if(!SON._rkT)SON._rkT=setInterval(()=>{if(!document.hidden)SON.rkSync()},20000);
     if($("#sheet .son-sheet"))SON.sheet()},()=>{});
     SON._ua=S.db.collection("orders").where("src","==","signup").onSnapshot(s=>{SON.accts=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>num(b.ts)-num(a.ts)).slice(0,200)},()=>{})}catch(e){}};
+/* 🔁 रसोई-नकल: रसोई ऐप में ऑर्डर उठ गया (status "new" नहीं रहा) या 3 घंटे पुराना → 177 की नकल "rs" (सूची से हटे, घंटी चुप) */
+SON._rsAt={};SON.rsSync=async function(){if(S.demo||!S.db)return;const rc=((window.SE_CONFIG||{}).stores||{}).rasoi||{};
+  for(const o of (SX.orders||[]).filter(o=>o.status==="new"&&SON.isRS(o))){const id=SON.parse(o).rs;if(Date.now()-(SON._rsAt[o.id]||0)<30000)continue;SON._rsAt[o.id]=Date.now();
+    let st="new";try{if(Date.now()-num(o.ts)>3*3600000)st="old";else if(rc.pid&&rc.key){const r=await fetch("https://firestore.googleapis.com/v1/projects/"+rc.pid+"/databases/(default)/documents/orders/"+encodeURIComponent(id)+"?key="+rc.key);
+      if(r.status===404)st="gone";else if(r.ok){const j=await r.json();st=((j.fields||{}).status||{}).stringValue||"new";SON._rsBy=Object.assign(SON._rsBy||{},{[o.id]:((j.fields||{}).aby||{}).stringValue||""})}}}catch(e){}
+    if(st!=="new")S.db.collection("orders").doc(o.id).update({status:"rs",rsSt:st,dts:Date.now(),...((SON._rsBy||{})[o.id]?{rsBy:String(SON._rsBy[o.id]).slice(0,30)}:{})}).catch(()=>{})}};
 SON.old=o=>{const m=String(o.note||"").match(/old:(\d{10})/);return m?m[1]:""};
 SON.seenAcct=function(o){const k="son_seen_"+o.id;if(LSx.get(k))return;LSx.set(k,"1");const old=SON.old(o);
   try{beep(true)}catch(e){}toast(old?`📱 ${o.name||"ग्राहक"} ने नंबर बदला: ${old} → ${o.phone}`:`👤 नया ऑनलाइन खाता: ${o.name||""} · ${o.phone}`)};
@@ -107,17 +125,20 @@ if(window.SX)SX.orderSet=(id,status,extra)=>SON.step(id,status,extra);
 const ago=ts=>{const m=Math.floor((Date.now()-num(ts))/60000);return m<1?"अभी":m<60?m+" मि पहले":Math.floor(m/60)+" घं पहले"};
 SON.sheet=function(){if(window.SRG)SRG.silence();const L=SX.orders||[];const link=SON.link();
   const card=o=>{const p=SON.parse(o),st=o.status||"new",[ic,tx]=ST[st]||["",st],old=st==="new"&&Date.now()-num(o.ts)>3*60000;
-    const items=(window.SRK?SRK.sortItems(o.items||[]):(o.items||[])).map(x=>{const r=window.SRK?SRK.norm((item(x.id)||{}).rack):"";return `${r?`<i class="son-rk">📍${esc(r)}</i> `:""}${esc(SE.capNm(x.n))} <b>${fq(num(x.q),x.u||"pc")}</b>`}).join(" · ");/* 📍 रैक के क्रम में — एक चक्कर में पूरा ऑर्डर */
+    const items=(window.SRK?SRK.sortItems(o.items||[]):(o.items||[])).map(x=>{const r=window.SRK?SRK.norm((item(x.id)||{}).rack):"",ff=(item(x.id)||{}).cat==="fast";/* 🍕 12-12: फास्ट फूड = डोसा पॉइंट पर बनाना */return `${r?`<i class="son-rk">📍${esc(r)}</i> `:""}${ff?"🍕 ":""}${esc(SE.capNm(x.n))} <b>${fq(num(x.q),x.u||"pc")}</b>`}).join(" · ");/* 📍 रैक के क्रम में — एक चक्कर में पूरा ऑर्डर */
     const est=p.total||(o.items||[]).reduce((a,x)=>a+num(x.q)*num(x.s),0);const eta=o.etaTs?new Date(o.etaTs).toLocaleTimeString("hi-IN",{hour:"numeric",minute:"2-digit"}):"";
     const sk=SON.storeOf(o),so=SON.STORES[sk]||{i:"🏬",n:sk},sph=sk!=="mh"?SON.storePh(sk):"",gp=p.grp?String(p.grp).split("/"):null;
     return `<div class="card2 son-o ${st}${old?" late":""} son-s-${esc(sk)}"><div class="son-sb"><span>${so.i} ${esc(so.n)}</span>${gp?`<i>🧺 एक ही ग्राहक के ${esc(gp[1]||"")} ऑर्डर</i>`:""}</div><div class="son-h"><span class="son-st">${ic} ${tx}</span><b>${esc(o.name||"ग्राहक")}</b><small>${ago(o.ts)}${eta?" · ⏱️ "+eta:""}</small></div>
     <div class="son-m">${p.mode==="p"?"🏪 दुकान से लेंगे":"🛵 घर पहुँचाना"} · ${p.pay?(p.pay==="UPI"?"📱 UPI":"💵 नकद"):""} · ⏰ ${esc(p.when||"अभी")} · <b>≈ ${rs(Math.round(est))}</b>${p.cpn?` · <b style="color:var(--chili)">🎟️ कूपन ${esc(p.cpn)} −${rs(p.cpnOff)} (बिल में छूट दें)</b>`:""}</div>
     ${o.addr&&p.mode!=="p"?`<div class="son-a">📍 ${esc(o.addr)}${p.ll?` · <a href="https://www.google.com/maps/search/?api=1&query=${esc(p.ll)}" target="_blank" rel="noopener">नक्शा ↗</a>`:""}</div>`:""}
     <div class="son-i">${items}</div>${p.note?`<div class="son-a">📝 ${esc(p.note)}</div>`:""}${p.alt?`<div class="son-a">☎️ कॉल के लिए: <a href="tel:+91${esc(p.alt)}">${esc(p.alt)}</a></div>`:""}${o.rider?`<div class="son-a">🛵 ${esc(o.rider)}</div>`:""}
-    <div class="son-b">${st==="new"?`<span class="son-l">स्वीकार:</span>${[15,30,45].map(m=>`<button data-sona="${esc(o.id)}" data-mins="${m}">✓ ${m} मि</button>`).join("")}`
+    ${SON.isRS(o)?`<div class="son-a son-rs" style="background:#fff7ed;border-left:4px solid #d97706;border-radius:8px;padding:6px 8px">🍛 <b>यह ऑर्डर रसोई ऐप में है</b> — वहाँ 1 मिनट में किसी ने नहीं उठाया। ${esc(so.mgrN||"मैनेजर")} को कॉल करें या रसोई को भेजें, फिर "✓ रसोई को बता दिया" दबाएँ।</div>`:""}
+    ${SON.isRK(o)&&st==="new"?(SON.rkSt[o.id]&&SON.rkSt[o.id]!=="new"?`<div class="son-a son-rkx" style="background:#f0fdf4;border-left:4px solid #16a34a;border-radius:8px;padding:6px 8px">✅ <b>${esc((SON.rkBy||{})[o.id]||"स्वरूप जी")}</b> ने रसोई ऐप में स्वीकार किया — अब सामान तैयार करें</div>`:`<div class="son-a son-rkx" style="background:#fffbeb;border-left:4px solid #d97706;border-radius:8px;padding:6px 8px">🍛 स्वरूप जी के रसोई ऐप में भी बज रहा है</div>`):""}
+    <div class="son-b">${SON.isRS(o)?`${so.mgr?`<a class="g" href="tel:+91${esc(so.mgr)}">📞 ${esc(so.mgrN||"मैनेजर")}</a>`:""}<button data-sonrs="${esc(o.id)}">✓ रसोई को बता दिया</button>`:st==="new"?`<span class="son-l">स्वीकार:</span>${[15,30,45].map(m=>`<button data-sona="${esc(o.id)}" data-mins="${m}">✓ ${m} मि</button>`).join("")}`
       :st==="acc"||st==="billing"?`<button data-sonst="pack" data-id="${esc(o.id)}">📦 पैक हो गया</button>`
       :st==="pack"?(p.mode==="p"?`<button data-sonst="done" data-id="${esc(o.id)}">✅ ग्राहक ले गया</button>`:`<button data-sonout="${esc(o.id)}">🛵 भेज दिया</button>`)
       :st==="out"?`<button data-sonst="done" data-id="${esc(o.id)}">✅ पहुँच गया</button>`:""}
+      <a class="g" target="_blank" rel="noopener" href="${wa(SON.groupText(o),"")}">📲 ग्रुप में भेजें</a>
       ${sk!=="mh"?`<a class="g" target="_blank" rel="noopener" href="${wa(SON.storeText(o),sph)}">📲 ${esc(so.n.split(" ")[0])} को भेजें</a><a class="g" target="_blank" rel="noopener" href="${wa(SON.billText(o),o.phone)}">🧾 बिल</a>`:st!=="billing"?`<button class="g" data-sxobill="${esc(o.id)}">🧾 बिल</button>`:""}
       <a class="g" href="tel:+91${esc(o.phone||"")}">📞</a><a class="g" target="_blank" rel="noopener" href="${wa(`🙏 नमस्ते ${o.name||""} जी, भैरव कैंटीन — आपका ऑर्डर ${st==="new"?"मिल गया":"तैयार हो रहा"} है।${eta?" लगभग "+eta+" तक।":""}`,o.phone)}">💬</a>
       <button class="g r" data-sonx="${esc(o.id)}">✕</button></div></div>`};
@@ -125,10 +146,11 @@ SON.sheet=function(){if(window.SRG)SRG.silence();const L=SX.orders||[];const lin
   <div class="sh-head"><div><h3>📥 घर बैठे ऑर्डर (${L.length})</h3><span class="note">नया ऑर्डर तुरंत स्वीकार करें — ग्राहक अपने फोन पर देख रहा है</span></div><button class="x" data-close aria-label="बंद करें">✕</button></div>
   ${L.length?L.map(card).join(""):'<div class="empty">अभी कोई ऑर्डर नहीं 🙂</div>'}
   <details class="card2 son-acc"><summary><b>👤 ऑनलाइन खाते (${(SON.accts||[]).length})</b></summary>${SON.acctHTML(30)}</details>
-  <div class="son-ft"><button class="big ghost" data-srgopen>🔔 घंटी</button><button class="big ghost" data-sxolink>🔗 लिंक भेजें</button><button class="big ghost" data-sonqr>📲 QR कार्ड</button></div>
+  ${S.isOwner||S.demo?`<button class="big ghost" data-sonrep="1" style="width:100%;margin:6px 0 0">📒 ऑनलाइन ऑर्डर का पूरा हिसाब (किसने कब उठाया)</button>`:""}<div class="son-ft"><button class="big ghost" data-srgopen>🔔 घंटी</button><button class="big ghost" data-sxolink>🔗 लिंक भेजें</button><button class="big ghost" data-sonqr>📲 QR कार्ड</button></div>
   <p class="note" style="text-align:center;margin:6px 0 0">${esc(link)}</p></div></div>`};
 document.addEventListener("click",async e=>{const t=e.target;let b;
   if((b=t.closest("[data-sona]"))){b.disabled=true;const ok=await SON.step(b.dataset.sona,"acc",{mins:+b.dataset.mins});if(!ok)b.disabled=false;/* 23-11: नेट न हो तो बटन फिर दबे */SON.alarm();return}
+  if((b=t.closest("[data-sonrs]"))){b.disabled=true;try{await S.db.collection("orders").doc(b.dataset.sonrs).update({status:"rs",rsSt:"told",byName:biller()||"",dts:Date.now()});toast("✓ ठीक — रसोई को बता दिया")}catch(x){b.disabled=false;toast("नहीं हुआ — नेट देखें")}return}
   if((b=t.closest("[data-sonst]"))){b.disabled=true;const ok=await SON.step(b.dataset.id,b.dataset.sonst);if(!ok)b.disabled=false;return}
   if((b=t.closest("[data-sonout]"))){const r=prompt("कौन ले जा रहा है? (नाम)",LSx.get("son_rider")||String(biller()||"").split(/\s+/)[0]);if(r===null)return;LSx.set("son_rider",r.trim());await SON.step(b.dataset.sonout,"out",{rider:r.trim().slice(0,20)});return}
   if((b=t.closest("[data-sonx]"))){const r=prompt("रद्द क्यों? (ग्राहक को अंग्रेज़ी में दिखेगा)","Item out of stock");if(r===null)return;await SON.step(b.dataset.sonx,"cancel",{reason:r.slice(0,60),msg:r.slice(0,60)});return}
@@ -142,6 +164,7 @@ document.addEventListener("click",async e=>{const t=e.target;let b;
   if((b=t.closest("[data-somt]"))){SON._mt=b.dataset.somt;SON.menuSheet();return}
   if((b=t.closest("[data-somveg]"))){SON._mv=b.dataset.somveg;SON.menuSheet();return}
   if((b=t.closest("[data-sonon]"))){SON.save({[b.dataset.sonon]:!SON.cfg()[b.dataset.sonon]});try{renderSettings()}catch(x){}return}
+  if((b=t.closest("[data-sonrep]"))){SON.report(+b.dataset.sonrep||1);return}
   if(t.closest("[data-sonqr]")){SON.qrSheet();return}
   if((b=t.closest("[data-sonqrsh]"))){SON.qrShare(b.dataset.sonqrsh);return}
   if(t.closest("[data-sonpub]")){await SON.publish(true);toast("✓ ग्राहक-पेज पर आज के भाव और स्टॉक भेज दिए");return}
@@ -149,6 +172,40 @@ document.addEventListener("click",async e=>{const t=e.target;let b;
     try{if(!S.demo&&S.db)await S.db.collection("items").doc(it.id).update({noOnline:v})}catch(x){}b.setAttribute("aria-pressed",String(!v));toast(v?"🌐 ऑनलाइन से छिपाया":"🌐 ऑनलाइन दिखेगा");SON.publish(true)}});
 /* बिल सेव हुआ (SX.checkOrderDone) → पहुँचा/पूरा, बिल नंबर ग्राहक को */
 
+
+/* 📒 12-12 शाम (विक्रम जी): "मालिक को पता चलना चाहिए — कौन-से ऑर्डर आए, किसके पास गए, किसने कब क्या किया"।
+   सिर्फ़ मालिक। orders संग्रह से (ts ≥ शुरू) — हर ऑर्डर: दुकान, ग्राहक, रकम, घंटी किस-किस पर, किसने कितने मिनट में उठाया, भेजा/पहुँचा/रद्द।
+   🍛 रसोई का असली ऑर्डर रसोई ऐप में — यहाँ उसकी नकल ("🔁RS"): रसोई ऐप में उठा (rsSt acc/done, rsBy) या 177 फ़ोन से "रसोई को बता दिया" (told)। */
+const mny=n=>"₹"+Math.round(num(n)).toLocaleString("en-IN");
+SON.RING={rasoi:"स्वरूप जी (रसोई ऐप) → दिनेश जी न्यू → आप",mh:"दिनेश जी न्यू → आप",fast:"दिनेश जी न्यू → आप",sabji:"दिनेश जी न्यू → आप"};
+SON.repRow=function(o,now){now=now||Date.now();const p=SON.parse(o),k=SON.storeOf(o),so=SON.STORES[k]||{i:"🏬",n:k},isRs=SON.isRS(o),st=o.status||"new";
+  const mins=t=>t?Math.max(0,Math.round((num(t)-num(o.ts))/60000)):null,amt=Math.round(p.total||(o.items||[]).reduce((a,x)=>a+num(x.q)*num(x.s),0));
+  let who="",acc=null,res="",bad=false;
+  if(isRs){const r=o.rsSt||"";acc=st==="rs"?mins(o.dts):null;
+    who=st!=="rs"?"":r==="told"?"177 फ़ोन से रसोई को बताया"+(o.byName?" — "+o.byName:""):["acc","pack","out","done"].includes(r)?(o.rsBy||"स्वरूप जी")+" (रसोई ऐप)":r==="cancel"?"रसोई ऐप में रद्द":r==="old"?"3 घंटे तक नहीं उठा":r==="gone"?"रसोई ऐप में मिटा":"";
+    res=st==="new"?"⏳ अभी नहीं उठा":r==="done"?"✅ पहुँचा":r==="cancel"?"✕ रद्द":r==="told"?"📞 रसोई को बताया":"✓ रसोई ने उठाया";bad=st==="new"&&now-num(o.ts)>5*60000||r==="old"||r==="gone"}
+  else{acc=mins(o.accTs||(st!=="new"&&st!=="cancel"?o.dts:0));who=st==="new"?"":(o.byName||"");
+    res=st==="done"?"✅ पहुँचा"+(o.doneTs?" ("+mins(o.doneTs)+" मि)":""):st==="out"?"🛵 रास्ते में"+(o.rider?" · "+o.rider:""):st==="cancel"?"✕ रद्द"+(o.reason?" — "+o.reason:""):st==="pack"?"📦 पैक":st==="acc"||st==="billing"?"✓ स्वीकार":"⏳ अभी नहीं उठा";
+    bad=st==="new"&&now-num(o.ts)>5*60000||acc!=null&&acc>5}
+  return {id:o.id,ts:num(o.ts),k,shop:so.i+" "+so.n,name:o.name||"ग्राहक",ph:String(o.phone||"").slice(-10),amt,pay:p.pay||"",ring:SON.RING[k]||SON.RING.mh,who,acc,res,bad,st,bill:o.billNo||""}};
+SON.repData=function(L,now){const R=(L||[]).filter(o=>o&&o.src!=="signup"&&o.status!=="acct").map(o=>SON.repRow(o,now)).sort((a,b)=>b.ts-a.ts);
+  const by={};R.forEach(r=>{const b=by[r.k]=by[r.k]||{n:0,amt:0,cx:0};b.n++;if(r.st!=="cancel"&&!(r.st==="rs"&&/रद्द/.test(r.res)))b.amt+=r.amt;else b.cx++});
+  const A=R.filter(r=>r.acc!=null);return {rows:R,by,n:R.length,amt:Object.values(by).reduce((a,b)=>a+b.amt,0),avg:A.length?Math.round(A.reduce((a,r)=>a+r.acc,0)/A.length*10)/10:null,late:R.filter(r=>r.bad).length,open:R.filter(r=>r.st==="new").length}};
+SON.repHTML=function(D,days){const t=ts=>new Date(ts).toLocaleString("hi-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+  return `<div class="seg" style="margin:0 0 8px">${[[1,"आज"],[7,"7 दिन"],[30,"30 दिन"]].map(([d,l])=>`<button type="button" class="chip" data-sonrep="${d}" aria-pressed="${days===d}">${l}</button>`).join("")}</div>
+  <div class="son-k"><div><span>ऑर्डर</span><b>${D.n}</b></div><div><span>रकम</span><b>${mny(D.amt)}</b></div><div><span>उठाने में औसत</span><b>${D.avg==null?"—":D.avg+" मि"}</b></div><div><span>⚠ देर / छूटे</span><b style="color:${D.late?"var(--chili)":"inherit"}">${D.late}</b></div></div>
+  <div class="son-rb">${Object.entries(D.by).map(([k,b])=>`<span>${(SON.STORES[k]||{i:"🏬"}).i} ${esc((SON.STORES[k]||{n:k}).n)} · <b>${b.n}</b> · ${mny(b.amt)}${b.cx?` · ✕${b.cx}`:""}</span>`).join("")||""}</div>
+  ${D.rows.length?D.rows.map(r=>`<div class="card2 son-rr${r.bad?" bad":""}"><div class="son-h"><span>${esc(r.shop)}</span><b>${esc(r.name)}</b><small>${t(r.ts)} · ${mny(r.amt)}${r.pay?" · "+esc(r.pay):""}</small></div>
+    <div class="son-a">🔔 घंटी: ${esc(r.ring)}</div>
+    <div class="son-a">${r.who?`👤 <b>${esc(r.who)}</b>${r.acc!=null?` ने <b>${r.acc} मि</b> में उठाया`:""}`:r.st==="new"?"⚠ अभी तक किसी ने नहीं उठाया":"👤 —"} · ${esc(r.res)}${r.bill?` · 🧾 ${esc(r.bill)}`:""}</div></div>`).join(""):'<div class="empty">इस समय में कोई ऑनलाइन ऑर्डर नहीं</div>'}`};
+SON.report=async function(days){if(!S.isOwner&&!S.demo){toast("यह हिसाब सिर्फ़ मालिक के लिए");return}days=days||1;const from=days===1?new Date(new Date().setHours(0,0,0,0)).getTime():Date.now()-days*864e5;
+  const box=()=>$("#sheet .son-rep-b");
+  $("#sheet").innerHTML=`<div class="scrim" data-close><div class="sheet px son-sheet" role="dialog" aria-label="ऑनलाइन ऑर्डर का हिसाब"><div class="grab"></div>
+  <div class="sh-head"><div><h3>📒 ऑनलाइन ऑर्डर का हिसाब</h3><span class="note">कौन-सा ऑर्डर आया · घंटी किसके पास · किसने कितनी देर में उठाया</span></div><button class="x" data-close aria-label="बंद करें">✕</button></div>
+  <div class="son-rep-b"><div class="empty">⏳ ला रहे हैं…</div></div></div></div>`;
+  $("#sheet").onclick=e=>{if(e.target.matches("[data-close]")||e.target.closest(".x[data-close]"))closeSheet()};
+  let L=[];try{if(S.db&&!S.demo){const q=await S.db.collection("orders").where("ts",">=",from).get();L=q.docs.map(d=>({id:d.id,...d.data()}))}else L=(SX.orders||[]).filter(o=>num(o.ts)>=from)}catch(e){if(box())box().innerHTML=`<div class="empty">नहीं आया — नेट देखें (${esc(e.code||"")})</div>`;return}
+  if(box())box().innerHTML=SON.repHTML(SON.repData(L),days)};
 /* 🔔 जब तक कोई स्वीकार न करे — हर 45 सेकंड बीप (दुकान में शोर हो तब भी छूटे नहीं) */
 SON.alarm=function(){clearInterval(SON._al);SON._al=setInterval(()=>{const n=(SX.orders||[]).filter(o=>o.status==="new").length;if(!n){clearInterval(SON._al);SON._al=0;return}
   try{beep(true);setTimeout(()=>beep(true),300)}catch(e){}try{if(navigator.vibrate)navigator.vibrate([150,80,150])}catch(e){}},45000)};
@@ -228,16 +285,16 @@ SON.settingsHTML=function(){if(!S.isOwner&&!S.demo)return "";const c=SON.cfg(),L
   return `<div class="card2 son-set" id="sonSet"><h3>🛵 ऑनलाइन दुकान (घर बैठे ऑर्डर)</h3>
   <div class="son-k"><div><span>ग्राहक को दिख रहे</span><b>${c.stockOnly?L.length-out:L.length}</b></div><div><span>स्टॉक ख़त्म</span><b>${out}</b></div><div><span>🔒 तम्बाकू (कभी नहीं)</span><b>${tob}</b></div></div>
   <div class="seg son-sw">${sw("on","ऑनलाइन ऑर्डर चालू")}${sw("stockOnly","सिर्फ़ स्टॉक वाले सामान दिखाएँ")}${sw("del","🛵 घर पहुँचाना")}${sw("pick","🏪 दुकान से लेना")}</div>
-  <div class="son-f">${[["min","कम से कम ऑर्डर ₹"],["fee","डिलीवरी शुल्क ₹"],["freeAbove","इतने से ऊपर मुफ़्त ₹"],["eta","पहुँचने का समय (मि)"]].map(([k,t])=>`<label class="fld">${t}<input class="inp" inputmode="numeric" data-sonf="${k}" value="${num(c[k])||""}" placeholder="0"></label>`).join("")}
+  <div class="son-f">${[["eta","पहुँचने का समय (मि)"]].map(([k,t])=>`<label class="fld">${t}<input class="inp" inputmode="numeric" data-sonf="${k}" value="${num(c[k])||""}" placeholder="0"></label>`).join("")}
     <label class="fld">दुकान खुलती<input class="inp" type="time" data-sonf="open" value="${esc(c.open)}"></label><label class="fld">बंद होती<input class="inp" type="time" data-sonf="close" value="${esc(c.close)}"></label></div>
-  <label class="fld" style="margin:0 0 8px">🎉 ऑफ़र की पट्टी (ग्राहक-पेज पर सबसे ऊपर — खाली = बंद)<input class="inp" data-sonoffer maxlength="120" value="${esc(c.offer||"")}" placeholder="जैसे: आज मिठाई पर 10% छूट · Free delivery"></label>
+  <p class="note" style="margin:0 0 8px">🛵 ग्राहक-पेज पर हमेशा <b>फ़्री डिलीवरी</b>, <b>कोई न्यूनतम ऑर्डर नहीं</b>, और "खाकर भुगतान" का विकल्प (विक्रम जी 12-12) · प्रचार-पट्टी नहीं दिखती</p>
   <div class="son-f">${(k=>[["code","🎟️ कूपन कोड (खाली = बंद)","text"],["pct","छूट %","numeric"],["flat","या सीधी छूट ₹","numeric"],["min","कम से कम ऑर्डर ₹","numeric"]].map(([f,t,m])=>`<label class="fld">${t}<input class="inp" inputmode="${m}" data-soncp="${f}" maxlength="12" value="${esc(String((c.cpn||{})[f]||""))}" placeholder="${f==="code"?"जैसे WELCOME10":"0"}"></label>`).join(""))()}
     <button type="button" class="chip" data-soncpf aria-pressed="${!!(c.cpn||{}).first}">${(c.cpn||{}).first?"✅":"⬜"} सिर्फ़ पहले ऑर्डर पर</button></div>
   <div class="son-ln"><code>${esc(SON.link())}</code></div>
   <div class="row2" style="margin:0"><a class="big ghost" href="${esc(SON.link())}" target="_blank" rel="noopener">👀 ग्राहक-पेज देखें</a><button class="big ghost" data-sxolink>💬 WhatsApp पर भेजें</button></div>
   <div class="son-shops"><b>🛍️ एक पेज पर तीन दुकानें</b>${["sabji","rasoi"].map(k=>{const v=(c.stores||{})[k]||{},m=SON.STORES[k];return `<div class="son-shop"><button type="button" class="chip" data-sonstore="${k}" aria-pressed="${v.on!==false}">${v.on!==false?"✅":"⬜"} ${m.i} ${m.n}</button><input class="inp" inputmode="tel" maxlength="10" placeholder="ऑर्डर भेजने का WhatsApp नंबर" data-sonsph="${k}" value="${esc(String(v.ph||m.ph||""))}"></div>`}).join("")}
     <button class="big ghost" data-sonmenu style="width:100%;margin:6px 0 0">🌐 ऑनलाइन मेन्यू देखें (तीनों दुकानें)</button></div>
-  <button class="big ghost" data-srgopen style="width:100%;margin:0 0 6px">🔔 ऑर्डर की घंटी — ऐप बंद हो तब भी अलार्म</button>
+  <button class="big ghost" data-srgopen style="width:100%;margin:0 0 6px">🔔 ऑर्डर की घंटी — ऐप बंद हो तब भी अलार्म</button><button class="big ghost" data-sonrep="1" style="width:100%;margin:0 0 6px">📒 ऑनलाइन ऑर्डर का पूरा हिसाब — किसने कब उठाया</button>
   <div class="row2" style="margin:0"><button class="big" data-sonqr>📲 घर-घर का QR कार्ड</button><button class="big ghost" data-sxposter>🖼️ भाव-पोस्टर</button></div><div class="row2" style="margin:0"><button class="big ghost" data-sonpub>🔄 भाव/स्टॉक अभी भेजें</button></div>
   <details class="son-acc"><summary><b>👤 ऑनलाइन खाते (${(SON.accts||[]).length})</b> <span class="note">— किसने खाता बनाया / नंबर बदला</span></summary>${SON.acctHTML(50)}</details>
   <p class="note" style="margin:0">हर सामान को ऑनलाइन से छिपाने के लिए नीचे सामान की पंक्ति में 🌐 दबाएँ। सिगरेट-तम्बाकू अपने-आप कभी नहीं दिखते।</p></div>`};
@@ -266,7 +323,7 @@ const css=document.createElement("style");css.textContent=`
 .som-s{text-align:right;font-weight:900}.som-s s{display:block;font-weight:500;font-size:11px;color:var(--muted)}.som-s small{font-weight:500;font-size:11px;color:var(--muted)}.som-h{margin:10px 0 2px;font-size:15px}.som-h small{color:var(--muted)}
 .som-vd{display:inline-block;width:11px;height:11px;border:1.5px solid #15803d;border-radius:2px;margin-right:4px;position:relative;vertical-align:-1px}.som-vd::after{content:"";position:absolute;inset:2px;border-radius:50%;background:#15803d}.som-vd.nv{border-color:#92400e}.som-vd.nv::after{background:#92400e}
 .son-ft{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.son-set{display:grid;gap:10px}.son-k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.son-k div{background:var(--bg);border-radius:10px;padding:6px;display:grid}.son-k span{font-size:11px;color:var(--muted)}.son-k b{font-size:18px}
+.son-set{display:grid;gap:10px}.son-rb{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.son-rb span{background:var(--bg);border-radius:999px;padding:4px 10px;font-size:12px}.son-rr{margin:0 0 8px;padding:10px;display:grid;gap:4px}.son-rr.bad{border-left:4px solid var(--chili)}.son-rr .son-h{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}.son-rr .son-h small{color:var(--muted);flex-basis:100%}.son-rr .son-a{font-size:13px;line-height:1.4}.son-k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.son-k div{background:var(--bg);border-radius:10px;padding:6px;display:grid}.son-k span{font-size:11px;color:var(--muted)}.son-k b{font-size:18px}
 .son-sw{display:flex;flex-wrap:wrap;gap:6px;margin:0}.son-f{display:grid;grid-template-columns:1fr 1fr;gap:6px}.son-ln code{display:block;font-size:12px;word-break:break-all;background:var(--bg);padding:8px;border-radius:8px}`;document.head.appendChild(css);
 
 /* बदलाव पर अपने-आप दोबारा भेजो (हर 2 मिनट जाँच — सिर्फ़ बदला हो तब) */

@@ -25,7 +25,8 @@ def fsv(v):
     return {"nullValue": None}
 
 
-MH = {"items": [{"id": "a1", "n": "AMUL KOOL CAFE 200ML", "u": "pc", "s": 30, "c": "daily", "k": 1}, {"id": "a2", "n": "20-20 KAJU 250G", "u": "pc", "s": 320, "c": "kirana", "k": 1}],
+MH = {"items": [{"id": "a1", "n": "AMUL KOOL CAFE 200ML", "u": "pc", "s": 30, "c": "daily", "k": 1}, {"id": "a2", "n": "20-20 KAJU 250G", "u": "pc", "s": 320, "c": "kirana", "k": 1},
+                {"id": "ff-dosa-masala", "n": "MASALA DOSA", "u": "plate", "s": 70, "c": "fast", "k": 1}],
       "cfg": {"on": True, "stockOnly": True, "fee": 20, "freeAbove": 0, "eta": 30, "open": "00:00", "close": "23:59", "del": True, "pick": True, "phone": "9829000000"}, "phone": "9829000000"}
 SX = {"items": [{"id": "tamatar", "n": "टमाटर", "e": "Tomato", "u": "kg", "s": 30, "c": "sabzi", "p": "img/tamatar.jpg"}, {"id": "palak", "n": "पालक", "e": "Spinach", "u": "kg", "s": 40, "c": "patta"}, {"id": "seb", "n": "सेब", "e": "Apple", "u": "kg", "s": 160, "c": "fal"}]}
 
@@ -70,17 +71,26 @@ async def main():
         await c.add_init_script("window.__rsClock='17:30';if(!localStorage.getItem('mh_acc'))localStorage.setItem('mh_acc',JSON.stringify({nm:'Ramesh',ph:'9876543210'}));localStorage.setItem('mh_me',JSON.stringify({nm:'Ramesh',ph:'9876543210',ll:'25.7461,71.3926'}))")
         await c.goto("http://127.0.0.1:8793/order/"); await c.wait_for_timeout(1500)
 
-        # 1) पहले "क्या मँगाना है?" — तीन दुकानें
-        assert await c.locator(".chc").count() == 3, await c.inner_text("#m")
+        # 1) पहले "क्या मँगाना है?" — चार दुकानें (🍕 फास्ट फूड 12-12 से अलग, बनता 177 कैंटीन में)
+        assert await c.locator(".chc").count() == 4, await c.inner_text("#m")
         t = await c.inner_text("#m")
-        assert "Vegetables" in t and "Restaurant" in t and "Grocery" in t, t
+        assert "Vegetables" in t and "Restaurant" in t and "Grocery" in t and "Fast food" in t, t
         await c.screenshot(path=f"{SHOTS}/st1-chooser.png")
         # 2) 🥬 सब्ज़ी: सब्ज़ी एक्सप्रेस के भाव, फोटो उसकी साइट से
         await c.click('.chc[data-st="sabji"]'); await c.wait_for_timeout(300)
         t = await c.inner_text("#m")
         assert "TOMATO" in t and "SPINACH" in t and "APPLE" in t and "KOOL" not in t, t
         assert "sabji-express-app/img/tamatar.jpg" in await c.evaluate("document.querySelector('#m').innerHTML")
-        assert await c.locator('#stores [data-st]').count() == 3
+        assert await c.locator('#stores [data-st]').count() == 4
+        await c.click('#stores [data-st="fast"]'); await c.wait_for_timeout(300)
+        t = await c.inner_text("#m"); assert "MASALA DOSA" in t and "KOOL" not in t and "TOMATO" not in t, t
+        assert "Dosa" in await c.inner_text("#cats"), await c.inner_text("#cats")
+        await c.screenshot(path=f"{SHOTS}/st1b-fastfood.png")
+        # 🔎 दूसरी दुकान का सामान खोजने पर भी मिले
+        await c.fill("#q", "kool"); await c.wait_for_timeout(400)
+        t = await c.inner_text("#m"); assert "Found in other shops" in t and "KOOL" in t, t
+        await c.fill("#q", ""); await c.wait_for_timeout(300)
+        await c.click('#stores [data-st="sabji"]'); await c.wait_for_timeout(300)
         await c.click('#m [data-p="sx-tamatar"]'); await c.wait_for_timeout(150)
         # 3) 🍛 रसोई: पहली बार वेज/नॉन-वेज पूछे
         await c.click('#stores [data-st="rasoi"]'); await c.wait_for_timeout(400)
@@ -103,7 +113,7 @@ async def main():
         assert "4 items" in await c.inner_text("#cbar")
         # 5) कार्ट: दुकान-वार
         await c.click("#cbar"); await c.wait_for_timeout(300)
-        assert await c.locator("#ov .csh").count() == 3 and "3 shops" in await c.inner_text("#ov")
+        assert await c.locator("#ov .csh").count() == 3 and "2 separate deliveries" in await c.inner_text("#ov") and "दो अलग डिलीवरी" in await c.inner_text("#ov"), "177 + रसोई = दो अलग डिलीवरी"
         t = await c.inner_text("#ov"); assert "minimum 30 min" in t and "delivery partner is free" in t and "Marwar Rasoi · Your bill" in t and await c.locator('[data-pay="u"][aria-pressed="true"]').count() == 1, "15-11: दुकान-वार समय + बिल + UPI पहले से चुना"
         await c.screenshot(path=f"{SHOTS}/st5-cart.png", full_page=True)
         assert await c.locator("#loc").count() == 0, "लोकेशन (lat/lng) का बटन नहीं"
@@ -111,7 +121,7 @@ async def main():
         await c.fill("#qt", "12/B")
         await c.fill("#un", "भैरव")
         await c.click("#place"); await c.wait_for_timeout(1500)
-        assert len(posted) == 3, posted
+        assert len(posted) == 4, posted  # 177 + सब्ज़ी + रसोई + रसोई की नकल (177 में, घंटी के लिए) — 12-12 शाम: 177 की नकल रसोई ऐप में अब नहीं
         t = await c.inner_text("#ov"); assert "Pay now" in t and "min. 30 min" in t and await c.locator("#ov a.upi[href^='upi://pay?pa=']").count() == 2, "ऑर्डर के बाद: अभी भुगतान (UPI) + दुकान-वार समय"
         hs = await c.evaluate("[...document.querySelectorAll('#ov a.upi')].map(a=>decodeURIComponent(a.href))")
         assert any("pa=9460409552@okbizaxis" in h and "VIKRAM CHARAN" in h for h in hs) and any("pa=6367183480@okbizaxis" in h for h in hs), hs  # 27-11: सब्ज़ी का पैसा सब्ज़ी के UPI पर
@@ -124,8 +134,15 @@ async def main():
         await c.click("#ov .x"); await c.wait_for_timeout(200); await c.locator("#m [data-p]").first.click(); await c.click("#cbar"); await c.wait_for_timeout(300); assert await c.locator("#ov .adr").count() == 1 and "Quarter 12/B" in await c.inner_text("#ov .adr") and await c.locator("#qt").count() == 0, "सेव पता दिखा, दोबारा नहीं पूछा"
         await c.screenshot(path=f"{SHOTS}/st5c-saved-addr.png"); await c.click("[data-aded]"); assert await c.input_value("#un") == "भैरव", "बदलें → खाने भरे हुए"; await c.click("#ov .x")
         rsp = [x for x in posted if "src" not in x]; posted177 = [x for x in posted if "src" in x]
+        # 📶 12-12 शाम (विक्रम जी): किराना/फास्ट/सब्ज़ी सीधा दिनेश जी न्यू (177 फ़ोन) पर — रसोई ऐप में कोई नकल नहीं
+        assert not [x for x in rsp if x.get("note", {}).get("stringValue", "").startswith("🛒177")], "177 की नकल रसोई में नहीं"
+        assert all(("🍛RK" not in x["note"]["stringValue"]) for x in posted177), "कोई RK नहीं"
+        assert any("/projects/mh177-canteen/" in u and "documentId=" in u for u in posted_urls), "177 का ऑर्डर पहले से चुनी id से"
         src = sorted(x["src"]["stringValue"] for x in posted177)
-        assert src == ["web2", "web2:sabji"], src  # 🍛 रसोई का ऑर्डर अब 177 के Firestore में नहीं — सीधा मारवाड़ रसोई के ऐप में
+        # 🍛 रसोई का असली ऑर्डर सीधा मारवाड़ रसोई के ऐप में; 177 में सिर्फ़ उसकी नकल ("🔁RS<रसोई id>") — 1 मिनट न उठे तो 177 कैंटीन फ़ोन की घंटी (12-12)
+        assert src == ["web2", "web2:rasoi", "web2:sabji"], src
+        rm = [x for x in posted177 if x["src"]["stringValue"] == "web2:rasoi"][0]["note"]["stringValue"]
+        assert rm.startswith("🔁RSO") and "🏬rasoi" in rm, rm
         for x in posted177:
             assert set(x) <= {"name", "phone", "addr", "note", "items", "ts", "status", "src"}, "Firestore नियम वाले खाने ही"
             n = x["note"]["stringValue"]; assert "🧺" in n and "/3" in n, n
@@ -136,7 +153,7 @@ async def main():
         ri = rs["items"]["arrayValue"]["values"]; assert len(ri) == 2 and all(set(v["mapValue"]["fields"]) == {"id", "n", "q", "s", "veg"} for v in ri), ri
         assert any("/projects/marwar-rasoi-24d56/" in u for u in posted_urls), posted_urls
         mh = [x for x in posted177 if x["src"]["stringValue"] == "web2"][0]
-        assert "₹50" in mh["note"]["stringValue"], mh["note"]  # 30 + 20 डिलीवरी शुल्क एक बार
+        assert "₹30" in mh["note"]["stringValue"] and "₹50" not in mh["note"]["stringValue"], mh["note"]  # 12-12 शाम: फ़्री डिलीवरी (cfg fee 20 होने पर भी)
         assert len(json.loads(await c.evaluate("localStorage.getItem('mh_orders')"))) == 3
         # 5a) बिना पासवर्ड: सिर्फ़ रेटिंग + पसंद (कोई पुराना ऑर्डर/पता नहीं) + WhatsApp से पासवर्ड माँगना
         await c.reload(); await c.wait_for_timeout(1500); await c.click("#myo"); await c.wait_for_selector("#mrreq")
