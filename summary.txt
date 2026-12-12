@@ -1,0 +1,38 @@
+a11y exit 0
+e2e exit 0
+5
+==> out/a11y.log <==
+360 {}
+1280 {}
+✅ मोबाइल+लैपटॉप कसाव टेस्ट पास
+
+==> out/e2e.log <==
+⏰ एक्सपायरी पास (5): NC SINGDANA 500G (एक्सपायर), LAYS WAVY C&O 25 (एक्सपायर), TAPARIA MAIDA 500G (एक्सपायर), LAHORI NIMBOO 300ML (26 दिन बचे), AMUL KOOL ELAICHI 180ML (एक्सपायर)
+
+✅ भैरव कैंटीन: पूरा टेस्ट पास
+
+==> out/t-menu.log <==
+127.0.0.1 - - [12/Dec/2026 16:39:40] "GET /fonts/mukta-latin-500-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:39:49] "GET /fonts/mukta-devanagari-500-normal.woff2 HTTP/1.1" 200 -
+✅ मेन्यू टेस्ट पास
+
+==> out/t-online.log <==
+account/live/points ok
+customer page ok
+✅ ऑनलाइन दुकान टेस्ट पास
+
+==> out/t-photo.log <==
+zip writer ok
+📸 फ़ोटो लगाएँ ok {'none': 62, 'bad': 0, 'shop': 0}
+✅ फोटो टेस्ट पास
+
+==> out/t-ring.log <==
+127.0.0.1 - - [12/Dec/2026 16:40:54] "GET /fonts/mukta-devanagari-700-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:40:54] "GET /fonts/baloo-2-latin-700-normal.woff2 HTTP/1.1" 200 -
+✅ ऑर्डर-घंटी टेस्ट पास
+
+==> out/t-stores.log <==
+127.0.0.1 - - [12/Dec/2026 16:41:21] "GET /fonts/mukta-devanagari-700-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:41:21] "GET /fonts/mukta-devanagari-400-normal.woff2 HTTP/1.1" 200 -
+✅ तीन-दुकान ऑर्डर-पेज टेस्ट पास
+b0b08725bc137760b817b910a6abe05058cd8f28 Sat Dec 12 11:11:24 UTC 2026

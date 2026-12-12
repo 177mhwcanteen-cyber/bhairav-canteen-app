@@ -1,0 +1,5 @@
+PASS menu
+PASS online
+PASS photo
+PASS ring
+PASS stores
