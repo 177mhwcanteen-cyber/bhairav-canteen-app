@@ -1,10 +1,10 @@
-🔥 भैरव कैंटीन — Firebase के नए नियम (11-12-2026 रात)
+🔥 177 MH — Firebase के नए नियम (11-12-2026 रात)
 =====================================================
 
 विक्रम जी, पहले ऐप में "ऐप अपडेट करें" दबाएँ, फिर यह करें (4 आसान कदम):
 
 कदम 1: फ़ोन के Chrome में खोलें:  https://console.firebase.google.com
-        प्रोजेक्ट  "bhairav-canteen"  चुनें।
+        प्रोजेक्ट  "mh177-canteen"  चुनें।
 
 कदम 2: बाईं सूची में  Build → Firestore Database  → ऊपर  "Rules"  टैब।
 
@@ -33,7 +33,7 @@ GitHub पर यही पाठ firestore.rules फ़ाइल में भ�
 
 ===== यहाँ से =====
 rules_version = '2';
-// भैरव कैंटीन — सर्वर के पक्के नियम (नया रूप 11-12-2026 शाम)
+// 177 MH वेट कैंटीन — सर्वर के पक्के नियम (नया रूप 11-12-2026 शाम)
 // ⚖ पत्थर का नियम (विक्रम जी): बिलिंग कभी न रुके — बिल बनाना/सेव, स्टॉक घटना, गल्ला, ख़र्च, वापसी, भाव बदलना:
 //   चालू साथी का लिखना कभी permission-denied नहीं। ऐप सिर्फ़ चेतावनी देता है, रिपोर्ट विक्रम जी को।
 // • कसे गए सिर्फ़ ये: खरीद (purchases) साथी सिर्फ़ अपनी पढ़े · मंज़ूरी (days/*/meta के ok/ap/done) सिर्फ़ मालिक ·
@@ -129,7 +129,7 @@ service cloud.firestore {
     match /customers/{id} { allow read, create, update: if active(); allow delete: if false; }
     // हर ग्राहक की पूरी खरीद का इतिहास — कभी नहीं मिटता
     match /customers/{id}/hist/{h} { allow read, create, update: if active(); allow delete: if false; }
-    // 📦 07-12-2026 चालान (भैरव → भैरव): भेजे/आए चालान सिर्फ़ मालिक; सार्वजनिक हिस्सा pub/tr_* / pub/trin_* (ऊपर pub नियम)
+    // 📦 07-12-2026 चालान (177 MH → भैरव): भेजे/आए चालान सिर्फ़ मालिक; सार्वजनिक हिस्सा pub/tr_* / pub/trin_* (ऊपर pub नियम)
     match /transfers/{id}   { allow read, create, update: if isOwner(); allow delete: if false; }
     match /transfersIn/{id} { allow read, create: if isOwner(); allow update, delete: if false; }
     match /pstock/{id}    { allow read, create, update: if active(); allow delete: if false; }
