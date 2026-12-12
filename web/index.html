@@ -567,6 +567,7 @@ html.camnative #camwin{background:transparent}html.camnative #camvid{display:non
 .cfr::before{content:"";position:absolute;inset:0;border-radius:16px;border:3px solid rgba(255,255,255,.85)}
 #camwin.ok .cfr::before{border-color:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.45)}
 #camwin.bad .cfr::before{border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.45)}
+#camwin.far .cfr::before{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.35)}
 .camlast{position:absolute;left:10px;right:110px;bottom:10px;color:#fff;font-weight:700;font-size:14px;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cambtns{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
 .cambtns button{border:0;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:800;font-size:14px;padding:8px 10px}
@@ -1433,6 +1434,9 @@ function renderBill(){setTimeout(qOverlay,0);setTimeout(()=>{try{const t=$("#ctr
   const act=S.items.filter(i=>i.active!==false);if(!S._melaInit&&melaOn()&&act.some(i=>i.cat==="mela")){S._melaInit=1;if(S.cat==="all")S.cat="mela"}const nLow=act.filter(isLow).length,nExp=act.filter(i=>expInfo(i)).length;
   $("#greet").hidden=searching;if(!searching)$("#greet").innerHTML=greetHTML();
   const _tl=(window.SR?SR.rateChipHTML():"")+(window.SL?SL.chipHTML():"")+(window.SRX?SRX.chipHTML():"")+(window.SUD?SUD.chipHTML():""),_to=!!S.toolsOpen||/chip[^"]* on"/.test(_tl);/* चरण 4: औज़ार एक बटन में; कोई मोड चालू हो तो खुला ही रहे */
+  /* 🧰 12-12 (विक्रम जी): औज़ार दबाते ही VIP/उधार/संस्था छिपें, औज़ार सबसे बाएँ और सारे औज़ार बड़ी टाइलों में एक साथ सामने — स्क्रॉल नहीं */
+  const _tp=!!_tl&&!!S.toolsOpen&&!/chip[^"]* on"/.test(_tl);$("#p-bill").classList.toggle("tl-on",_tp&&!searching);
+  if(_tp){$("#cats").innerHTML=`<button class="chip toolchip toolbtn" data-tools aria-expanded="true">🧰 औज़ार · बंद ‹</button><div class="tlpanel" role="group" aria-label="औज़ार">${_tl}</div>`}else
   $("#cats").innerHTML=(_tl?`<button class="chip toolchip toolbtn" data-tools aria-expanded="${_to}">🧰 औज़ार ${_to?"‹":"›"}</button>`+(_to?_tl:""):"")+catsOrdered().filter(([k])=>(k===S.cat||!hiddenCats().includes(k))&&(k==="mela"?act.some(i=>i.cat==="mela"):(NEWCATS.includes(k)||k==="sabzi")?act.some(i=>mcat(i)===k):true)/* 🥬 सब्ज़ी चिप तभी जब सब्ज़ी हो (भैरव 07-12) */).map(([k,v])=>`<button class="chip ${k==="mela"?(melaOn()?"melac":"melaoff"):""}" aria-pressed="${!S.flt&&S.cat===k}" data-cat="${k}">${k==="mela"&&!melaOn()?"🎪 मेला (बंद)":catLbl(k,v)}</button>`).join("")+(nLow?`<button class="chip warnc" aria-pressed="${S.flt==="low"}" data-flt="low">⚠ कम स्टॉक ${nLow}</button>`:"")+(nExp?`<button class="chip warnc" aria-pressed="${S.flt==="exp"}" data-flt="exp">⏰ एक्सपायरी ${nExp}</button>`:"")+`<button class="chip" aria-pressed="${S.sortTop}" data-sorttop>⭐ टॉप सेलिंग ऊपर</button><button class="chip" data-view>${S.view==="list"?"▦ फोटो":"☰ लिस्ट"}</button>${window.SA?SA.favChipHTML():""}${S.isOwner?`<button class="chip" data-catset aria-label="टैब दिखाएँ/छिपाएँ">⚙️ टैब</button>`:""}`;
   const subs=!S.flt&&S.cat==="mela"?MELA_G.filter(([k])=>act.some(i=>mcat(i)==="mela"&&melaSub(i)===k)):!S.flt&&SUBS[S.cat]?SUBS[S.cat].filter(([k])=>act.some(i=>mcat(i)===S.cat&&i.sub===k)):[];
   $("#cats2").hidden=searching||!subs.length;
@@ -1487,6 +1491,7 @@ $("#p-bill").addEventListener("click",e=>{
   const qo=e.target.closest("[data-qo]");if(qo){const x=item(qo.dataset.qo),li=S.cart.findIndex(l=>l.id===qo.dataset.qo&&!l.changed&&!l.free);if(!x)return;if(!isPc(x.unit)){openQty(x,li>-1?li:undefined);return}inlineQty(qo,x);return}
   if(e.target.closest(".qinl"))return;
   if(e.target.closest("[data-tools]")){S.toolsOpen=!S.toolsOpen;renderBill();return}
+  if(S.toolsOpen&&e.target.closest(".tlpanel [data-lblmode],.tlpanel [data-ratemode]")){S.toolsOpen=false;setTimeout(renderBill,0)}/* मोड चालू = पैनल बंद, श्रेणियाँ वापस (मोड-चिप पट्टी में रहती है) */
   if(e.target.closest("[data-sorttop]")){S.sortTop=!S.sortTop;lsSet("se_sort",S.sortTop?"1":"0");toast(S.sortTop?"पिछले 14 दिन में सबसे ज़्यादा बिका सामान ऊपर":"सामान पुराने क्रम में");renderBill();return}
   if(e.target.closest("[data-view]")){S.view=S.view==="list"?"grid":"list";lsSet("se_view",S.view);renderBill();return}
   if(e.target.closest("[data-custtoggle]")){S.showCust=!S.showCust;renderBill();if(S.showCust){const f=$("#custPh");if(f)f.focus()}return}
@@ -1909,7 +1914,7 @@ function renderUdhar(){
   if(window.SKT&&SKT.seg==="reg"){SKT.render();return}/* 🧾 02-12: बिल-रजिस्टर (उधार · संस्था, तारीख/पार्टी फ़िल्टर) — se-khata.js */
   let rows=S.parties.map(p=>({...p,b:bal(p.id)})).sort((a,b)=>b.b-a.b);
   const total=r2(rows.reduce((a,r)=>a+Math.max(0,r.b),0));
-  $("#p-udhar").innerHTML=`<h2 class="sec">उधार खाता</h2>${window.SKT?SKT.segHTML():""}
+  $("#p-udhar").innerHTML=`<h2 class="sec">उधार खाता</h2>${window.SKT?SKT.segHTML():""}${window.SKT&&SKT.safeHTML?SKT.safeHTML():""}
   ${S.isOwner?`<div class="kpis"><div class="kpi hero"><span>कुल बकाया (सबका मिलाकर)</span><b>${rs(total)}</b></div></div>`:""}
   ${window.SR&&S.isOwner?SR.udharTopHTML():""}
   ${window.SF&&SF.udBarHTML?SF.udBarHTML():""}<div class="list">${(rows=window.SF&&SF.udFilter?SF.udFilter(rows):rows).length?rows.map(r=>`<button class="li" data-party="${esc(r.id)}"><div class="mid"><b>${esc(r.name)}</b><span>${r.qtr?esc(r.qtr)+" · ":""}${r.phone?esc(r.phone):"नंबर नहीं"}${r.b>0&&udharAge(r.id)!=null?` · <span class="pill ${udharAge(r.id)>15?"red":"blue"}">${udharAge(r.id)} दिन से बाकी</span>`:""}${+r.limit>0?` · सीमा ${rs(r.limit)}`:""}</span></div>${r.hide?`<div class="rt" style="color:var(--muted,#888)">${r.hide==="home"?"🏠":"🔒"}<small>${r.hide==="home"?"घर का खाता":"सिर्फ़ नोट"}</small></div>`:!S.isOwner?`<div class="rt" style="color:var(--muted,#888)"><small>खोलें ›</small></div>`:`<div class="rt" style="color:${r.b>0?"var(--chili)":"var(--leaf)"}">${rs(r.b)}<small>${r.b>0?"बाकी":"साफ़"}</small></div>`}</button>`).join(""):`<div class="empty"><b>कोई खाता नहीं</b>नीचे बटन से पहला खाता जोड़ें।</div>`}</div>
@@ -1950,7 +1955,7 @@ function openParty(pid){
     <div class="paym" style="margin:18px 0 0;grid-template-columns:1fr 1fr"><button data-jm="cash" aria-pressed="${st.mode==="cash"}">नकद</button><button data-jm="upi" aria-pressed="${st.mode==="upi"}">UPI</button></div></div>
     <div id="jqr"></div>
     <button class="big" data-jama>जमा दर्ज करें</button>
-    ${p.hide?"<!--":""}<a class="big ghost" style="margin-top:8px" target="_blank" rel="noopener" href="${waLink(window.SR?SR.remindText(p,b):`नमस्ते ${p.name} जी, भैरव कैंटीन का आपका बाकी हिसाब ₹${b} है। UPI: ${upiId()} 🙏`,p.phone)}" data-remone="1">🟢 WhatsApp पर बकाया याद दिलाएँ</a>${p.hide?"-->":""}${!p.hide&&window.SX?`<button class="big ghost" data-sxhl="${esc(p.id)}" style="margin-top:8px">🔗 पूरा हिसाब-लिंक WhatsApp पर</button><button class="big ghost" data-sxhp="${esc(p.id)}" style="margin-top:8px">📄 हिसाब PDF (UPI QR के साथ)</button>`:""}
+    ${p.hide?"<!--":""}<a class="big ghost" style="margin-top:8px" target="_blank" rel="noopener" href="${waLink(window.SR?SR.remindText(p,b):`नमस्ते ${p.name} जी, भैरव कैंटीन का आपका बाकी हिसाब ₹${b} है। UPI: ${upiId()} 🙏`,p.phone)}" data-remone="1">🟢 WhatsApp पर बकाया याद दिलाएँ</a><a class="big ghost" style="margin-top:8px" href="#" data-sktst="${esc(p.id)}">📄 पूरा हिसाब WhatsApp पर</a>${p.hide?"-->":""}${!p.hide&&window.SX?`<button class="big ghost" data-sxhl="${esc(p.id)}" style="margin-top:8px">🔗 पूरा हिसाब-लिंक WhatsApp पर</button><button class="big ghost" data-sxhp="${esc(p.id)}" style="margin-top:8px">📄 हिसाब PDF (UPI QR के साथ)</button>`:""}
     ${window.SR?SR.openingHTML(p):""}
     ${S.isOwner&&!S.demo?`<label class="fld" style="margin-top:12px">उधार सीमा ₹ (इससे ज़्यादा होने पर बिलर को चेतावनी)<input class="inp" id="pLimit" inputmode="decimal" value="${+p.limit||""}" placeholder="जैसे 5000"></label><button class="big ghost" data-phide="${esc(p.id)}" style="margin-top:8px">${p.hide?"👁 रकम फिर दिखाएँ (वसूली वाला खाता)":"🔒 रकम छिपाएँ — वसूली नहीं, सिर्फ़ नोट"}</button><label class="fld" style="margin-top:12px">✏️ खाते का नाम (सिर्फ़ मालिक बदल सकते हैं)<input class="inp" id="pName" data-pid="${esc(p.id)}" value="${esc(p.name)}"></label><button class="big ghost" data-pdel="${esc(p.id)}" style="margin-top:8px;color:var(--chili);border-color:var(--chili)">🗑️ यह खाता हटाएँ</button>`:""}
     <h4 style="margin:16px 0 6px">पूरा हिसाब</h4>
