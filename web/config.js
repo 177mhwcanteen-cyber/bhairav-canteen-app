@@ -29,5 +29,10 @@ window.SE_CONFIG = {
   stores: { rasoi: { pid: "marwar-rasoi-24d56", key: "AIzaSyBRBI02RqhoNztujaI46xajEOu7ETguE4U" } },
   // 🛰️ Sentry: गलतियाँ vbe-46/bhairav-canteen में (06-12-2026) — 177 वाला project अलग
   sentry: "https://f841c87e4e202623c009fc7ce0277f64@o4512552656044032.ingest.us.sentry.io/4512555606736896",
-  updateUrl: "https://177mhwcanteen-cyber.github.io/bhairav-canteen-app/"
+  updateUrl: "https://177mhwcanteen-cyber.github.io/bhairav-canteen-app/",
+  // 📲 13-12-2026 (विक्रम जी): ऐप के अंदर से नया APK — सिर्फ़ इसी संस्था का पक्का releases/latest (भैरव का अलग; कभी न मिलें)
+  apk: { repo: "177mhwcanteen-cyber/bhairav-canteen-app", name: "bhairav-canteen.apk", pkg: "in.bhairav.canteen" },
+  // 🔐 रुके बिलों का ताले वाला बैकअप: हिसाब-रिपो bhairav-hisab की सार्वजनिक चाबी (chabi/pub.json; निजी हिस्सा सिर्फ़ उसके Action में, Secret CX_PASS)
+  bkp: { kid: "k1796985441", pub: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA91ZjZGhe5+fan7+Q2w0+iS9saIjPaqV2JKOUDaBgGRVajzp9ljII7jZdoI1snfBq7UY0GNkzH2B3HNw1Cv/SjzY1W1ncexsY+fTYdCQ2eLjtEi45pswxd58Ol4c2LNglsPoNU8YxiYNFVRPRjusnoE7p4ZU5jXHTI9kgnHM179Ol52VDI1Lc0kMlpy5dmto/1jZhMl7U3F30TTrKatyB3gpf4t7S0zWWkN50NWQ4J+hngPldIzZ6w+GV+wg7NWQBU+Z/gT4UKrWQboIgqparucqpSkuQorKy/Xb6f8vC0R2+JMJZY8nVhNG9UVaSMB3yotoMjzlrQQsNcU6Xcqm2IQIDAQAB" },
+  bkpWa: "9509553600", // 📤 रुके बिल की फ़ाइल WhatsApp पर इसी नंबर (मालिक) को
 };
