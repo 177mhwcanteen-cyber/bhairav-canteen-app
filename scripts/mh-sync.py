@@ -148,5 +148,7 @@ for f in os.listdir(MD):
 # ---------- CLAUDE.md = भैरव का ऊपरी हिस्सा + 177 की निर्देश-फ़ाइल (नाम बदलकर) ----------
 head = open(os.path.join(BH, "scripts/bh-claude-head.md"), encoding="utf8").read()
 body = open(os.path.join(MH, "CLAUDE.md"), encoding="utf8").read()
+if body.startswith("## 📊 डेटा ही ताक़त है"): body = body.split("\n\n", 1)[1]   # 14-12: यह नियम भैरव के ऊपरी हिस्से (bh-claude-head.md) में है
+body = body.replace("`177mhwcanteen-cyber/mh177-hisab` की `kharid-bahi/`", "`177mhwcanteen-cyber/bhairav-hisab` की `kharid-bahi/`").replace("kharid_lock.py <mh177-hisab>", "kharid_lock.py <bhairav-hisab>")
 open(os.path.join(BH, "CLAUDE.md"), "w", encoding="utf8").write(head + rename(body))
 print("✅ 177 MH का कोड भैरव में आ गया (डेटा नहीं) — अब: node scripts/build.mjs && टेस्ट")
