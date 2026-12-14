@@ -77,14 +77,19 @@ def wipe(path, keep=()):
 # ---------- web ----------
 W, MW = os.path.join(BH, "web"), os.path.join(MH, "web")
 WEB_KEEP = {"config.js", "icon.png", "manifest.webmanifest"}
+_RK = os.path.join(W, "order", "rank.json"); _rk_old = open(_RK, encoding="utf-8").read() if os.path.exists(_RK) else None  # भैरव का अपना क्रम बचाओ
 wipe(W, keep=WEB_KEEP | {"data", "p", "migrate.json"})  # ⛔ भैरव का डेटा/पहचान-सूची/फोटो कभी नहीं मिटे
 def web_skip(rel):
     top = rel.split(os.sep)[0]
-    return top in WEB_KEEP or top in ("data", "p", "migrate.json") or rel == os.path.join("order", "qr.png")
+    # 🔥 14-12: order/rank.json = 177 की बिक्री का क्रम (177 का डेटा) — भैरव में कभी नहीं; भैरव का अपना क्रम उसका order-rank.yml बनाता है
+    return top in WEB_KEEP or top in ("data", "p", "migrate.json") or rel in (os.path.join("order", "qr.png"), os.path.join("order", "rank.json"))
 copytree(MW, W, web_skip, code=True)
 os.makedirs(os.path.join(W, "data", "items"), exist_ok=True)
 if not os.path.exists(os.path.join(W, "data/items/index.json")):
     json.dump({"org": "bhairav", "packs": []}, open(os.path.join(W, "data/items/index.json"), "w"), ensure_ascii=False)
+os.makedirs(os.path.join(W, "order"), exist_ok=True)
+if _rk_old is not None: open(_RK, "w", encoding="utf-8").write(_rk_old)
+elif not os.path.exists(_RK): json.dump({"v": 1, "d": "", "note": "Bhairav: order of items, filled daily by order-rank.yml", "r": {}}, open(_RK, "w"), ensure_ascii=False)
 if not os.path.exists(os.path.join(W, "migrate.json")):
     json.dump({"_org": "bhairav", "items": {}}, open(os.path.join(W, "migrate.json"), "w"), ensure_ascii=False, indent=1)
 
