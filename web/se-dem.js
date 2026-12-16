@@ -229,7 +229,7 @@ SDM.slipText=function(sl,o){o=o||{};const price=!!o.price&&own(),L=[];let tot=0;
   (sl.items||[]).forEach(x=>{const it=x.id?IT(x.id):null,c=price&&it?n(it.cost):0;tot+=c*n(x.q);const p=pety(n(x.q),n(x.pk));
     L.push("☐ "+x.nm+" – "+R2(x.q)+(p?" – "+p:"")+(c?" @"+RS(c):""))});
   L.push("━━━━━━━━━━━━");L.push("कुल "+(sl.items||[]).length+" सामान"+(price&&tot?" · अंदाज़ा "+RS(tot):"")+(sl.byName?" · "+sl.byName:""));return L.join("\n")};
-const ORGN=()=>{const o=(window.SE_CONFIG||{}).org||"mh177";return o==="bhairav"?"BHAIRAV CANTEEN":o==="mh177"?"177 MH CANTEEN":String(o).toUpperCase()};
+const ORGN=()=>{const o=(window.SE_CONFIG||{}).org||"mh177";return o==="bhairav"?"BHAIRAV CANTEEN":o==="mh177"?"BHAIRAV CANTEEN":String(o).toUpperCase()};
 /* छपाई वाले बाइट: CAN + ESC @, सिर्फ़ ASCII, कोई भराई/तस्वीर नहीं */
 SDM.slipLines=function(sl,o){o=o||{};const price=!!o.price&&own(),U=window.SFP&&SFP.U,asc=U?U.asc:(t=>String(t||"").replace(/[^\x20-\x7e]/g,""));let tot=0;
   const L=[["MANG PARCHI",1,1],[ORGN(),1],["Date: "+fd(sl.d)+(sl.ts?" "+new Date(sl.ts).toTimeString().slice(0,5):"")],["Supplier: "+(asc(sl.sup).trim()||"-")],["-"]];

@@ -9,9 +9,9 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
 srv=http.server.ThreadingHTTPServer(("127.0.0.1",PORT),functools.partial(Q,directory=WWW));threading.Thread(target=srv.serve_forever,daemon=True).start()
 MOCK=open(H+"/mock-firebase.js",encoding="utf8").read()+"\ntry{firebase.firestore.FieldValue.delete=firebase.firestore.FieldValue.delete||(()=>null)}catch(e){}\n"+open(os.path.join(R,"node_modules/jsbarcode/dist/JsBarcode.all.min.js"),encoding="utf8").read()
-REPO="177mhwcanteen-cyber/bhairav-canteen-app"
-CFG="""window.SE_CONFIG={org:"bhairav",firebase:{apiKey:"TEST",projectId:"t"},ownerHash:"465bf0ff70fca5f4025f1dab7dd7a1ad8298b39f1635f64b0ad3cfa0bb78c334",ownerName:"विक्रम जी",updateUrl:"",photoUrl:"",
- apk:{repo:"%s",name:"bhairav-canteen.apk",pkg:"in.bhairav.canteen"},bkpWa:"9509553600"};""" % REPO
+REPO="177mhwcanteen-cyber/177-MH-"
+CFG="""window.SE_CONFIG={org:"mh177",firebase:{apiKey:"TEST",projectId:"t"},ownerHash:"465bf0ff70fca5f4025f1dab7dd7a1ad8298b39f1635f64b0ad3cfa0bb78c334",ownerName:"विक्रम जी",updateUrl:"",photoUrl:"",
+ apk:{repo:"%s",name:"bhairav-canteen.apk",pkg:"in.mh177.canteen"},bkpWa:"9509553600"};""" % REPO
 REL={"v":None}
 def rel(code,zaruri=False,repo=REPO,name="bhairav-canteen.apk"):
     tag=f"app-v1.{code}.1213"
@@ -19,7 +19,7 @@ def rel(code,zaruri=False,repo=REPO,name="bhairav-canteen.apk"):
             "assets":[{"name":name,"size":9000000,"browser_download_url":f"https://github.com/{repo}/releases/download/{tag}/{name}"}]}
 FAKE="""window.__F={calls:[],files:{},L:null};const BT=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.BtPrinter)||{};
  window.Capacitor=window.Capacitor||{};Capacitor.Plugins=Capacitor.Plugins||{};Capacitor.Plugins.BtPrinter=Object.assign(BT,{
-  apkInfo:async()=>({code:500,pkg:'in.bhairav.canteen',can:false,sdk:33}),
+  apkInfo:async()=>({code:500,pkg:'in.mh177.canteen',can:false,sdk:33}),
   addListener:async(n,f)=>{__F.L=f;return {remove(){__F.calls.push('unlisten')}}},
   apkGet:async o=>{__F.calls.push('apkGet:'+o.url+'|'+o.repo);__F.L&&__F.L({pc:50});return {ok:true,code:999,mine:true,size:9000000,can:false}},
   apkOpen:async()=>{__F.calls.push('apkOpen');return {ok:true,can:false}},
@@ -61,11 +61,11 @@ async def main():
         c=await pg.evaluate("""async()=>{await SAK.check(true);const el=document.getElementById('sakBar');const o={hid:el.hidden,cls:el.className};el.querySelector('[data-sak="x"]').click();o.after=el.hidden;return o}""")
         assert not c["hid"] and "zr" not in c["cls"] and c["after"], c
         # 3) संस्था-पहरा: भैरव का APK / दूसरा रिपो कभी नहीं
-        for bad in (rel(1001,repo="177mhwcanteen-cyber/177-MH-"),rel(1001,name="mh-wet-canteen.apk")):
+        for bad in (rel(1001,repo="177mhwcanteen-cyber/bhairav-canteen-app"),rel(1001,name="bhairav-canteen.apk")):
             REL["v"]=bad
             g=await pg.evaluate("""async()=>{await SAK.check(true);return {tag:SAK.rel&&SAK.rel.tag,err:SAK.err}}""")
             assert g["tag"]=="app-v1.1000.1213" and "इस संस्था का APK नहीं" in g["err"], g
-        o=await pg.evaluate("""async()=>{const m=SAK.mine;SAK.mine={...m,pkg:'in.mh177.canteen'};const r={ok:SAK.orgOk(),n:SAK.isNew()};SAK.mine=m;return r}""")
+        o=await pg.evaluate("""async()=>{const m=SAK.mine;SAK.mine={...m,pkg:'in.bhairav.canteen'};const r={ok:SAK.orgOk(),n:SAK.isNew()};SAK.mine=m;return r}""")
         assert not o["ok"] and not o["n"], o
         assert all(u==f"https://api.github.com/repos/{REPO}/releases/latest" for u in api), api
         # 4) डाउनलोड: रुका बिल पहले (भेजो → न जाए तो ताले वाला बैकअप), फिर apkGet → apkOpen; मदद में "पुराना ऐप हटाओ" नहीं
