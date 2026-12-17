@@ -7,6 +7,8 @@ import asyncio, json, os, sys, threading, http.server, functools
 from playwright.async_api import async_playwright
 
 WWW, SHOTS = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+if os.environ.get("GITHUB_ACTIONS") and os.path.isdir("out"): SHOTS = os.path.abspath(os.path.join("out", "stores"))  # GitHub पर स्क्रीनशॉट नतीजे में
+os.makedirs(SHOTS, exist_ok=True)
 os.makedirs(SHOTS, exist_ok=True)
 H = os.path.dirname(os.path.abspath(__file__))
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8793), functools.partial(http.server.SimpleHTTPRequestHandler, directory=WWW))
@@ -51,6 +53,11 @@ async def main():
                 posted.append(body["fields"]); posted_urls.append(u)
                 return await route.fulfill(json={"name": "projects/x/databases/(default)/documents/orders/O" + str(len(posted)), "fields": body["fields"]})
             if "/projects/marwar-rasoi-24d56/" in u and "/cname" in u: cname.append(u); return await route.fulfill(json={"name": "x"})
+            if "/projects/marwar-rasoi-24d56/" in u and ":batchGet" in u:  # 15-12 काम 11: पसंद अब batchGet से (न हो तो भी 200)
+                import hashlib
+                dn = (json.loads(route.request.post_data or "{}").get("documents") or [""])[0]
+                if dn.endswith("/cfav/" + hashlib.sha256(b"mrf|9876543210").hexdigest()): return await route.fulfill(json=[{"found": {"name": dn, "fields": {k: fsv(v) for k, v in {"rt": 4.9, "fav": [{"n": "Shahi Paneer", "i": "rs-shahi-paneer"}]}.items()}}}])
+                return await route.fulfill(json=[{"missing": dn}])
             if "/projects/marwar-rasoi-24d56/" in u and "/cfav/" in u:
                 import hashlib
                 if u.split("/cfav/")[1].split("?")[0] == hashlib.sha256(b"mrf|9876543210").hexdigest(): return await route.fulfill(json={"fields": {k: fsv(v) for k, v in {"rt": 4.9, "fav": [{"n": "Shahi Paneer", "i": "rs-shahi-paneer"}]}.items()}})
@@ -72,55 +79,76 @@ async def main():
         await c.goto("http://127.0.0.1:8793/order/"); await c.wait_for_timeout(1500)
 
         # 1) पहले "क्या मँगाना है?" — चार दुकानें (🍕 फास्ट फूड 12-12 से अलग, बनता 177 कैंटीन में)
-        assert await c.locator(".chc").count() == 4, await c.inner_text("#m")
+        assert await c.locator(".st1").count() == 4  # 15-12 काम 7: नया होम — 4 दुकान-टाइल, await c.inner_text("#m")
         t = await c.inner_text("#m")
         assert "Vegetables" in t and "Restaurant" in t and "Grocery" in t and "Fast food" in t, t
         await c.screenshot(path=f"{SHOTS}/st1-chooser.png")
         # 2) 🥬 सब्ज़ी: सब्ज़ी एक्सप्रेस के भाव, फोटो उसकी साइट से
-        await c.click('.chc[data-st="sabji"]'); await c.wait_for_timeout(300)
-        t = await c.inner_text("#m")
+        await c.click('.st1[data-st="sabji"]'); await c.wait_for_timeout(300)
+        t = (await c.inner_text("#m")).upper()  # 15-12: नाम Title Case में दिखते हैं
         assert "TOMATO" in t and "SPINACH" in t and "APPLE" in t and "KOOL" not in t, t
         assert "sabji-express-app/img/tamatar.jpg" in await c.evaluate("document.querySelector('#m').innerHTML")
         assert await c.locator('#stores [data-st]').count() == 4
         await c.click('#stores [data-st="fast"]'); await c.wait_for_timeout(300)
-        t = await c.inner_text("#m"); assert "MASALA DOSA" in t and "KOOL" not in t and "TOMATO" not in t, t
+        t = (await c.inner_text("#m")).upper(); assert "MASALA DOSA" in t and "KOOL" not in t and "TOMATO" not in t, t
         assert "Dosa" in await c.inner_text("#cats"), await c.inner_text("#cats")
         await c.screenshot(path=f"{SHOTS}/st1b-fastfood.png")
         # 🔎 दूसरी दुकान का सामान खोजने पर भी मिले
         await c.fill("#q", "kool"); await c.wait_for_timeout(400)
-        t = await c.inner_text("#m"); assert "Found in other shops" in t and "KOOL" in t, t
+        t = await c.inner_text("#m"); assert "Found in other shops" in t and "KOOL" in t.upper(), t
         await c.fill("#q", ""); await c.wait_for_timeout(300)
         await c.click('#stores [data-st="sabji"]'); await c.wait_for_timeout(300)
         await c.click('#m [data-p="sx-tamatar"]'); await c.wait_for_timeout(150)
-        # 3) 🍛 रसोई: पहली बार वेज/नॉन-वेज पूछे
+        # 3) 🍛 रसोई (15-12 विक्रम जी): कुछ नहीं पूछता, डिफ़ॉल्ट 🟢 वेज — पहले वेज, फिर अलग हिस्से में नॉन-वेज; पहली स्क्रीन पर चिकन नहीं
         await c.click('#stores [data-st="rasoi"]'); await c.wait_for_timeout(400)
-        assert await c.locator("#ov .va [data-veg]").count() == 2, "वेज/नॉन-वेज पूछा"
-        await c.screenshot(path=f"{SHOTS}/st2-vegask.png")
-        await c.click('#ov [data-veg="nonveg"]'); await c.wait_for_timeout(300)
-        first = await c.evaluate("document.querySelector('#m .sec').textContent")
+        assert await c.locator("#ov .va [data-veg]").count() == 0, "अब पूछना नहीं"
+        assert await c.locator('#vegbar [data-veg="veg"][aria-pressed="true"]').count() == 1, "डिफ़ॉल्ट वेज"
+        first = await c.evaluate("document.querySelector('#m .sec[id^=c-]').textContent")
+        assert "Non-Veg" not in first, first
+        strip = await c.evaluate("[...document.querySelectorAll('#mq .t')].slice(0,4).map(t=>!!t.querySelector('.vd.v'))")
+        assert strip and all(strip), strip  # घूमती पट्टी में पहले वेज
+        assert await c.locator("#m .vd.nv").count() == 0 and await c.locator("#m .vd.v").count() >= 30, "15-12: वेज मोड में नॉन-वेज बिल्कुल नहीं"
+        assert "CHICKEN" not in (await c.inner_text("#cats")).upper(), "वेज मोड में नॉन-वेज श्रेणी नहीं"
+        assert await c.locator("#c-addon").count() == 0, "कोल्ड ड्रिंक ऊपर से हटी — अब कार्ट में"
+        # 🔥 15-12: रसोई की असली बिक्री वाला क्रम (rasoi-best.json) — वेज में Kadai Paneer पहले, बिल्ला सिर्फ़ 3 पर, पट्टी में नॉन-वेज नहीं
+        mq = await c.eval_on_selector_all("#mq .t .nm", "e=>e.map(x=>x.textContent.trim().toUpperCase())")
+        assert mq and "KADAI PANEER" in mq[0] and "MUSHROOM MATAR" in mq[1], mq[:4]
+        assert await c.locator("#mq .vd.nv").count() == 0 and "Bestseller dishes" in await c.inner_text("#m")
+        bn = await c.eval_on_selector_all("#m .t:has(.bst) .nm", "e=>[...new Set(e.map(x=>x.textContent.trim()))]")
+        assert 1 <= len(bn) <= 3, bn  # एक ही डिश पट्टी और अपनी श्रेणी — दोनों जगह; अलग डिश 3 से ज़्यादा नहीं
+        await c.screenshot(path=f"{SHOTS}/st4-rasoi-veg.png")
+        await c.click('#vegbar [data-veg="nonveg"]'); await c.wait_for_timeout(300)
+        first = await c.evaluate("document.querySelector('#m .sec[id^=c-]').textContent")
         assert "Non-Veg" in first, first  # नॉन-वेज वाले को नॉन-वेज पहले
         assert await c.locator("#m .vd.nv").count() > 10 and await c.locator("#m .vd.v").count() > 10
+        strip = await c.evaluate("[...document.querySelectorAll('#mq .t')].slice(0,3).map(t=>!!t.querySelector('.vd.nv'))")
+        assert strip and all(strip), strip  # नॉन-वेज: पहले नॉन-वेज
+        mq = await c.eval_on_selector_all("#mq .t .nm", "e=>e.map(x=>x.textContent.trim().toUpperCase())")
+        assert "FISH CURRY" in mq[0] and "KADAI CHICKEN" in mq[1], mq[:4]
         await c.screenshot(path=f"{SHOTS}/st3-rasoi-nonveg.png")
         await c.click('#vegbar [data-veg="veg"]'); await c.wait_for_timeout(300)
-        assert await c.locator("#m .vd.nv").count() == 0 and await c.locator("#m .vd.v").count() >= 30, "वेज = सिर्फ़ वेज"
-        assert "Biryani" not in (await c.inner_text("#cats")) or "Rice" in (await c.inner_text("#cats"))
-        await c.screenshot(path=f"{SHOTS}/st4-rasoi-veg.png")
-        await c.click('#m [data-p="rs-shahi-paneer"]'); await c.click('#m [data-p="rs-butter-naan"]'); await c.click('#m [data-p="rs-butter-naan"]'); await c.wait_for_timeout(150)
+        await c.click('#m [data-p="rs-shahi-paneer"]'); await c.wait_for_timeout(200)
+        g = await c.inner_text("#rsg"); assert "साथ में" in g and "Butter Tandoori Roti" in g, g  # 🍽️ 15-12: करी डालते ही "साथ में अक्सर लिया जाता है"
+        await c.screenshot(path=f"{SHOTS}/st4b-roti-sujhav.png")
+        await c.click('#m [data-p="rs-butter-naan"]'); await c.click('#m [data-p="rs-butter-naan"]'); await c.wait_for_timeout(150)
+        assert await c.locator("#rsg .vd.nv").count() == 0, "वेज में नॉन-वेज सुझाव नहीं"
         # 4) 🛒 किराना
         await c.click('#stores [data-st="mh"]'); await c.wait_for_timeout(300)
-        assert "KOOL" in await c.inner_text("#m") and "TOMATO" not in await c.inner_text("#m")
+        assert "KOOL" in (await c.inner_text("#m")).upper() and "TOMATO" not in (await c.inner_text("#m")).upper()
         await c.click('#m [data-p="a1"]'); await c.wait_for_timeout(150)
         assert "4 items" in await c.inner_text("#cbar")
         # 5) कार्ट: दुकान-वार
         await c.click("#cbar"); await c.wait_for_timeout(300)
         assert await c.locator("#ov .csh").count() == 3 and "2 separate deliveries" in await c.inner_text("#ov") and "दो अलग डिलीवरी" in await c.inner_text("#ov"), "177 + रसोई = दो अलग डिलीवरी"
-        t = await c.inner_text("#ov"); assert "minimum 30 min" in t and "delivery partner is free" in t and "Marwar Rasoi · Your bill" in t and await c.locator('[data-pay="u"][aria-pressed="true"]').count() == 1, "15-11: दुकान-वार समय + बिल + UPI पहले से चुना"
+        t = await c.inner_text("#ov"); assert "minimum 30 min" in t and "delivery partner is free" in t and "Your bill" in t and await c.locator('[data-pay="u"][aria-pressed="true"]').count() == 1, "15-11: दुकान-वार समय + बिल + UPI पहले से चुना"
         await c.screenshot(path=f"{SHOTS}/st5-cart.png", full_page=True)
         assert await c.locator("#loc").count() == 0, "लोकेशन (lat/lng) का बटन नहीं"
         await c.click("#place"); await c.wait_for_timeout(300); assert len(posted) == 0, "पता बिल्कुल खाली → ऑर्डर नहीं (कोई भी एक भरना काफ़ी)"
         await c.fill("#qt", "12/B")
         await c.fill("#un", "भैरव")
-        await c.click("#place"); await c.wait_for_timeout(1500)
+        await c.click("#place"); await c.wait_for_timeout(500)
+        if await c.locator("#fgno").count(): await c.click("#fgno")  # 🤔 15-12: रसोई का सामान है → एक बार "कुछ भूल तो नहीं गए?"
+        await c.wait_for_timeout(1500)
         assert len(posted) == 3, posted  # 177 (किराना + सब्ज़ी एक ही ऑर्डर, 12-12 रात) + रसोई + रसोई की नकल (177 में, घंटी के लिए)
         t = await c.inner_text("#ov"); assert "Pay now" in t and "min. 30 min" in t and await c.locator("#ov a.upi[href^='upi://pay?pa=']").count() == 1, "ऑर्डर के बाद: एक ही UPI (177) — एक ऑर्डर एक बिल"
         hs = await c.evaluate("[...document.querySelectorAll('#ov a.upi')].map(a=>decodeURIComponent(a.href))")
@@ -174,7 +202,8 @@ async def main():
         await c.evaluate("localStorage.setItem('mh_acc',JSON.stringify({nm:'Ramesh',ph:'9876543210'}))")
         # 5c) नया ग्राहक (18-11): Welcome में सिर्फ़ नाम + मोबाइल, पासवर्ड नहीं; रेटिंग/पसंद मोबाइल से; पासवर्ड वाला लॉगिन My orders में सबसे नीचे — ग़लत पर भी ऑर्डर नहीं रुकता
         n = await ctx.new_page(); await n.route("https://firestore.googleapis.com/**", fs); await n.route("https://177mhwcanteen-cyber.github.io/**", lambda r: r.fulfill(status=404, body="")); await n.route("**/config.js", lambda r: r.fulfill(body="window.SE_CONFIG={firebase:{projectId:'mh177-canteen',apiKey:'k'},stores:{rasoi:{pid:'marwar-rasoi-24d56',key:'r'},sabji:{pid:'sabji-express-9a8f0',key:'s',base:'https://177mhwcanteen-cyber.github.io/sabji-express-app/'}}};", content_type="application/javascript"))
-        await n.add_init_script("window.__rsClock='17:30';if(!sessionStorage.getItem('x')){localStorage.clear();sessionStorage.setItem('x','1')}"); await n.goto(c.url.split("?")[0] + "?s=rasoi&u=9876543210"); await n.wait_for_selector("#wgo")
+        await n.add_init_script("window.__rsClock='17:30';if(!sessionStorage.getItem('x')){localStorage.clear();sessionStorage.setItem('x','1')}"); await n.goto(c.url.split("?")[0] + "?s=rasoi&u=9876543210"); await n.wait_for_timeout(800)
+        assert await n.locator("#wgo").count() == 0, "15-12: Welcome अपने-आप नहीं"; await n.click("#me"); await n.wait_for_selector("#wgo")
         assert await n.input_value("#wph") == "9876543210" and await n.locator("#wpw").count() == 0 and await n.locator("#wreq").count() == 0, "Welcome में पासवर्ड नहीं"
         await n.screenshot(path=f"{SHOTS}/st6c-welcome.png"); await n.fill("#wnm", "Ramesh"); await n.click("#wgo"); await n.wait_for_timeout(900)
         assert await n.evaluate("JSON.parse(localStorage.getItem('mh_acc')).ph") == "9876543210", "सिर्फ़ नाम + मोबाइल से अंदर"
@@ -207,7 +236,7 @@ async def main():
         assert await a.locator("#sheet [data-somhide]").count() > 5 and await a.locator("#sheet [data-somrp]").count() > 5 and await a.locator("#sheet #somN").count() == 1
         assert await a.locator("#sheet [data-somt='rev']").count() == 1
         t = await a.inner_text("#sheet")
-        assert "ऑनलाइन मेन्यू" in t and "KADAI CHICKEN" in t and "60 आइटम" in t, t[:300]
+        assert "ऑनलाइन मेन्यू" in t and "KADAI CHICKEN" in t and "62 आइटम" in t, t[:300]  # 15-12: + Mix Veg Raita, Chicken Fried Rice
         await a.evaluate("SON._mt='sabji';SON.menus.ts=0;SON.menuSheet()"); await a.wait_for_timeout(1200)
         assert "TOMATO" in await a.inner_text("#sheet")
         assert "omenu" in await a.evaluate("SMN.acts().map(x=>x.k)")

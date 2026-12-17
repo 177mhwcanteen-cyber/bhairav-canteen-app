@@ -16,7 +16,7 @@ const MB=b=>b==null?"—":b>=1073741824?(b/1073741824).toFixed(1)+" GB":Math.max
 const P=()=>{try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.BtPrinter}catch(e){return null}};
 const has=f=>{const p=P();return !!(p&&typeof p[f]==="function"&&window.SE&&SE.isNative)};
 /* कभी न मिटने वाली चाबियाँ (फोन-याद) */
-SHL.KEEP=/^(se_outbox|se_bkp_|sak_me|se_tabs|se_cnt_|se_tok_|se_spare_no|se_dev|se_prn|se_printer|se_auth|se_pin|se_user|se_biller|se_settings|firebase|se_night|se_lite|se_srr|rep_|smn_|se_swhint)/;
+SHL.KEEP=/^(se_outbox|se_bkp_|sak_me|se_tabs|se_cnt_|se_tok_|se_spare_no|se_dev|se_prn|se_printer|se_auth|se_pin|se_user|se_biller|se_settings|firebase|se_night|se_lite|se_prem|se_srr|rep_|smn_|se_swhint)/;
 SHL.SAFE=["se_wx"];/* दोबारा बन जाने वाली */
 SHL.lite=()=>{try{return localStorage.getItem("se_lite")==="1"}catch(e){return false}};
 SHL.setLite=function(on){try{localStorage.setItem("se_lite",on?"1":"0")}catch(e){}document.documentElement.classList.toggle("se-lite",!!on)};
@@ -42,7 +42,7 @@ SHL.info=async function(){const o={native:false};
 /* ---------- 🧹 ऐप का कैश (सच में) ---------- */
 SHL.webClean=async function(){const r={sw:0,mem:0,ls:[]};
   /* ऑफ़लाइन कैश तभी मिटाओ जब नेट हो — वरना बिना नेट ऐप न खुले */
-  try{if(navigator.onLine!==false&&window.caches&&caches.keys){const K=await caches.keys();for(const k of K){if(await caches.delete(k))r.sw++}}}catch(e){}
+  try{if(navigator.onLine!==false&&window.caches&&caches.keys){const K=await caches.keys();for(const k of K){if(/^se-pvault/.test(k))continue;/* 🖼️ 17-12: फोटो-तिजोरी कभी नहीं मिटे */if(await caches.delete(k))r.sw++}}}catch(e){}
   try{if(window.SRR){SRR.C={};SRR.res=null}if(window.SCH)SCH._c={};if(window.SRP){SRP._c={};SRP.D={};SRP.X.res=null}if(window.SG)SG._rc=null;if(window.SQ)SQ.res=null;r.mem=1}catch(e){}
   try{SHL.SAFE.forEach(k=>{if(localStorage.getItem(k)!=null&&!SHL.KEEP.test(k)){localStorage.removeItem(k);r.ls.push(k)}})}catch(e){}
   return r};
@@ -89,7 +89,8 @@ const ring=(pct,lbl,val,sub,bad)=>{const p=Math.max(0,Math.min(100,pct==null?0:p
     <text x="32" y="36" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">${pct==null?"—":Math.round(p)+"%"}</text></svg><b>${E(lbl)}</b><span>${E(val)}</span>${sub?`<small>${E(sub)}</small>`:""}</div>`};
 SHL.bodyHTML=function(o){o=o||SHL.last||{};const lc=SHL.lastClean;
   const ram=o.ramTotal?Math.round(o.ramFree/o.ramTotal*100):null,disk=o.diskTotal?Math.round(o.diskFree/o.diskTotal*100):null;
-  return `${o.warn&&o.warn.length?`<div class="shl-w">⚠ फोन धीमा हो सकता है: ${o.warn.map(E).join(" · ")} — नीचे <b>🧹</b> और <b>📂</b> दबाएँ</div>`:`<div class="shl-ok">✅ फोन ठीक लग रहा है${o.native?"":" (पूरी जानकारी नए APK में)"}</div>`}
+  const pv=window.SPV&&SPV.stat?SPV.stat():null;/* 🖼️ 17-12 फोटो-तिजोरी */
+  return `${pv&&pv.want?`<div class="note" style="margin:0 0 6px">🖼️ फोटो फ़ोन में: <b>${pv.have}/${pv.want}</b>${pv.have<pv.want?" · बाकी नेट पर अपने-आप आएँगी":" · सब पक्की ✓"}</div>`:""}${o.warn&&o.warn.length?`<div class="shl-w">⚠ फोन धीमा हो सकता है: ${o.warn.map(E).join(" · ")} — नीचे <b>🧹</b> और <b>📂</b> दबाएँ</div>`:`<div class="shl-ok">✅ फोन ठीक लग रहा है${o.native?"":" (पूरी जानकारी नए APK में)"}</div>`}
     <div class="shl-gs">${ring(ram,"RAM खाली",o.ramTotal?MB(o.ramFree)+" / "+MB(o.ramTotal):o.ramTotalGB?"कुल ~"+o.ramTotalGB+" GB":"—",o.lowRamDevice?"कम-RAM फोन":"",o.ramLow||(ram!=null&&ram<15))}
       ${ring(disk,"जगह खाली",o.diskTotal?MB(o.diskFree)+" / "+MB(o.diskTotal):"—","",o.diskTotal&&o.diskFree<1073741824)}
       ${ring(o.cache!=null?Math.max(0,100-Math.min(100,o.cache/(300*1048576)*100)):null,"ऐप का कैश",o.cache!=null?MB(o.cache):o.webUsed!=null?MB(o.webUsed):"—",o.battery!=null?"🔋 "+o.battery+"%"+(o.powerSave?" · बचत चालू":""):"",o.cache>150*1048576)}</div>
@@ -101,6 +102,7 @@ SHL.bodyHTML=function(o){o=o||SHL.last||{};const lc=SHL.lastClean;
       <button type="button" class="shl-a" data-shl="power"><i>${PWR}</i><b>फोन रीस्टार्ट</b><small>${o.a11y?"पावर-मेन्यू":"एक बार अनुमति"}</small></button>
       <button type="button" class="shl-a" data-shl="net"><i>🔌</i><b>नेट दोबारा जोड़ें</b><small>${o.online===false?"📴 नेट नहीं":E(o.net||"ऑनलाइन")}${o.outbox?" · "+o.outbox+" बिल बाकी":""}</small></button>
       <button type="button" class="shl-a${SHL.lite()?" on":""}" data-shl="lite" aria-pressed="${SHL.lite()}"><i>🪶</i><b>हल्का मोड</b><small>${SHL.lite()?"चालू — तेज़":"सस्ते फोन के लिए"}</small></button>
+      ${window.SPL&&SPL.setPrem?`<button type="button" class="shl-a shl-wide${SPL.prem()?"":" on"}" data-shl="prem" aria-pressed="${!SPL.prem()}"><i>🎨</i><b>पुराना रूप</b><small>${SPL.prem()?"अभी नया प्रीमियम रूप — दबाएँ = पुराना":"चालू — दबाएँ = नया रूप"}</small></button>`:""}
     </div>
     <div class="shl-help" id="shlHelp" hidden></div>
     <p class="note" style="margin:6px 0 0">${E(o.model||"")}${o.sdk?" · Android SDK "+o.sdk:""}${o.cores?" · "+o.cores+" कोर":""} · फोन-याद ${MB(o.ls)} · हफ़्ते में एक बार 🧹 + 📂 और रोज़ रात फोन रीस्टार्ट = सस्ता फोन भी तेज़।</p>`};
@@ -117,7 +119,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-shl]
   try{if(k==="clean"){const r=await SHL.clean();T("🧹 साफ़ — "+MB(r.freed)+" खाली हुआ");await redraw();return}
     if(k==="files"){await SHL.cleaner()}else if(k==="restart"){T("🔄 ऐप दोबारा शुरू हो रहा है…");await SHL.restart();return}
     else if(k==="power"){await SHL.power()}else if(k==="net"){await SHL.net();await redraw();return}
-    else if(k==="lite"){SHL.setLite(!SHL.lite());T(SHL.lite()?"🪶 हल्का मोड चालू":"हल्का मोड बंद");await redraw();return}}
+    else if(k==="lite"){SHL.setLite(!SHL.lite());T(SHL.lite()?"🪶 हल्का मोड चालू":"हल्का मोड बंद");await redraw();return}
+    else if(k==="prem"&&window.SPL){SPL.setPrem(!SPL.prem());T(SPL.prem()?"🎨 नया प्रीमियम रूप चालू":"🎨 पुराना रूप चालू");await redraw();return}}
   finally{if(b.isConnected){b.disabled=false;if(sm&&sm.textContent==="⏳ …")sm.textContent=old}}});
 /* 👤 नाम वाली शीट में सीधा (06-12 शाम, विक्रम जी: "साथी के लिए सेटिंग नहीं खुलती — नाम वाले बटन में ही फोन की सेहत ग्राफ़िक्स के साथ, वहीं से सब काम, लाइव दिखे")
    मालिक और हर साथी — गोले (RAM · जगह · कैश) हर 4 सेकंड ताज़ा जब तक शीट खुली, नीचे 6 बटन; पूरा पन्ना = "पूरा देखें ›" */
@@ -160,7 +163,7 @@ const css=document.createElement("style");css.textContent=`
 .shl .shl-gs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
 .shl-g{display:grid;justify-items:center;text-align:center;gap:1px;padding:8px 4px;border-radius:16px;background:var(--surface2,#f2f2f5);color:var(--ink)}
 .shl-g b{font-size:12.5px}.shl-g span{font-size:11.5px;font-weight:700;color:var(--muted)}.shl-g small{font-size:10.5px;color:var(--muted)}
-.shl-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shl-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shl-acts .shl-wide{grid-column:1/-1}
 .shl-a{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:10px;min-height:64px;cursor:pointer}
 .shl-a i{grid-row:1/3;font-style:normal;font-size:24px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-bg,#fff1e6)}
 .shl-a b{font-size:14px;line-height:1.2}.shl-a small{font-size:11.5px;color:var(--muted);line-height:1.2}.shl-a.on{border-color:var(--leaf,#16a34a);background:var(--leaf-bg,#e7f5ec)}
