@@ -1,0 +1,1744 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261217-01",
+ "date": "2026-12-17",
+ "by": "Claude",
+ "note": "🆕 नया स्टॉक 17-12 (विक्रम जी की फ़ोटो + गिनती; पुराना स्टॉक Z-20261217 से शून्य) — भाव 177 MH जैसा, जहाँ विक्रम जी ने अलग बताया वहाँ उनका",
+ "items": [
+  {
+   "id": "b8903553601491",
+   "name": "RAM BANDHU MANGO PICKLE 500 G JAR",
+   "short": "RAMBANDHU MANGO PKL 500G",
+   "hi": "राम बंधु आम का अचार 500 ग्राम",
+   "brand": "RAM BANDHU",
+   "size": "500g",
+   "cat": "kirana",
+   "sub": "achar",
+   "unit": "pc",
+   "barcode": "8903553601491",
+   "mrp": 140,
+   "sale": 120,
+   "ph": "ab276499",
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8903553648434",
+   "name": "RAM BANDHU CHILLI PICKLE 200 G JAR",
+   "short": "RAMBANDHU MIRCH PKL 200G",
+   "hi": "राम बंधु मिर्च का अचार 200 ग्राम",
+   "brand": "RAM BANDHU",
+   "size": "200g",
+   "cat": "kirana",
+   "sub": "achar",
+   "unit": "pc",
+   "barcode": "8903553648434",
+   "mrp": 75,
+   "sale": 72,
+   "ph": "36f70151",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-gayatri-lahsun-achar-garlic-pickle-300-g",
+   "name": "GAYATRI LAHSUN ACHAR (GARLIC PICKLE) 300 G JAR",
+   "short": "GAYATRI LAHSUN PKL 300G",
+   "hi": "गायत्री लहसुन अचार 300 ग्राम",
+   "brand": "GAYATRI",
+   "size": "300g",
+   "cat": "kirana",
+   "sub": "achar",
+   "unit": "pc",
+   "barcode": "2000000105000",
+   "mrp": 145,
+   "sale": 142,
+   "ph": "a51eb464",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510834",
+   "name": "20-20 CHIA SEED 200 G JAR",
+   "short": "20-20 CHIA SEED 200G",
+   "hi": "20-20 चिया बीज 200 ग्राम",
+   "brand": "20-20",
+   "size": "200g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510834",
+   "mrp": 349,
+   "sale": 198,
+   "ph": "459d93ad",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510810",
+   "name": "20-20 FLAX SEED 200 G JAR",
+   "short": "20-20 FLAX SEED 200G",
+   "hi": "20-20 अलसी के बीज 200 ग्राम",
+   "brand": "20-20",
+   "size": "200g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510810",
+   "mrp": 299,
+   "sale": 180,
+   "ph": "5bbb2d92",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906162710370",
+   "name": "ROAVEN ROASTED CHANA (ANNAGIRI)",
+   "short": "ROAVEN ROASTED CHANA",
+   "cat": "kirana",
+   "unit": "pc",
+   "barcode": "8906162710370",
+   "mrp": 150,
+   "sale": 150,
+   "ph": "58b87b96",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-hing-jeera-chana-500-g-shraddha",
+   "name": "HING JEERA CHANA 500 G (SHRADDHA BITES)",
+   "short": "HING JEERA CHANA 500G",
+   "hi": "हींग जीरा चना 500 ग्राम",
+   "size": "500g",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "2000000136202",
+   "mrp": 110,
+   "sale": 110,
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510407",
+   "name": "20-20 DIVINE ROASTED & SALTED PISTACHIOS CALIFORNIA JUMBO 250 G",
+   "short": "20-20 PISTA SALTED 250G",
+   "hi": "20-20 रोस्टेड नमकीन पिस्ता 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510407",
+   "mrp": 799,
+   "sale": 598,
+   "ph": "bd6659cb",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901652141511",
+   "name": "PRIYAGOLD MAGIC FRUIT CAKE 150 G",
+   "short": "PRIYAGOLD FRUIT CAKE 150",
+   "hi": "प्रियागोल्ड मैजिक फ्रूट केक 150 ग्राम",
+   "brand": "PRIYAGOLD",
+   "size": "150g",
+   "cat": "kirana",
+   "sub": "bakery",
+   "unit": "pc",
+   "barcode": "8901652141511",
+   "mrp": 38,
+   "sale": 38,
+   "ph": "b6318b9d",
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901207032103",
+   "name": "REAL FRUIT POWER GUAVA 180ML",
+   "short": "REAL GUAVA 180ML",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901207032103",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "e9f44926",
+   "inq": 25,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901888006370",
+   "name": "REAL ORANGE JUICE 180 ML",
+   "short": "REAL ORANGE 180ML",
+   "hi": "रियल ऑरेंज जूस 180 मि.ली.",
+   "brand": "REAL",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901888006370",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "b794c956",
+   "inq": 28,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901888006363",
+   "name": "REAL MIXED FRUIT JUICE 180 ML",
+   "short": "REAL MIXED FRUIT 180ML",
+   "hi": "रियल मिक्स फ्रूट जूस 180 मि.ली.",
+   "brand": "REAL",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901888006363",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "9e197506",
+   "inq": 26,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-moongfali-dana-raw-peanuts-500-g-loose-p",
+   "name": "MOONGFALI DANA (RAW PEANUTS) 500 G LOOSE PACK",
+   "short": "MOONGFALI DANA 500G",
+   "hi": "मूंगफली दाना 500 ग्राम (खुला पैक)",
+   "size": "500g",
+   "cat": "kirana",
+   "sub": "rashan",
+   "unit": "pc",
+   "barcode": "2000000102702",
+   "mrp": 90,
+   "sale": 90,
+   "ph": "88641185",
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764052910",
+   "name": "LIMCA LIME & LEMON 250 ML",
+   "short": "LIMCA 250ML",
+   "hi": "लिम्का 250 ml",
+   "brand": "LIMCA",
+   "size": "250ml",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764052910",
+   "mrp": 20,
+   "sale": 20,
+   "inq": 25,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901262151931",
+   "name": "AMUL KADAI DOODH BOTTLE",
+   "short": "AMUL KADAI DOODH",
+   "hi": "अमूल कढ़ाई दूध",
+   "brand": "AMUL",
+   "cat": "kirana",
+   "sub": "dairy",
+   "unit": "pc",
+   "barcode": "8901262151931",
+   "mrp": 25,
+   "sale": 25,
+   "ph": "8cccb42f",
+   "inq": 14,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901262151429",
+   "name": "AMUL COFFEE BOTTLE ₹30",
+   "short": "AMUL COFFEE ₹30",
+   "hi": "अमूल कॉफ़ी बोतल",
+   "brand": "AMUL",
+   "cat": "dairy",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901262151429",
+   "mrp": 30,
+   "sale": 30,
+   "inq": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901262152341",
+   "name": "AMUL KOOL GOLD PREMIUM KESAR FLAVOURED MILK",
+   "short": "AMUL KOOL GOLD KESAR",
+   "hi": "अमूल कूल गोल्ड केसर",
+   "brand": "AMUL",
+   "cat": "kirana",
+   "sub": "dairy",
+   "unit": "pc",
+   "barcode": "8901262152341",
+   "mrp": 30,
+   "sale": 30,
+   "ph": "879d6122",
+   "inq": 15,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764042911",
+   "name": "THUMS UP 250 ML",
+   "short": "THUMS UP 250ML",
+   "hi": "थम्स अप 250 ml",
+   "brand": "THUMS",
+   "size": "250ml",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764042911",
+   "mrp": 20,
+   "sale": 20,
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764042300",
+   "name": "THUMS UP ₹50 BOTTLE",
+   "short": "THUMS UP ₹50",
+   "hi": "थम्स अप ₹50 बोतल",
+   "brand": "THUMS UP",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764042300",
+   "mrp": 50,
+   "sale": 50,
+   "ph": "14935e40",
+   "inq": 12,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764032271",
+   "name": "SPRITE LEMON-LIME 750ML",
+   "short": "SPRITE 750ML",
+   "hi": "स्प्राइट 750 मि.ली.",
+   "brand": "SPRITE",
+   "size": "750ml",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764032271",
+   "mrp": 40,
+   "sale": 40,
+   "inq": 19,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764042270",
+   "name": "THUMS UP 750ML",
+   "short": "THUMS UP 750ML",
+   "hi": "थम्स अप 750 मि.ली.",
+   "brand": "THUMS UP",
+   "size": "750ml",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764042270",
+   "mrp": 40,
+   "sale": 40,
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764072277",
+   "name": "KINLEY STRONG SODA 750ML",
+   "short": "KINLEY SODA 750ML",
+   "hi": "किनले स्ट्रॉन्ग सोडा 750 मि.ली.",
+   "brand": "KINLEY",
+   "size": "750ml",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764072277",
+   "mrp": 20,
+   "sale": 20,
+   "inq": 34,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-royal-german-cream-roll-pc",
+   "name": "ROYAL GERMAN BAKE CREAM ROLL 1 PC",
+   "short": "CREAM ROLL 1 PC",
+   "hi": "क्रीम रोल (1 पीस)",
+   "brand": "ROYAL GERMAN BAKE",
+   "cat": "mithai",
+   "sub": "bakery",
+   "unit": "pc",
+   "barcode": "2000000515007",
+   "mrp": 15,
+   "sale": 15,
+   "ph": "67596509",
+   "inq": 40,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-royal-german-cream-roll-box-10",
+   "name": "ROYAL GERMAN BAKE CREAM ROLL BOX (10 PC)",
+   "short": "CREAM ROLL BOX 10PC",
+   "hi": "रॉयल जर्मन क्रीम रोल डिब्बा (10 पीस)",
+   "brand": "ROYAL GERMAN BAKE",
+   "cat": "mithai",
+   "sub": "bakery",
+   "unit": "pc",
+   "mrp": 150,
+   "sale": 150,
+   "perPack": 10,
+   "packOf": "g-royal-german-cream-roll-pc",
+   "track": false,
+   "ph": "066166af",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901764082405",
+   "name": "KINLEY PACKAGED DRINKING WATER 1L",
+   "short": "KINLEY PACKAGED DRINKING",
+   "hi": "किनले पानी 1 लीटर",
+   "brand": "KINLEY",
+   "size": "1L",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901764082405",
+   "mrp": 20,
+   "sale": 20,
+   "inq": 14,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8908004942055",
+   "name": "TAPARIA DHANIYA POWDER 200G",
+   "short": "TAPARIA DHANIYA 200G",
+   "hi": "तापड़िया धनिया पाउडर",
+   "brand": "TAPARIA",
+   "size": "200G",
+   "cat": "kirana",
+   "sub": "masala",
+   "unit": "pc",
+   "barcode": "8908004942055",
+   "mrp": 80,
+   "sale": 70,
+   "ph": "345dc320",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-sunstar-haldi-powder-small-40",
+   "name": "SUNSTAR HALDI POWDER SMALL ₹40",
+   "short": "SUNSTAR HALDI ₹40",
+   "hi": "सनस्टार हल्दी पाउडर छोटा ₹40",
+   "brand": "SUNSTAR",
+   "cat": "kirana",
+   "sub": "masala",
+   "unit": "pc",
+   "mrp": 40,
+   "sale": 40,
+   "ph": "10d936d1",
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "tag": 1
+  },
+  {
+   "id": "b8908004942000",
+   "name": "TAPARIA CHILLI POWDER 100G",
+   "short": "TAPARIA CHILLI PWD 100G",
+   "hi": "तापड़िया मिर्च पाउडर",
+   "brand": "TAPARIA",
+   "size": "100G",
+   "cat": "kirana",
+   "sub": "masala",
+   "unit": "pc",
+   "barcode": "8908004942000",
+   "mrp": 50,
+   "sale": 40,
+   "ph": "71bf1dee",
+   "inq": 7,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901652140026",
+   "name": "PRIYAGOLD BUTTER BITE BUTTER COOKIES 65G",
+   "short": "PRIYAGOLD BTRBITE 65G",
+   "hi": "प्रियागोल्ड बटर बाइट कुकीज़ 65 ग्राम",
+   "brand": "PRIYAGOLD",
+   "size": "65g",
+   "cat": "kirana",
+   "sub": "sweet",
+   "unit": "pc",
+   "barcode": "8901652140026",
+   "mrp": 10,
+   "sale": 10,
+   "inq": 30,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510261",
+   "name": "20-20 CASHEW CHOICE PREMIUM QUALITY 250 G",
+   "short": "20-20 CASHEW CHOICE 250G",
+   "hi": "20-20 काजू चॉइस 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510261",
+   "mrp": 599,
+   "sale": 325,
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-kala-chana-500g",
+   "name": "KALA CHANA 500G",
+   "short": "KALA CHANA 500G",
+   "cat": "kirana",
+   "sub": "dal",
+   "unit": "pc",
+   "barcode": "2900000985100",
+   "mrp": 65,
+   "sale": 65,
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510872",
+   "name": "20-20 BRAIN NUT WALNUT KERNELS 250 G BOX",
+   "short": "20-20 WALNUT KERNEL 250G",
+   "hi": "20-20 ब्रेन नट अखरोट गिरी 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510872",
+   "mrp": 599,
+   "sale": 413,
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510520",
+   "name": "20-20 ANJEER DAILY NEEDS DRY FIG 250 G BOX",
+   "short": "20-20 ANJEER 250G",
+   "hi": "20-20 अंजीर डेली नीड्स 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510520",
+   "mrp": 549,
+   "sale": 255,
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510247",
+   "name": "20-20 HEALTHY RAISINS KISHMISH 250 G POUCH",
+   "short": "20-20 KISHMISH 250G",
+   "hi": "20-20 हेल्दी किशमिश 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510247",
+   "mrp": 599,
+   "sale": 195,
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079511121",
+   "name": "20-20 CALIFORNIA ALMONDS 250 G (YELLOW POUCH)",
+   "short": "20-20 ALMOND 250G YLW",
+   "hi": "20-20 कैलिफ़ोर्निया बादाम 250 ग्राम (पीला पैक)",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079511121",
+   "mrp": 999,
+   "sale": 389,
+   "ph": "e412c125",
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510001",
+   "name": "20-20 CALIFORNIA ALMONDS GLUTEN FREE SNACK 250 G (BLUE POUCH)",
+   "short": "20-20 ALMOND 250G BLUE",
+   "hi": "20-20 कैलिफ़ोर्निया बादाम 250 ग्राम (नीला पैक)",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510001",
+   "mrp": 499,
+   "sale": 349,
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510698",
+   "name": "20-20 BLACK RAISINS SEED 250 G POUCH",
+   "short": "20-20 BLACK RAISIN 250G",
+   "hi": "20-20 काली किशमिश (बीज वाली) 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "8906079510698",
+   "mrp": 499,
+   "sale": 198,
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b0820294212459",
+   "name": "BC NAVRATAN MIXTURE 400G",
+   "short": "BC NAVRATAN MIXTURE 400G",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "0820294212459",
+   "mrp": 135,
+   "sale": 135,
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906005509215",
+   "name": "BIKAJI BOONDI BHJ 400G",
+   "short": "BIKAJI BOONDI BHJ 400G",
+   "hi": "बीकाजी बूंदी भुजिया 400 ग्राम",
+   "brand": "BIKAJI",
+   "size": "400g",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8906005509215",
+   "mrp": 105,
+   "sale": 105,
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b0820294212237",
+   "name": "BC BIKANERI BHUJIA 400G",
+   "short": "BC BIKANERI BHUJIA 400G",
+   "hi": "बीसी बीकानेरी भुजिया 400 ग्राम",
+   "brand": "BC",
+   "size": "400g",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "0820294212237",
+   "mrp": 135,
+   "sale": 135,
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901652140200",
+   "name": "PRIYAGOLD CLASSIC CREME CHOCO BISCUIT",
+   "short": "PRIYAGOLD CLASSIC CHOCO",
+   "hi": "प्रियागोल्ड क्लासिक क्रीम चॉको",
+   "brand": "PRIYAGOLD",
+   "cat": "kirana",
+   "sub": "sweet",
+   "unit": "pc",
+   "barcode": "8901652140200",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "b0c5e05e",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901652142143",
+   "name": "PRIYAGOLD BUTTER DELITE NAMKEEN BISCUITS 70G",
+   "short": "PRIYAGOLD BTR DELITE 70G",
+   "hi": "प्रियागोल्ड बटर डिलाइट बिस्किट 70 ग्राम",
+   "brand": "PRIYAGOLD",
+   "size": "70g",
+   "cat": "kirana",
+   "sub": "sweet",
+   "unit": "pc",
+   "barcode": "8901652142143",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "592e0664",
+   "inq": 15,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901652140583",
+   "name": "PRIYAGOLD PUFF CHOCO VANILLA 80 G",
+   "short": "PRIYAGOLD PUFF 80G",
+   "hi": "प्रियागोल्ड पफ चोको वनीला",
+   "brand": "PRIYAGOLD",
+   "size": "80g",
+   "cat": "kirana",
+   "sub": "bakery",
+   "unit": "pc",
+   "barcode": "8901652140583",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "75c732ea",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901652141344",
+   "name": "PRIYAGOLD BUTTER BITE BUTTER COOKIES 130G",
+   "short": "PRIYAGOLD BTRBITE 130G",
+   "hi": "प्रियागोल्ड बटर बाइट कुकीज़ 130 ग्राम",
+   "brand": "PRIYAGOLD",
+   "size": "130g",
+   "cat": "kirana",
+   "sub": "sweet",
+   "unit": "pc",
+   "barcode": "8901652141344",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "1401590f",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906162710097",
+   "name": "KHARI SING 500 G (ROAVEN)",
+   "short": "KHARI SING 500G",
+   "hi": "खारी सिंग 500 ग्राम",
+   "size": "500g",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8906162710097",
+   "mrp": 120,
+   "sale": 120,
+   "ph": "88c85fe9",
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8908013486403",
+   "name": "GAYATRI KER SANGARI PICKLE 500 G JAR",
+   "short": "GAYATRI KER SANGRI 500G",
+   "hi": "गायत्री केर सांगरी अचार 500 ग्राम",
+   "brand": "GAYATRI",
+   "size": "500g",
+   "cat": "kirana",
+   "sub": "achar",
+   "unit": "pc",
+   "barcode": "8908013486403",
+   "mrp": 320,
+   "sale": 298,
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8908012540687",
+   "name": "HATRIC EXTRA POWER DETERGENT CAKE ₹10",
+   "short": "HATRIC DETERGENT CAKE ₹1",
+   "hi": "हैट्रिक डिटर्जेंट केक ₹10",
+   "cat": "daily",
+   "sub": "clean",
+   "unit": "pc",
+   "barcode": "8908012540687",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "7773ad44",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901207056659",
+   "name": "DABUR RED PASTE 45G",
+   "short": "DABUR RED PASTE 45G",
+   "brand": "DABUR",
+   "cat": "daily",
+   "unit": "pc",
+   "barcode": "8901207056659",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "b099bf25",
+   "inq": 24,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b0648564085219",
+   "name": "GAJVAR KING'S PREMIUM DATES WITH SEED (KHAJOOR) 500 G",
+   "short": "KING'S DATES 500G",
+   "hi": "गजवर किंग्स खजूर (बीज वाली) 500 ग्राम",
+   "brand": "GAJVAR",
+   "size": "500g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "0648564085219",
+   "mrp": 130,
+   "sale": 99,
+   "ph": "42c414ae",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b0648564085172",
+   "name": "GAJVAR SAMRAT SEEDLESS DATES (KHAJOOR) 500 G",
+   "short": "SEEDLESS DATES 500G",
+   "hi": "गजवर सम्राट बीज-रहित खजूर 500 ग्राम",
+   "brand": "GAJVAR",
+   "size": "500g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "barcode": "0648564085172",
+   "mrp": 180,
+   "sale": 109,
+   "ph": "7616c40c",
+   "inq": 6,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-punjabi-chikki-200-g",
+   "name": "PUNJABI CHIKKI 200 G",
+   "short": "PUNJABI CHIKKI 200G",
+   "hi": "पंजाबी चिक्की 200 ग्राम",
+   "brand": "PRIYAGOLD",
+   "size": "200g",
+   "cat": "kirana",
+   "sub": "sweet",
+   "unit": "pc",
+   "barcode": "2000000135106",
+   "mrp": 60,
+   "sale": 50,
+   "ph": "19a155f8",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8904000925832",
+   "name": "ANCHOR TOOTHBRUSH",
+   "short": "ANCHOR TOOTHBRUSH",
+   "hi": "एंकर टूथब्रश",
+   "brand": "ANCHOR",
+   "cat": "daily",
+   "sub": "personal",
+   "unit": "pc",
+   "barcode": "8904000925832",
+   "mrp": 45,
+   "sale": 45,
+   "ph": "e6166a96",
+   "inq": 9,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8902102197508",
+   "name": "MAXO A-GRADE MOSQUITO COIL 10 COILS",
+   "short": "MAXO COIL 10 PC",
+   "hi": "मैक्सो मच्छर कॉइल (10 कॉइल)",
+   "brand": "MAXO",
+   "size": "10 coils",
+   "cat": "daily",
+   "sub": "home",
+   "unit": "pc",
+   "barcode": "8902102197508",
+   "mrp": 33,
+   "sale": 33,
+   "ph": "42c2406f",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906007280044",
+   "name": "FORTUNE SOYA HEALTH REFINED SOYABEAN OIL 800 G",
+   "short": "FORTUNE SOYA HEALTH 800G",
+   "hi": "फॉर्च्यून सोया हेल्थ रिफाइंड सोयाबीन तेल 800 ग्राम",
+   "brand": "FORTUNE",
+   "size": "800g",
+   "cat": "kirana",
+   "sub": "oil",
+   "unit": "pc",
+   "barcode": "8906007280044",
+   "mrp": 175,
+   "sale": 170,
+   "ph": "6b7ae42e",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-hajmola-mr-aam-pc",
+   "name": "DABUR HAJMOLA MR AAM 1 PC",
+   "short": "HAJMOLA MR AAM 1 PC",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "barcode": "2000000154107",
+   "mrp": 1,
+   "sale": 1,
+   "ph": "e989fa6b",
+   "inq": 100,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901207046933",
+   "name": "DABUR HAJMOLA MR AAM JAR (30 PC)",
+   "short": "HAJMOLA MR AAM JAR 30PC",
+   "hi": "हाज़मोला मिस्टर आम डब्बा",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "barcode": "8901207046933",
+   "mrp": 30,
+   "sale": 30,
+   "perPack": 30,
+   "packOf": "g-hajmola-mr-aam-pc",
+   "track": false,
+   "ph": "68368062",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-tapi-jelly-ball-pc",
+   "name": "TAPI JELLY BALL CANDY 1 PC",
+   "short": "TAPI JELLY BALL 1 PC",
+   "hi": "तापी जेली बॉल 1 पीस",
+   "brand": "TAPI",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "mrp": 1,
+   "sale": 1,
+   "ph": "37975c76",
+   "inq": 70,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906033571802",
+   "name": "TAPI JELLY BALL MIX FRUIT CANDY JAR (125 PC)",
+   "short": "TAPI JELLY BALL JAR 125",
+   "hi": "तापी जेली बॉल डब्बा",
+   "brand": "TAPI",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "barcode": "8906033571802",
+   "mrp": 125,
+   "sale": 120,
+   "perPack": 125,
+   "packOf": "g-tapi-jelly-ball-pc",
+   "track": false,
+   "ph": "3afa3bc2",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901393018769",
+   "name": "ALPENLIEBE CREAM STRAWBERRY STICK",
+   "short": "ALPENLIEBE STRAWBERRY ST",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "barcode": "8901393018769",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "e3ac6cae",
+   "inq": 24,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901393018752",
+   "name": "ALPENLIEBE CARAMEL STICK",
+   "short": "ALPENLIEBE CARAMEL STICK",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "barcode": "8901393018752",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "c00d25cc",
+   "inq": 24,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-lavian-gumfresh-pc",
+   "name": "LAVIAN GUMFRESH PEPPERMINT 1 PC",
+   "short": "GUMFRESH PEPPERMINT 1 PC",
+   "hi": "लावियन गमफ्रेश 1 पीस",
+   "brand": "LAVIAN",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "mrp": 1,
+   "sale": 1,
+   "ph": "1fba4da5",
+   "inq": 80,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-vicks-double-power-pc",
+   "name": "VICKS COUGH DROPS DOUBLE POWER 1 PC",
+   "short": "VICKS DOUBLE POWER 1 PC",
+   "hi": "विक्स कफ ड्रॉप 1 पीस",
+   "brand": "VICKS",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "mrp": 2,
+   "sale": 2,
+   "ph": "24b462c9",
+   "inq": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-candylake-milkiez-pc",
+   "name": "CANDYLAKE MILKIEZ CANDY 1 PC",
+   "short": "MILKIEZ CANDY 1 PC",
+   "hi": "कैंडीलेक मिल्कीज़ 1 पीस",
+   "brand": "CANDYLAKE",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "mrp": 1,
+   "sale": 1,
+   "ph": "8e959194",
+   "inq": 50,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8908008559518",
+   "name": "CANDYLAKE MILKIEZ JAR (160 PC)",
+   "short": "MILKIEZ JAR 160PC",
+   "hi": "मिल्कीज़ डब्बा",
+   "brand": "CANDYLAKE",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "barcode": "8908008559518",
+   "mrp": 160,
+   "sale": 160,
+   "perPack": 160,
+   "packOf": "g-candylake-milkiez-pc",
+   "track": false,
+   "ph": "8e959194",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-sania-active-padlock-43-mm-pc",
+   "name": "SANIA ACTIVE PADLOCK 43 MM 1 PC",
+   "short": "SANIA TALA 43MM 1 PC",
+   "hi": "सानिया एक्टिव ताला 43mm",
+   "size": "43mm",
+   "cat": "daily",
+   "sub": "home",
+   "unit": "pc",
+   "barcode": "2000000403205",
+   "mrp": 60,
+   "sale": 60,
+   "ph": "4cb234d1",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-nataraj-621-bold-pencils-1-pc-pc",
+   "name": "NATARAJ 621 BOLD PENCILS 1 PC",
+   "short": "NATARAJ 621 PENCIL 1 PC",
+   "hi": "नटराज 621 पेंसिल",
+   "brand": "NATARAJ",
+   "size": "1 PC",
+   "cat": "stationery",
+   "sub": "pen",
+   "unit": "pc",
+   "barcode": "2000000803401",
+   "mrp": 5,
+   "sale": 5,
+   "ph": "d49367d5",
+   "inq": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901324054972",
+   "name": "NATARAJ 621 BOLD PENCILS 10 PC",
+   "short": "NATARAJ 621 PENCIL 10PC",
+   "hi": "नटराज 621 पेंसिल",
+   "brand": "NATARAJ",
+   "cat": "stationery",
+   "sub": "pen",
+   "unit": "pc",
+   "barcode": "8901324054972",
+   "mrp": 50,
+   "sale": 50,
+   "perPack": 10,
+   "packOf": "g-nataraj-621-bold-pencils-1-pc-pc",
+   "track": false,
+   "ph": "d49367d5",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-apsara-platinum-extra-dark-pencils-1-pc-pc",
+   "name": "APSARA PLATINUM EXTRA DARK PENCILS 1 PC",
+   "short": "APSARA PLATINUM PEN 1 PC",
+   "hi": "अप्सरा प्लैटिनम पेंसिल",
+   "brand": "APSARA",
+   "size": "1 PC",
+   "cat": "stationery",
+   "sub": "pen",
+   "unit": "pc",
+   "barcode": "2000000803203",
+   "mrp": 6,
+   "sale": 6,
+   "ph": "0e8134a2",
+   "inq": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901324055795",
+   "name": "APSARA PLATINUM EXTRA DARK PENCILS 10 PC",
+   "short": "APSARA PLATINUM PE 10PC",
+   "hi": "अप्सरा प्लैटिनम पेंसिल",
+   "brand": "APSARA",
+   "cat": "stationery",
+   "sub": "pen",
+   "unit": "pc",
+   "barcode": "8901324055795",
+   "mrp": 58,
+   "sale": 58,
+   "perPack": 10,
+   "packOf": "g-apsara-platinum-extra-dark-pencils-1-pc-pc",
+   "track": false,
+   "ph": "0bef0e6f",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-doms-x-tra-super-dark-pencils-1-pc-pc",
+   "name": "DOMS X-TRA SUPER DARK PENCILS 1 PC",
+   "short": "DOMS XTRA PENCIL 1 PC",
+   "hi": "डोम्स एक्स्ट्रा सुपर डार्क पेंसिल",
+   "brand": "DOMS",
+   "size": "1 PC",
+   "cat": "stationery",
+   "sub": "pen",
+   "unit": "pc",
+   "barcode": "2000000803302",
+   "mrp": 6,
+   "sale": 6,
+   "ph": "2cfd270b",
+   "inq": 30,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8908004279304",
+   "name": "DOMS X-TRA SUPER DARK PENCILS 10 PC",
+   "short": "DOMS XTRA PENCIL 10PC",
+   "hi": "डोम्स एक्स्ट्रा सुपर डार्क पेंसिल",
+   "brand": "DOMS",
+   "cat": "stationery",
+   "sub": "pen",
+   "unit": "pc",
+   "barcode": "8908004279304",
+   "mrp": 60,
+   "sale": 56,
+   "perPack": 10,
+   "packOf": "g-doms-x-tra-super-dark-pencils-1-pc-pc",
+   "track": false,
+   "ph": "179bd73a",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-supreme-register-180-pages",
+   "name": "SUPREME REGISTER 180 PAGES",
+   "short": "SUPREME REGISTER 180P",
+   "hi": "सुप्रीम रजिस्टर 180 पेज",
+   "brand": "SUPREME",
+   "size": "180 PAGES",
+   "cat": "stationery",
+   "sub": "copy",
+   "unit": "pc",
+   "barcode": "2000000804408",
+   "mrp": 101.05,
+   "sale": 101,
+   "ph": "5bcba74c",
+   "inq": 6,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b4987176373267",
+   "name": "TIDE DOUBLE POWER",
+   "short": "TIDE DOUBLE POWER",
+   "hi": "टाइड डबल पावर (पैकेट)",
+   "brand": "TIDE",
+   "cat": "daily",
+   "sub": "clean",
+   "unit": "pc",
+   "barcode": "4987176373267",
+   "mrp": 65,
+   "sale": 65,
+   "ph": "f21e79f4",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8909106089426",
+   "name": "LUX GLOW VITAMIN C+E JASMINE SOAP ₹10",
+   "short": "LUX GLOW JASMINE ₹10",
+   "hi": "लक्स ग्लो जैस्मिन साबुन ₹10",
+   "brand": "LUX",
+   "cat": "daily",
+   "sub": "clean",
+   "unit": "pc",
+   "barcode": "8909106089426",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "5a7aadfa",
+   "inq": 8,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-singhal-long-notebook-240p",
+   "name": "SINGHAL SPORTS LONG NOTEBOOK 240 PAGES",
+   "short": "SINGHAL LONG NOTEBOOK",
+   "hi": "सिंघल लंबी कॉपी 240 पेज",
+   "brand": "SINGHAL",
+   "cat": "stationery",
+   "sub": "copy",
+   "unit": "pc",
+   "mrp": 85,
+   "sale": 70,
+   "ph": "204322e7",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "tag": 1
+  }
+ ]
+}
