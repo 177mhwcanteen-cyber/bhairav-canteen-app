@@ -1,0 +1,41 @@
+e2e exit 0
+8
+==> out/e2e.log <==
+⏰ एक्सपायरी पास (5): NC SINGDANA 500G (एक्सपायर), LAYS WAVY C&O 25 (एक्सपायर), TAPARIA MAIDA 500G (एक्सपायर), LAHORI NIMBOO 300ML (21 दिन बचे), AMUL KOOL ELAICHI 180ML (एक्सपायर)
+
+✅ भैरव कैंटीन: पूरा टेस्ट पास
+
+==> out/t-feed.log <==
+127.0.0.1 - - [17/Dec/2026 21:50:54] "GET /img/w/ms-paneer.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 21:50:54] "GET /img/w/ms-jalebi.jpg HTTP/1.1" 200 -
+✅ मेन्यू कभी बंद न हो — पूरी जाँच पास
+
+==> out/t-khoj.log <==
+
+==> out/t-online.log <==
+account/live/points ok
+customer page ok
+✅ ऑनलाइन दुकान टेस्ट पास
+
+==> out/t-org.log <==
+127.0.0.1 - - [17/Dec/2026 21:51:17] code 404, message File not found
+127.0.0.1 - - [17/Dec/2026 21:51:17] "GET /data/items/X1.json?t=1797524477264 HTTP/1.1" 404 -
+✅ संस्था-पहरा टेस्ट पास (bhairav)
+
+==> out/t-packs.log <==
+zero 4 सामान
+fresh {'none': 0, 'n': 67, 'exp': 67, 'nwOn': True, 'oldDb': [False, 'fresh-1797524485387'], 'again': 0} 67
+✅ खेप टेस्ट पास
+
+==> out/t-rank.log <==
+127.0.0.1 - - [17/Dec/2026 21:51:42] "GET /img/w/ms-paneer.jpg HTTP/1.1" 200 -
+✅ rank.json ठीक — 0 सामान, सिर्फ़ क्रम
+✅ बिक्री-क्रम, खोज, नाम-पहचान, बैनर, छाँटना — पूरा पास
+
+==> out/t-saath.log <==
+
+==> out/t-stores.log <==
+127.0.0.1 - - [17/Dec/2026 21:52:10] "GET /fonts/mukta-devanagari-700-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 21:52:10] "GET /fonts/mukta-devanagari-400-normal.woff2 HTTP/1.1" 200 -
+✅ तीन-दुकान ऑर्डर-पेज टेस्ट पास
+314250f400beebbd16079db68d009ae5a58df300 Thu Dec 17 16:22:17 UTC 2026
