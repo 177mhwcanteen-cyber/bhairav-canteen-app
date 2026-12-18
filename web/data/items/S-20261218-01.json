@@ -1,0 +1,373 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261218-01",
+ "date": "2026-12-18",
+ "by": "Claude",
+ "note": "🆕 नया स्टॉक भाग 2 (18-12): तम्बाकू-सिगरेट + भुजिया/खारी सिंग — भाव विक्रम जी के",
+ "items": [
+  {
+   "id": "g-wills-navy-cut-pc",
+   "name": "WILLS NAVY CUT DELUXE FILTER 1 PC",
+   "short": "WILLS NAVY CUT 1 PC",
+   "hi": "विल्स नेवी कट 1 पीस",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 15,
+   "sale": 15,
+   "secret": "107",
+   "inq": 90,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-wills-navy-cut-pack-10",
+   "name": "WILLS NAVY CUT DELUXE FILTER PACK (10 PC)",
+   "short": "WILLS NAVY CUT 10PK",
+   "hi": "विल्स नेवी कट 1 पीस — पूरा पैकेट (10)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 130,
+   "sale": 130,
+   "perPack": 10,
+   "packOf": "g-wills-navy-cut-pc",
+   "track": false,
+   "secret": "107",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-wills-classic-connect",
+   "name": "WILLS CLASSIC CONNECT",
+   "short": "WILLS CLASSIC CONNECT",
+   "sub": "tob",
+   "sale": 25,
+   "secret": "106",
+   "inq": 44,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901725307912",
+   "name": "WILLS CLASSIC CONNECT 20 PACK",
+   "short": "WILLS CLASSIC CONNECT 20",
+   "sub": "tob",
+   "sale": 428,
+   "perPack": 20,
+   "packOf": "g-wills-classic-connect",
+   "secret": "106",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-gold-flake-super-star-pc",
+   "name": "GOLD FLAKE SUPER STAR 1 PC",
+   "short": "GF SUPER STAR",
+   "hi": "गोल्ड फ्लेक सुपर स्टार 1 पीस",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 10,
+   "sale": 10,
+   "secret": "108",
+   "inq": 90,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901725301712",
+   "name": "GOLD FLAKE SUPER STAR PACK (10 PC)",
+   "short": "GF SUPER STAR 10PK",
+   "hi": "गोल्ड फ्लेक सुपर स्टार 1 पीस — पूरा पैकेट (10)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "barcode": "8901725301712",
+   "mrp": 100,
+   "sale": 100,
+   "perPack": 10,
+   "packOf": "g-gold-flake-super-star-pc",
+   "track": false,
+   "secret": "108",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-nevla-tobacco-pc",
+   "name": "NEVLA TOBACCO POUCH 1 PC",
+   "short": "NEVLA TOBACCO",
+   "hi": "नेवला तम्बाकू (खुला पाउच)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 20,
+   "sale": 20,
+   "secret": "109",
+   "inq": 64,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-nevla-tobacco-pack-8",
+   "name": "NEVLA TOBACCO PACK (8 POUCH)",
+   "short": "NEVLA TOBACCO 8PK",
+   "hi": "नेवला तम्बाकू — पूरा पैकेट (8)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 150,
+   "sale": 150,
+   "perPack": 8,
+   "packOf": "g-nevla-tobacco-pc",
+   "track": false,
+   "secret": "109",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-vimal-pan-masala-jumbo-pc",
+   "name": "VIMAL PAN MASALA JUMBO 1 PC",
+   "short": "VIMAL JUMBO",
+   "hi": "विमल पान मसाला (खुला पाउच)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 10,
+   "sale": 10,
+   "secret": "110",
+   "inq": 154,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-vimal-pan-masala-jumbo-pack-22",
+   "name": "VIMAL PAN MASALA JUMBO PACK (22 PC)",
+   "short": "VIMAL JUMBO 22PK",
+   "hi": "विमल पान मसाला — पूरा पैकेट (22)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 200,
+   "sale": 200,
+   "perPack": 22,
+   "packOf": "g-vimal-pan-masala-jumbo-pc",
+   "track": false,
+   "secret": "110",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-cool-lip-pc",
+   "name": "COOL LIP FILTER TOBACCO 1 PC",
+   "short": "COOL LIP",
+   "hi": "कूल लिप (खुला पाउच)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 25,
+   "sale": 25,
+   "secret": "111",
+   "inq": 18,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-miraj-tobacco-keer-kokil-chhap",
+   "name": "MIRAJ TOBACCO (KEER KOKIL CHHAP)",
+   "short": "MIRAJ TOBACCO (KEER KOKI",
+   "sub": "tob",
+   "sale": 10,
+   "secret": "104",
+   "inq": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-miraj-tobacco-keer-kokil-chhap-pk",
+   "name": "MIRAJ TOBACCO (KEER KOKIL CHHAP) 20 PACK",
+   "short": "MIRAJ TOBACCO (KEER KOKI",
+   "sub": "tob",
+   "sale": 200,
+   "perPack": 20,
+   "packOf": "g-miraj-tobacco-keer-kokil-chhap",
+   "secret": "104",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-502-bidi-bundle-pc",
+   "name": "502 PATAKA BIDI BUNDLE 1 PC",
+   "short": "502 BIDI BUNDLE",
+   "hi": "502 बीड़ी बंडल (खुला)",
+   "alias": "cigarette sigret तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 25,
+   "sale": 25,
+   "secret": "112",
+   "inq": 24,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-502-bidi-bundle-pack-20",
+   "name": "502 PATAKA BIDI BUNDLE PACK (20)",
+   "short": "502 BIDI BUNDLE 20PK",
+   "hi": "502 बीड़ी बंडल — पूरा पैकेट (20)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 500,
+   "sale": 500,
+   "perPack": 20,
+   "packOf": "g-502-bidi-bundle-pc",
+   "track": false,
+   "secret": "112",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8905950003465",
+   "name": "BIKAJI BIKANERI BHUJIA ₹10",
+   "short": "BIKAJI BHUJIA ₹10",
+   "hi": "बीकाजी बीकानेरी भुजिया",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8905950003465",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "80b412d5",
+   "inq": 15,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906162710257",
+   "name": "ROAVEN ROASTED PEANUTS KHARI SING ₹10",
+   "short": "ROAVEN KHARI SING ₹10",
+   "hi": "रोवेन खारी सिंग ₹10",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8906162710257",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "c4983dc0",
+   "inq": 10,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  }
+ ]
+}
