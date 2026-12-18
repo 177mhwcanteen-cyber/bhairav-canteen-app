@@ -1,0 +1,34 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261218-02",
+ "date": "2026-12-18",
+ "by": "Claude",
+ "note": "🆕 नया स्टॉक भाग 3 (18-12 शाम): बीकाजी नट क्रैकर ₹10",
+ "items": [
+  {
+   "id": "b8905950003854",
+   "name": "BIKAJI COATED PEANUTS NUT CRACKER ₹10",
+   "short": "BIKAJI NUT CRACKER ₹10",
+   "hi": "बीकाजी नट क्रैकर ₹10",
+   "brand": "BIKAJI",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8905950003854",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "b0f4195f",
+   "inq": 10,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  }
+ ]
+}
