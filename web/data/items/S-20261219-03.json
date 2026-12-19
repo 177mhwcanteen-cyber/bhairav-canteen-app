@@ -1,0 +1,27 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261219-03",
+ "date": "2026-12-19",
+ "by": "Claude",
+ "note": "19-12 शाम: LIMCA 250ML स्कैन नहीं — सामान दोबारा चालू + बारकोड पक्का",
+ "items": [
+  {
+   "id": "b8901764052910",
+   "name": "LIMCA LIME & LEMON 250 ML",
+   "short": "LIMCA LIME & LEMON 250 M",
+   "barcode": "8901764052910",
+   "mrp": 20,
+   "sale": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  }
+ ]
+}
