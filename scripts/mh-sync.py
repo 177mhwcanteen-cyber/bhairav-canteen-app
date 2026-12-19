@@ -82,7 +82,7 @@ wipe(W, keep=WEB_KEEP | {"data", "p", "migrate.json"})  # ⛔ भैरव क�
 def web_skip(rel):
     top = rel.split(os.sep)[0]
     # 🔥 14-12: order/rank.json = 177 की बिक्री का क्रम (177 का डेटा) — भैरव में कभी नहीं; भैरव का अपना क्रम उसका order-rank.yml बनाता है
-    return top in WEB_KEEP or top in ("data", "p", "migrate.json") or rel in (os.path.join("order", "qr.png"), os.path.join("order", "rank.json"),
+    return top in WEB_KEEP or top in ("data", "p", "migrate.json") or rel in (os.path.join("order", "qr.png"), os.path.join("order", "rank.json"), os.path.join("order", "icon-192.png"),
         os.path.join("order", "rates.json"))  # 🏢 17-12 (विक्रम जी: हाँ): rates.json = 177 के भाव + 177 का UPI — भैरव के ग्राहक-पेज पर नेट/सीमा में दिख जाती; भैरव के भाव उसके अपने pub/rates से
 copytree(MW, W, web_skip, code=True)
 os.makedirs(os.path.join(W, "data", "items"), exist_ok=True)
