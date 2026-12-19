@@ -1,0 +1,98 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261219-01",
+ "date": "2026-12-19",
+ "by": "Claude",
+ "note": "19-12 सुबह: सरस शक्ति दूध (5), गणेश छाप 701 (30, कोड 113), नेवी कट पैकेट का बारकोड",
+ "items": [
+  {
+   "id": "g-saras-shakti-milk-500ml",
+   "name": "SARAS SHAKTI MILK 500 ML",
+   "short": "SARAS SHAKTI MILK 500ML",
+   "hi": "सरस शक्ति दूध 500 मि.ली.",
+   "brand": "SARAS",
+   "cat": "kirana",
+   "sub": "dairy",
+   "unit": "pc",
+   "mrp": 31,
+   "sale": 31,
+   "ph": "b94ab9b5",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "tag": 1
+  },
+  {
+   "id": "g-ganesh-chhap-701-pc",
+   "name": "GANESH CHHAP 701 TOBACCO 1 PC",
+   "short": "GANESH CHHAP 701",
+   "hi": "गणेश छाप 701 तम्बाकू (खुला)",
+   "alias": "तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 10,
+   "sale": 10,
+   "secret": "113",
+   "inq": 30,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-ganesh-chhap-701-pack-6",
+   "name": "GANESH CHHAP 701 TOBACCO PACK (6)",
+   "short": "GANESH 701 6PK",
+   "hi": "गणेश छाप 701 — पूरा पैकेट (6)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "mrp": 60,
+   "sale": 60,
+   "perPack": 6,
+   "packOf": "g-ganesh-chhap-701-pc",
+   "track": false,
+   "secret": "113",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-wills-navy-cut-pack-10",
+   "name": "WILLS NAVY CUT DELUXE FILTER PACK (10 PC)",
+   "short": "WILLS NAVY CUT DELUXE FI",
+   "sub": "tob",
+   "barcode": "8901725172817",
+   "sale": 130,
+   "perPack": 10,
+   "packOf": "g-wills-navy-cut-pc",
+   "secret": "107",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  }
+ ]
+}
