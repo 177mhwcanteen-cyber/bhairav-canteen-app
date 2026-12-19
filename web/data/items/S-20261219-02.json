@@ -1,0 +1,290 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261219-02",
+ "date": "2026-12-19",
+ "by": "Claude",
+ "note": "177 बिल L19-62 (19-12, ₹5,965) से भैरव आया माल — विक्रम जी की हाँ 14:25",
+ "items": [
+  {
+   "id": "b8906162710370",
+   "name": "ROAVEN ROASTED CHANA (ANNAGIRI)",
+   "short": "ROAVEN ROASTED CHANA (AN",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    },
+    "sale": {
+     "from": [
+      150
+     ],
+     "to": 110
+    }
+   }
+  },
+  {
+   "id": "b8904263802604",
+   "name": "BLUE CHIP INTENSIVE LIP BALM STRAWBERRY 7 ML",
+   "short": "BLUE CHIP INTENSIVE LIP ",
+   "inq": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-tansen-blues-pc",
+   "name": "TANSEN BLUES PAN MASALA 9G 1 PC",
+   "short": "TANSEN BLUES 1PC",
+   "hi": "तानसेन ब्लूज़ पान मसाला (खुला पाउच)",
+   "alias": "तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "sale": 20,
+   "secret": "114",
+   "ph": "97cce793",
+   "inq": 36,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-tansen-blues-pack-12",
+   "name": "TANSEN BLUES PACK (12 POUCH)",
+   "short": "TANSEN BLUES 12PK",
+   "hi": "तानसेन ब्लूज़ — पूरा डिब्बा (12)",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "sale": 230,
+   "perPack": 12,
+   "packOf": "g-tansen-blues-pc",
+   "track": false,
+   "secret": "114",
+   "ph": "2d06e3d0",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-ganesh-chhap-701-pc",
+   "name": "GANESH CHHAP 701 TOBACCO 1 PC",
+   "short": "GANESH CHHAP 701 TOBACCO",
+   "inq": 36,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8905950003632",
+   "name": "BIKAJI SUB-KUCH NAVRATAN MIX 400G",
+   "short": "BIKAJI NAVRATAN 400G",
+   "hi": "बीकाजी नवरतन मिक्स 400 ग्राम",
+   "brand": "BIKAJI",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8905950003632",
+   "mrp": 120,
+   "sale": 120,
+   "ph": "e651a721",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-502-bidi-bundle-pc",
+   "name": "502 PATAKA BIDI BUNDLE 1 PC",
+   "short": "502 PATAKA BIDI BUNDLE 1",
+   "inq": 40,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-502-bidi-bundle-pack-20",
+   "name": "502 PATAKA BIDI BUNDLE PACK (20)",
+   "short": "502 PATAKA BIDI BUNDLE P",
+   "upd": {
+    "sale": {
+     "from": [
+      500
+     ],
+     "to": 490
+    },
+    "mrp": {
+     "from": [
+      500
+     ],
+     "to": 490
+    }
+   }
+  },
+  {
+   "id": "g-cool-lip-pc",
+   "name": "COOL LIP FILTER TOBACCO 1 PC",
+   "short": "COOL LIP FILTER TOBACCO ",
+   "inq": 24,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-gold-flake-premium-mint-switch",
+   "name": "GOLD FLAKE PREMIUM MINT SWITCH",
+   "short": "GOLD FLAKE PREMIUM MINT ",
+   "inq": 100,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-kapda-brush-pbi",
+   "name": "KAPDA BRUSH (CLOTH WASHING)",
+   "short": "KAPDA BRUSH",
+   "hi": "कपड़ा धोने का ब्रश",
+   "cat": "daily",
+   "sub": "home",
+   "unit": "pc",
+   "barcode": "2000000403502",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "494112a2",
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8908012540687",
+   "name": "HATRIC EXTRA POWER DETERGENT CAKE ₹10",
+   "short": "HATRIC EXTRA POWER DETER",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8850006958308",
+   "name": "COLGATE STRONG TEETH TOOTHPASTE 44G",
+   "short": "COLGATE STRONG 44G",
+   "hi": "कोलगेट स्ट्रॉन्ग टीथ टूथपेस्ट 44 ग्राम",
+   "brand": "COLGATE",
+   "cat": "daily",
+   "sub": "personal",
+   "unit": "pc",
+   "barcode": "8850006958308",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "db6cd085",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8904456102085",
+   "name": "VI-JOHN ORIGINAL SHAVING CREAM LIME & LEMON 30 G",
+   "short": "VI-JOHN SHAVE CREAM 30G",
+   "hi": "वी-जॉन शेविंग क्रीम लाइम लेमन 30 ग्राम",
+   "brand": "VI-JOHN",
+   "cat": "daily",
+   "sub": "personal",
+   "unit": "pc",
+   "barcode": "8904456102085",
+   "mrp": 27,
+   "sale": 25,
+   "ph": "2b292df6",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-royal-german-cream-roll-pc",
+   "name": "ROYAL GERMAN BAKE CREAM ROLL 1 PC",
+   "short": "ROYAL GERMAN BAKE CREAM ",
+   "inq": 30,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-royal-german-cream-roll-box-10",
+   "name": "ROYAL GERMAN BAKE CREAM ROLL BOX (10 PC)",
+   "short": "ROYAL GERMAN BAKE CREAM ",
+   "barcode": "2000000515106"
+  }
+ ]
+}
