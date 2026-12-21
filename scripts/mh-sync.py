@@ -28,7 +28,10 @@ NAMES = [
     ("177MH-bill-data-", "BHAIRAV-bill-data-"), ("177Canteen_Customers_", "BhairavCanteen_Customers_"),
     ("staff.mh177canteen.in", "staff.bhairavcanteen.in"),
     ('UPI_FIXED={upi:"6367183480@okbizaxis",payee:"177 MH WET CANTEEN"}', 'UPI_FIXED={upi:"8696283600@okbizaxis",payee:"CHARAN KANCHAN NAKHATDAN"}'),
+    ('UPI_FIXED={upi:"gpay-12193164231@okbizaxis",payee:"177 MH WET CANTEEN"}', 'UPI_FIXED={upi:"8696283600@okbizaxis",payee:"CHARAN KANCHAN NAKHATDAN"}'),  # 💳 21-12: 177 का नया Google Pay — भैरव में कभी नहीं
     ('UPI_FIXED={upi:"6367183480@okbizaxis",payee:"BHAIRAV CANTEEN"}', 'UPI_FIXED={upi:"8696283600@okbizaxis",payee:"CHARAN KANCHAN NAKHATDAN"}'),
+    ('UPI_FIXED={upi:"gpay-12193164231@okbizaxis",payee:"BHAIRAV CANTEEN"}', 'UPI_FIXED={upi:"8696283600@okbizaxis",payee:"CHARAN KANCHAN NAKHATDAN"}'),
+    ("gpay-12193164231@okbizaxis", "8696283600@okbizaxis"),  # 💳 21-12: 177 का नया UPI कहीं भी — भैरव में भैरव का
     ("github.com/177mhwcanteen-cyber/177-MH-/releases", "github.com/177mhwcanteen-cyber/bhairav-canteen-app/releases"),
     ("mh-wet-canteen.apk", "bhairav-canteen.apk"),
     ("177mhwcanteen-cyber.github.io/177-MH-/", "177mhwcanteen-cyber.github.io/bhairav-canteen-app/"),
