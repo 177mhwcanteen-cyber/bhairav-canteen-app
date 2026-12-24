@@ -515,7 +515,9 @@ function words(){
   const ph=$("#custPh");if(ph&&ph.placeholder!=="मोबाइल")ph.placeholder="मोबाइल";const nm=$("#custNm");if(nm&&nm.placeholder!=="नाम")nm.placeholder="नाम";   /* */
 }
 /* हेडर की ऊँचाई → toast उसके नीचे */
-function hdrH(){const h=$("header");if(h)document.documentElement.style.setProperty("--hdrH",Math.round(h.getBoundingClientRect().height)+"px")}
+/* ⚡ 24-12 (महा-सुधार): हर बदलाव पर नापने की जगह ResizeObserver — ऊँचाई सच में बदले तभी (पहले हर टैप पर पूरा पन्ना नपता था) */
+let _hh=-1;const hSet=v=>{v=Math.round(v);if(v!==_hh){_hh=v;document.documentElement.style.setProperty("--hdrH",v+"px")}};
+function hdrH(){const h=$("header");if(!h)return;if(!h._ro&&"ResizeObserver"in window){h._ro=new ResizeObserver(E=>{const b=E[0].borderBoxSize;hSet(b&&b[0]?b[0].blockSize:h.getBoundingClientRect().height)});h._ro.observe(h,{box:"border-box"});hSet(h.getBoundingClientRect().height)}else if(!h._ro)hSet(h.getBoundingClientRect().height)}
 
 function qMark(){try{const on=typeof S!=="undefined"&&S&&S.tab==="bill"&&!!String(S.q||"").trim();document.documentElement.classList.toggle("spl-q",on)}catch(e){}}
 /* 06-12: नीचे स्क्रॉल = "बिलिंग" गोला हटे, ऊपर/रुकते ही लौटे */
@@ -546,8 +548,24 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-splq]");if
 
 function boot(){tabMark();qMark();addCss();words();hdrH()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+/* 🏗️ 24-12 (महा-सुधार चरण 7) — कटी चीज़ें साफ़ */
+{const st=document.createElement("style");st.id="spl-2412";st.textContent=`
+/* 1. ग्राहक-चिप: 54px की पंक्ति में तीन लाइन कटती थीं ("ग्राहक 1" आधा) → नाम ऊपर, ₹रकम + गिनती एक लाइन में */
+html body #btabs.sbb-bar.sbb-bar .sbb-ch{flex:0 0 96px!important;width:96px;max-width:108px;padding:2px 8px!important;gap:0}
+html body #btabs.sbb-bar.sbb-bar .sbb-ch>span{line-height:1.25}
+html body #btabs.sbb-bar.sbb-bar .sbb-ch>small{flex-direction:row;align-items:baseline;gap:5px;line-height:1.15}
+html body #btabs.sbb-bar.sbb-bar .sbb-ch>small i{flex:0 1 auto;min-width:0}
+/* 2. ट्रे की फोटो पर "+1" पूरा दिखे */
+html body #ctray .cti .ctplus{right:2px!important;bottom:2px!important}
+/* 3. ट्रे और नारंगी बिल-पट्टी के बीच से नीचे के कार्ड झाँकते थे */
+html body #ctray{box-shadow:0 -6px 24px rgba(15,23,42,.14),0 12px 0 0 var(--surface)!important}
+/* 4. खोज-नतीजे: 4 कॉलम में नाम/साइज़ कटता था ("AMUL CHOCOLAT…" तीन जगह एक जैसा) → फ़ोन पर 3 कॉलम, नाम 3 लाइन; छूट सिर्फ़ फोटो पर (दो बार नहीं) */
+@media (max-width:479px){html.spl-q.spl-q body #p-bill #grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}html.spl-q.spl-q body #grid .card .tile{height:76px!important}
+html.spl-q.spl-q body #grid .card .nm{font-size:12px!important;line-height:14.5px!important;-webkit-line-clamp:3!important}html.spl-q.spl-q body #grid .card .pr{font-size:13.5px!important}html.spl-q.spl-q body #grid .card .pr b{font-size:14.5px!important}}
+html.spl-q.spl-q body #grid .card .pr .offp{display:none!important}
+`;(document.head||document.documentElement).appendChild(st)}
 window.addEventListener("resize",hdrH);
 /* हल्का: बहुत सारे बदलाव हों तो भी एक फ्रेम में एक बार */
-let raf=0;const tick=()=>{raf=0;tabMark();qMark();sugg();words();zeroMarks();hdrH();if(SPL.after)try{SPL.after()}catch(e){}};
+let raf=0;const tick=()=>{raf=0;tabMark();qMark();sugg();words();if(typeof S==="undefined"||S.tab!=="bill"||document.querySelector(".ff-stat"))zeroMarks();hdrH();if(SPL.after)try{SPL.after()}catch(e){}};
 new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(tick)}).observe(document.body||document.documentElement,{childList:true,subtree:true});
 })();

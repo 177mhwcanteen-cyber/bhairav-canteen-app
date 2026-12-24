@@ -152,12 +152,16 @@ D, MD = os.path.join(BH, "docs"), os.path.join(MH, "docs")
 wipe(D, keep={"SHURU-YAHAN-SE.md", "हैंडओवर-भैरव-पूरी-जानकारी.md", "बड़ा-काम-07-12.txt"})  # 07-12: भैरव की अपनी फ़ाइलें
 for f in os.listdir(MD):
     p = os.path.join(MD, f)
-    if os.path.isfile(p) and f.endswith((".txt", ".md")) and f not in ("SHURU-YAHAN-SE.md", "sentry-log.md"):
+    if os.path.isfile(p) and f.endswith((".txt", ".md")) and f not in ("SHURU-YAHAN-SE.md", "sentry-log.md", "khep-jaanch.md") and not f.startswith("SHURU-"):  # 24-12: 177 का पुराना SHURU भी नहीं
         shutil.copy2(p, os.path.join(D, f))
 # ---------- CLAUDE.md = भैरव का ऊपरी हिस्सा + 177 की निर्देश-फ़ाइल (नाम बदलकर) ----------
 head = open(os.path.join(BH, "scripts/bh-claude-head.md"), encoding="utf8").read()
 body = open(os.path.join(MH, "CLAUDE.md"), encoding="utf8").read()
 if body.startswith("## 📊 डेटा ही ताक़त है"): body = body.split("\n\n", 1)[1]   # 14-12: यह नियम भैरव के ऊपरी हिस्से (bh-claude-head.md) में है
 body = body.replace("`177mhwcanteen-cyber/mh177-hisab` की `kharid-bahi/`", "`177mhwcanteen-cyber/bhairav-hisab` की `kharid-bahi/`").replace("kharid_lock.py <mh177-hisab>", "kharid_lock.py <bhairav-hisab>")
-open(os.path.join(BH, "CLAUDE.md"), "w", encoding="utf8").write(head + rename(body))
+body = rename(body)
+# 24-12: 177 की फ़ाइल का "यह रिपो 177 है" वाला वाक्य भैरव में उल्टा पढ़ा जाता था
+body = re.sub(r"- यह रिपो \*\*भैरव\*\* \(.*?यहाँ से लाती है;", "- यह रिपो **भैरव** (`web/config.js` `org:\"bhairav\"`, Firebase `bhairav-canteen`)। कोड यहाँ हाथ से कभी नहीं — पहले 177 रिपो में बदलो, फिर `python3 scripts/mh-sync.py <177 का रास्ता>`;", body)
+body = body.replace("- Firebase `mh177-canteen` (Firestore", "- Firebase `bhairav-canteen` (Firestore").replace("org `vbe-46`, project `mh177-canteen`", "org `vbe-46`, project `bhairav-canteen`")
+open(os.path.join(BH, "CLAUDE.md"), "w", encoding="utf8").write(head + body)
 print("✅ 177 MH का कोड भैरव में आ गया (डेटा नहीं) — अब: node scripts/build.mjs && टेस्ट")

@@ -162,17 +162,28 @@ function loginFlow(){
 }
 
 /* लॉगिन के बाद तय करें: मालिक या साथी */
+/* ⚡ 24-12 (महा-सुधार, "ऐप 8–19 सेकंड में खुलता है"): पहले हर बार खुलते ही सर्वर से पूछकर रुकता था (मालिक = नया टिकट + लिखाई, साथी = staff doc) — धीमे नेट पर वही 2–10 से.
+   अब जिस फ़ोन पर यही खाता पहले खुल चुका (se_role, 30 दिन) वह तुरंत खुले; सर्वर से जाँच पीछे से — खाता बंद/हटा मिला तो वही पुराना "बाहर"। सर्वर के नियम वैसे ही रोकते हैं। */
+const ROLE="se_role",roleGet=u=>{try{const r=JSON.parse(localStorage.getItem(ROLE)||"null");return r&&r.uid===u.uid&&Date.now()-(+r.ts||0)<30*864e5&&r.name?r:null}catch(e){return null}},
+  roleSet=r=>{try{r?localStorage.setItem(ROLE,JSON.stringify({...r,ts:Date.now()})):localStorage.removeItem(ROLE)}catch(e){}};
 async function resolveRole(u){
-  const isOwner=!!(u.email&&u.emailVerified&&await isOwnerMail(u.email));
-  if(isOwner){
-    try{await u.getIdToken(true)}catch(e){} // ईमेल पक्की होने के बाद नया टिकट — वरना सर्वर पुराना "पक्की नहीं" वाला देखता है
-    try{await db.doc("staff/"+u.uid).set({name:CFG.ownerName||"विक्रम जी",owner:true,active:true,email:u.email,ts:Date.now()},{merge:true})}catch(e){}
-    return {uid:u.uid,name:CFG.ownerName||"विक्रम जी",isOwner:true}}
+  const isOwner=!!(u.email&&u.emailVerified&&await isOwnerMail(u.email)),mem=roleGet(u);
+  if(isOwner){const me={uid:u.uid,name:CFG.ownerName||"विक्रम जी",isOwner:true};
+    const sync=async()=>{
+      try{await u.getIdToken(true)}catch(e){} // ईमेल पक्की होने के बाद नया टिकट — वरना सर्वर पुराना "पक्की नहीं" वाला देखता है
+      try{await db.doc("staff/"+u.uid).set({name:CFG.ownerName||"विक्रम जी",owner:true,active:true,email:u.email,ts:Date.now()},{merge:true})}catch(e){}
+      roleSet(me)};
+    if(mem&&mem.isOwner===true){if(Date.now()-mem.ts>20*36e5)setTimeout(sync,9000);return me}
+    await sync();return me}
+  if(mem&&mem.isOwner===false){setTimeout(async()=>{try{const x=await db.doc("staff/"+u.uid).get({source:"server"}),d=x.exists?x.data():null;
+        if(!d||d.active===false){roleSet(null);if(typeof S!=="undefined"&&S._offOut)return;/* बंद खाता: index.html वाला सुनना संदेश देकर बाहर करता है */if(!d)await auth.signOut();return}
+        const me={uid:u.uid,name:d.name||"साथी",phone:d.phone||"",isOwner:false};roleSet(me);if(SE.me&&SE.me.name!==me.name){SE.me.name=me.name;if(typeof S!=="undefined"){S.meName=me.name;S.staff=me.name;typeof renderTabs==="function"&&renderTabs()}}}catch(e){}},5000);
+    return {uid:u.uid,name:mem.name,phone:mem.phone||"",isOwner:false}}
   let d=null;
   try{const x=await db.doc("staff/"+u.uid).get({source:"default"});d=x.exists?x.data():null}catch(e){
     try{const x=await db.doc("staff/"+u.uid).get({source:"cache"});d=x.exists?x.data():null}catch(e2){}}
-  if(!d||d.active===false){await auth.signOut();return null}
-  return {uid:u.uid,name:d.name||"साथी",phone:d.phone||"",isOwner:false};
+  if(!d||d.active===false){roleSet(null);await auth.signOut();return null}
+  const me={uid:u.uid,name:d.name||"साथी",phone:d.phone||"",isOwner:false};roleSet(me);return me;
 }
 
 SE.start=async function(){
@@ -189,7 +200,7 @@ SE.start=async function(){
     }
     const who=await resolveRole(u);
     if(who){const L=lockEl();L.hidden=true;L.innerHTML="";SE.me=who;
-      auth.onAuthStateChanged(x=>{if(!x&&SE.me){SE.me=null;location.reload()}});
+      auth.onAuthStateChanged(x=>{if(!x&&SE.me){SE.me=null;roleSet(null);location.reload()}});
       return {db,...who}}
     const L=lockEl();L.hidden=false;
     L.innerHTML=`<div style="font-size:44px">⛔</div><h2>खाता चालू नहीं है</h2><p class="note">यह नंबर अभी चालू नहीं है। विक्रम जी से कहें कि "सेटिंग" में आपका नाम जोड़ें।</p><button class="big" onclick="location.reload()">दोबारा कोशिश करें</button>`;
@@ -204,7 +215,7 @@ SE.ownerDiag=async function(){
   catch(e){return {ok:false,code:e.code||"",cl,why:!cl.email_verified?"ईमेल अभी पक्की नहीं (Gmail का लिंक दबाएँ, फिर लॉग-आउट करके दोबारा लॉगिन)":"Firestore के Rules में नया कोड Publish नहीं हुआ या गलत चिपका है"}}
 };
 SE.pinHash=async(ph,pin)=>{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("se|"+ph+"|"+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")};
-SE.logout=async()=>{try{localStorage.removeItem("se_pinh")}catch(e){}try{await auth.signOut()}catch(e){}location.reload()};
+SE.logout=async()=>{try{localStorage.removeItem("se_pinh")}catch(e){}roleSet(null);try{await auth.signOut()}catch(e){}location.reload()};
 
 /* मालिक नया साथी जोड़े — मोबाइल + 6 अंक PIN (आसान PIN जैसे 111111 / 123456 नहीं) */
 SE.weakPin=p=>/^(\d)\1+$/.test(p)||"0123456789".includes(p)||"9876543210".includes(p);
@@ -637,8 +648,10 @@ SE.prnRelease=function(w){try{if(!w||!w.a||!w.ts||w.ts===SE._relSeen)return fals
   try{if(window.SEW)SEW.crumb("prn","दूसरे फ़ोन को प्रिंटर दिया")}catch(e){}
   if(N.BtPrinter&&typeof N.BtPrinter.release==="function")Promise.resolve(N.BtPrinter.release({address:w.a})).catch(()=>{});return true}catch(e){return false}};
 SE._prnWait=async function(addr,tryP,e0){const t0=Date.now();let n=0,last=e0;
-  SE.prnMsg("प्रिंटर दूसरे फ़ोन से जुड़ा है, छप रहा है…");SE.prnAsk(addr);
-  while(Date.now()-t0<SE.PRN_WAIT){await new Promise(z=>setTimeout(z,SE.PRN_GAP[Math.min(n,SE.PRN_GAP.length-1)]));n++;SE.prnAsk(addr);
+  /* 24-12 (महा-सुधार): कितना रुकें और क्या कहें — SPQ (se-prnq.js): अभी-अभी छपा था = दूसरा फ़ोन (90 से.); लंबे समय से नहीं छपा = 20 से.; पिछली बार भी नहीं जुड़ा = बिल्कुल नहीं (पर्ची "रुकी" में) */
+  const lim=window.SPQ&&SPQ.wait?SPQ.wait():SE.PRN_WAIT;if(!(lim>0))throw e0;
+  SE.prnMsg(window.SPQ&&SPQ.waitMsg?SPQ.waitMsg():"प्रिंटर दूसरे फ़ोन से जुड़ा है, छप रहा है…");SE.prnAsk(addr);
+  while(Date.now()-t0<lim){await new Promise(z=>setTimeout(z,SE.PRN_GAP[Math.min(n,SE.PRN_GAP.length-1)]));n++;SE.prnAsk(addr);
     try{const res=await tryP();if(res&&typeof res==="object"){res.wait=Date.now()-t0;res.tries=n}SE.prnMsg("✓ बिल छप गया");return res}
     catch(x){last=x;if(!SE.prnNoConn(x))throw x}}
   throw last};
@@ -660,8 +673,9 @@ SE._rawPrint=async function(addr,data,r){const t0=Date.now();const rep=(m,x)=>{t
     /* 12-12: नया APK बताता है जुड़ने (conn) और भेजने (send) में कितना समय गया — कारण साफ़ दिखे; फोन में आख़िरी छपाई का हाल se_prnLast */
     const tm=res&&typeof res==="object"&&res.conn!=null?{conn:res.conn,send:res.send,insec:res.insec?1:0,...(res.reuse!=null?{reuse:res.reuse?1:0,again:res.again?1:0}:{}),...(res.wait?{wait:res.wait,tries:res.tries}:{})}:{};
     try{ls.set("se_prnLast",JSON.stringify({ms:Date.now()-t0,kb:Math.round(((data&&data.length)||0)*3/4/1024),r:r||"",ts:Date.now(),...tm}))}catch(e){}
+    if(r==="bill"&&window.SPQ)try{SPQ.ok(res,Date.now()-t0)}catch(e){}
     if(Date.now()-t0>8000)rep("छपाई धीमी "+Math.round((Date.now()-t0)/1000)+" से. ("+(r||"")+")",{qm:ls.get("se_qrmode")||"img",pace:ls.get("se_prnPace")||"safe",...tm});return res}
-  catch(e){rep("छपाई नहीं हुई ("+(r||"")+"): "+String(e&&(e.message||e.code)||e).slice(0,120));throw e}};
+  catch(e){if(r==="bill"&&window.SPQ)try{SPQ.fail(e,Date.now()-t0)}catch(x){}if(!(window.SPQ&&SPQ.streak>2&&SE.prnNoConn(e)))/* 24-12: वही ख़राबी बार-बार Sentry में नहीं */rep("छपाई नहीं हुई ("+(r||"")+"): "+String(e&&(e.message||e.code)||e).slice(0,120));throw e}};
 /* QR का नाप = मॉड्यूल-गिनती का पूरा गुणज — हर मॉड्यूल बराबर डॉट (धूसर/आधा डॉट नहीं) */
 SE.qrFit=function(qr,s){const n=qr&&qr.width||0;if(!n||!qr.dataset||!qr.dataset.crisp)return s;const m=Math.max(1,Math.floor(s/n));return m*n};
 /* 01-12 (सब्ज़ी एक्सप्रेस से): छपाई की कतार — एक पूरी हो तब अगली; वही बिल (उसी भुगतान-हाल में) 10 सेकंड में दोबारा (अपने-आप + 🖨️ साथ) तो दूसरी नहीं।
@@ -886,7 +900,7 @@ SE.updateNow=async function(say){
     return}
   // वेब (Chrome): पुराना कैश हटाकर नया पेज
   say("✨ नया संस्करण "+v.version+" लग रहा है…","ok",100);try{SE.beforeUpdate&&SE.beforeUpdate()}catch(e){}
-  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>!/^se-(pvault|fast)/.test(k)).map(k=>caches.delete(k)))/* 24-12: फोटो-तिजोरी और सामान की तुरंत-सूची अपडेट पर न मिटे */}}catch(e){}
   location.replace(location.pathname+"?v="+encodeURIComponent(v.version));
 };
 /* ऐप खुला रहे तब भी हर 30 मिनट और फ़ोन पर वापस आते ही चुपचाप जाँच */
