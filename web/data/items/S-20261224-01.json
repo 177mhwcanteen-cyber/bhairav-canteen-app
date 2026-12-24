@@ -1,0 +1,308 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261224-01",
+ "date": "2026-12-24",
+ "by": "विक्रम जी",
+ "note": "177 बिल L24-104 (24-12, ₹8,630) से भैरव आया माल — स्टॉक ट्रांसफ़र",
+ "items": [
+  {
+   "id": "g-tansen-blues-pc",
+   "name": "TANSEN BLUES PAN MASALA 9G 1 PC",
+   "short": "TANSEN BLUES 1PC",
+   "unit": "pc",
+   "inq": 36,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-vimal-pan-masala-jumbo-pc",
+   "name": "VIMAL PAN MASALA JUMBO 1 PC",
+   "short": "VIMAL JUMBO",
+   "unit": "pc",
+   "ph": "88cde4ea",
+   "inq": 132,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    },
+    "ph": {
+     "from": [
+      "",
+      null,
+      ""
+     ],
+     "to": "88cde4ea"
+    }
+   }
+  },
+  {
+   "id": "g-vimal-pan-masala-jumbo-pack-22",
+   "name": "VIMAL PAN MASALA JUMBO PACK (22 PC)",
+   "short": "VIMAL JUMBO 22PK",
+   "unit": "pc",
+   "sale": 200,
+   "perPack": 22,
+   "packOf": "g-vimal-pan-masala-jumbo-pc",
+   "ph": "88cde4ea",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    },
+    "ph": {
+     "from": [
+      "",
+      null,
+      ""
+     ],
+     "to": "88cde4ea"
+    }
+   }
+  },
+  {
+   "id": "g-wills-classic-connect",
+   "name": "WILLS CLASSIC CONNECT",
+   "short": "WILLS CLASSIC CONNECT",
+   "unit": "pc",
+   "ph": "695ab86d",
+   "inq": 100,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    },
+    "ph": {
+     "from": [
+      "09cb0ecc",
+      null,
+      ""
+     ],
+     "to": "695ab86d"
+    }
+   }
+  },
+  {
+   "id": "b8901725307912",
+   "name": "WILLS CLASSIC CONNECT 20 PACK",
+   "short": "WILLS CLASSIC CNCT 20PK",
+   "unit": "pc",
+   "sale": 428,
+   "perPack": 20,
+   "packOf": "g-wills-classic-connect",
+   "ph": "695ab86d",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    },
+    "ph": {
+     "from": [
+      "09cb0ecc",
+      null,
+      ""
+     ],
+     "to": "695ab86d"
+    }
+   }
+  },
+  {
+   "id": "b8901652141511",
+   "name": "PRIYAGOLD MAGIC FRUIT CAKE 150 G",
+   "short": "PRIYAGOLD FRUIT CAKE 150",
+   "unit": "pc",
+   "inq": 10,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901652140583",
+   "name": "PRIYAGOLD PUFF CHOCO VANILLA 80 G",
+   "short": "PRIYAGOLD PUFF 80G",
+   "unit": "pc",
+   "inq": 10,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-kala-chana-500g",
+   "name": "KALA CHANA 500G",
+   "short": "KALA CHANA 500G",
+   "unit": "pc",
+   "ph": "80fa305a",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    },
+    "sale": {
+     "from": [
+      65,
+      55
+     ],
+     "to": 60
+    },
+    "mrp": {
+     "from": [
+      65
+     ],
+     "to": 60
+    },
+    "ph": {
+     "from": [
+      "aebba72f",
+      null,
+      ""
+     ],
+     "to": "80fa305a"
+    }
+   }
+  },
+  {
+   "id": "b8901652140200",
+   "name": "PRIYAGOLD CLASSIC CREME CHOCO BISCUIT",
+   "short": "PRIYAGOLD CLASSIC CHOCO",
+   "unit": "pc",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-moongfali-dana-raw-peanuts-500-g-loose-p",
+   "name": "MOONGFALI DANA (RAW PEANUTS) 500 G LOOSE PACK",
+   "short": "MOONGFALI DANA 500G",
+   "unit": "pc",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-2020-raisins-regular-250-g",
+   "name": "20-20 HEALTHY RAISINS KISHMISH REGULAR 250 G",
+   "short": "KISHMISH REGULAR 250G",
+   "hi": "20-20 किशमिश रेगुलर 250 ग्राम",
+   "brand": "20-20",
+   "size": "250g",
+   "cat": "kirana",
+   "sub": "dryfruit",
+   "unit": "pc",
+   "mrp": 175,
+   "sale": 175,
+   "ph": "49877917",
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079511121",
+   "name": "20-20 CALIFORNIA ALMONDS 250 G (YELLOW POUCH)",
+   "short": "20-20 ALMOND 250G YLW",
+   "unit": "pc",
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    },
+    "sale": {
+     "from": [
+      389,
+      375,
+      349
+     ],
+     "to": 320
+    }
+   }
+  },
+  {
+   "id": "b8906079510261",
+   "name": "20-20 CASHEW CHOICE PREMIUM QUALITY 250 G",
+   "short": "20-20 CASHEW CHOICE 250G",
+   "unit": "pc",
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906079510520",
+   "name": "20-20 ANJEER DAILY NEEDS DRY FIG 250 G BOX",
+   "short": "20-20 ANJEER 250G",
+   "unit": "pc",
+   "ph": "1eb96d47",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    },
+    "ph": {
+     "from": [
+      "f99b0b2c",
+      null,
+      ""
+     ],
+     "to": "1eb96d47"
+    }
+   }
+  }
+ ]
+}
