@@ -1,0 +1,35 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261225-01",
+ "date": "2026-12-25",
+ "by": "Claude",
+ "note": "25-12 शाम: प्रियागोल्ड क्लासिक क्रीम ऑरेंज ₹10 — 9 पीस (भैरव में नया था)",
+ "items": [
+  {
+   "id": "b8901652140231",
+   "name": "PRIYAGOLD CLASSIC CREME ORANGE BISCUIT",
+   "short": "PRIYAGOLD ORANGE CREME",
+   "hi": "प्रियागोल्ड क्लासिक क्रीम ऑरेंज बिस्किट",
+   "brand": "PRIYAGOLD",
+   "cat": "kirana",
+   "sub": "sweet",
+   "unit": "pc",
+   "barcode": "8901652140231",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "b1bf004a",
+   "inq": 9,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  }
+ ]
+}
