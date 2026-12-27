@@ -1,0 +1,346 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261227-01",
+ "date": "2026-12-27",
+ "by": "विक्रम जी",
+ "note": "177 बिल L27-73 (27-12) से भैरव आया माल — स्टॉक ट्रांसफ़र; रेज़र और रेज़र-हैंडल की गिनती बाकी",
+ "items": [
+  {
+   "id": "g-wills-classic-double-burst",
+   "name": "WILLS CLASSIC DOUBLE BURST",
+   "short": "WILLS CLASSIC DBL BURST",
+   "unit": "pc",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-01"
+    }
+   }
+  },
+  {
+   "id": "g-wills-classic-connect",
+   "name": "WILLS CLASSIC CONNECT",
+   "short": "WILLS CLASSIC CONNECT",
+   "unit": "pc",
+   "inq": 6,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-01"
+    }
+   }
+  },
+  {
+   "id": "g-gold-flake-premium-mint-switch",
+   "name": "GOLD FLAKE PREMIUM MINT SWITCH",
+   "short": "GF PREMIUM MINT",
+   "unit": "pc",
+   "inq": 150,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-01"
+    },
+    "short": {
+     "from": [
+      "GOLD FLAKE PREMIUM MINT "
+     ],
+     "to": "GF PREMIUM MINT",
+     "at": "S-20261227-01"
+    }
+   }
+  },
+  {
+   "id": "g-nevla-tobacco-pc",
+   "name": "NEVLA TOBACCO POUCH 1 PC",
+   "short": "NEVLA TOBACCO",
+   "unit": "pc",
+   "ph": "99b33a5a",
+   "inq": 120,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-01"
+    },
+    "ph": {
+     "from": [
+      null,
+      "",
+      0
+     ],
+     "to": "99b33a5a",
+     "at": "S-20261227-01"
+    }
+   }
+  },
+  {
+   "id": "g-tansen-blues-pc",
+   "name": "TANSEN BLUES PAN MASALA 9G 1 PC",
+   "short": "TANSEN BLUES 1PC",
+   "unit": "pc",
+   "inq": 72,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-01"
+    }
+   }
+  },
+  {
+   "id": "g-vimal-pan-masala-jumbo-pc",
+   "name": "VIMAL PAN MASALA JUMBO 1 PC",
+   "short": "VIMAL JUMBO",
+   "unit": "pc",
+   "inq": 440,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-01"
+    }
+   }
+  },
+  {
+   "id": "g-502-bidi-bundle-pc",
+   "name": "502 PATAKA BIDI BUNDLE 1 PC",
+   "short": "502 BIDI BUNDLE",
+   "unit": "pc",
+   "ph": "14c87732",
+   "inq": 100,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-01"
+    },
+    "ph": {
+     "from": [
+      null,
+      "",
+      0
+     ],
+     "to": "14c87732",
+     "at": "S-20261227-01"
+    },
+    "short": {
+     "from": [
+      "502 PATAKA BIDI BUNDLE 1"
+     ],
+     "to": "502 BIDI BUNDLE",
+     "at": "S-20261227-01"
+    }
+   }
+  },
+  {
+   "id": "b8901393024630",
+   "name": "MENTOS RAINBOW STICK",
+   "short": "MENTOS RAINBOW STICK",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "barcode": "8901393024630",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "133d6263",
+   "inq": 13,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901393017908",
+   "name": "MENTOS MINT STICK",
+   "short": "MENTOS MINT STICK",
+   "cat": "kirana",
+   "sub": "candy",
+   "unit": "pc",
+   "barcode": "8901393017908",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "54751b85",
+   "inq": 21,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-pentonic-0-6-gel-pen-blue-1-pc-pc",
+   "name": "PENTONIC 0.6 GEL PEN BLUE 1 PC",
+   "short": "PENTONIC GEL PEN BL 1 PC",
+   "hi": "पेंटोनिक जेल पेन नीला",
+   "brand": "PENTONIC",
+   "size": "1 PC",
+   "alias": "pentonic gel pen blue pen पेन पेंटोनिक नीला",
+   "cat": "stationery",
+   "sub": "pen",
+   "unit": "pc",
+   "barcode": "2000000803104",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "ed31b52d",
+   "inq": 80,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-punjabi-chikki-200-g",
+   "name": "PUNJABI CHIKKI 200 G",
+   "short": "PUNJABI CHIKKI 200G",
+   "unit": "pc",
+   "inq": 13,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-01"
+    }
+   }
+  },
+  {
+   "id": "g-mushroom-safety-matches-10-box",
+   "name": "MACHIS BOX",
+   "short": "MACHIS BOX",
+   "hi": "माचिस बॉक्स",
+   "alias": "machis match box matchbox माचिस बॉक्स",
+   "cat": "daily",
+   "sub": "home",
+   "unit": "pc",
+   "barcode": "2000000407104",
+   "sale": 10,
+   "ph": "39e8a817",
+   "inq": 10,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-db-siggnature-pan-masala-4g-pc",
+   "name": "DB SIGGNATURE PAN MASALA 4G 1 PC",
+   "short": "DB SIGGNATURE 1PC",
+   "hi": "डीबी सिग्नेचर पान मसाला (खुला पाउच)",
+   "alias": "signature siggnature pan masala तम्बाकू",
+   "cat": "kirana",
+   "sub": "tob",
+   "unit": "pc",
+   "sale": 15,
+   "secret": "115",
+   "inq": 35,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901786160129",
+   "name": "EVEREST CHICKEN MASALA RS 10 PACK",
+   "short": "EVEREST CHICKEN MASALA 1",
+   "unit": "pc",
+   "inq": 13,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-cool-lip-pc",
+   "name": "COOL LIP FILTER TOBACCO 1 PC",
+   "short": "COOL LIP",
+   "unit": "pc",
+   "ph": "86f87d1f",
+   "inq": 30,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-01"
+    },
+    "ph": {
+     "from": [
+      null,
+      "",
+      0
+     ],
+     "to": "86f87d1f",
+     "at": "S-20261227-01"
+    },
+    "short": {
+     "from": [
+      "COOL LIP FILTER TOBACCO "
+     ],
+     "to": "COOL LIP",
+     "at": "S-20261227-01"
+    }
+   }
+  },
+  {
+   "id": "bmwkt2ym8",
+   "name": "BIKANERI TOMARO SALSA CHIPS",
+   "short": "BIKANERI TOMARO SALSA CH",
+   "unit": "pc",
+   "inq": 110,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  }
+ ]
+}

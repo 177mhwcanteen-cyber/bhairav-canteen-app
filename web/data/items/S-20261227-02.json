@@ -1,0 +1,187 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261227-02",
+ "date": "2026-12-27",
+ "by": "विक्रम जी",
+ "note": "177 बिल L27-80 (27-12) से भैरव आया माल — स्टॉक ट्रांसफ़र",
+ "items": [
+  {
+   "id": "b8901652140583",
+   "name": "PRIYAGOLD PUFF CHOCO VANILLA 80 G",
+   "short": "PRIYAGOLD PUFF 80G",
+   "unit": "pc",
+   "inq": 7,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-02"
+    }
+   }
+  },
+  {
+   "id": "b8901652140200",
+   "name": "PRIYAGOLD CLASSIC CREME CHOCO BISCUIT",
+   "short": "PRIYAGOLD CLASSIC CHOCO",
+   "unit": "pc",
+   "inq": 8,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-02"
+    }
+   }
+  },
+  {
+   "id": "b8901652140026",
+   "name": "PRIYAGOLD BUTTER BITE BUTTER COOKIES 65G",
+   "short": "PRIYAGOLD BTRBITE 65G",
+   "unit": "pc",
+   "inq": 7,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261227-02"
+    }
+   }
+  },
+  {
+   "id": "b8901652140156",
+   "name": "PRIYAGOLD COCONUT CRUNCH GOLD COOKIES 65G",
+   "short": "PRIYAGOLD COCONUT 65G",
+   "unit": "pc",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906160933146",
+   "name": "CAKKIES MIXED FRUIT FLAVOUR CAKE 55G",
+   "short": "CAKKIES FRUIT CAKE 55G",
+   "hi": "केकीज़ मिक्स्ड फ्रूट केक 55 ग्राम",
+   "brand": "CAKKIES",
+   "size": "55g",
+   "alias": "cake cakkies fruit cake केक",
+   "cat": "kirana",
+   "sub": "sweet",
+   "unit": "pc",
+   "barcode": "8906160933146",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "970e1f3e",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901088735926",
+   "name": "HAIR & CARE ALMOND HAIR OIL 62ML",
+   "short": "HAIR&CARE ALMOND OIL 62M",
+   "hi": "हेयर एंड केयर बादाम तेल 62 ml",
+   "brand": "HAIR & CARE",
+   "alias": "badam tel almond oil बादाम तेल hair oil marico",
+   "cat": "daily",
+   "sub": "personal",
+   "unit": "pc",
+   "barcode": "8901088735926",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "b3c294db",
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8908013486052",
+   "name": "GAYATRI MARWARI TADKA RED CHILLI GARLIC CHUTNEY 100 G",
+   "short": "GAYATRI TADKA CHUTNEY100",
+   "hi": "गायत्री मारवाड़ी तड़का (लाल मिर्च-लहसुन चटनी) 100 ग्राम",
+   "brand": "GAYATRI",
+   "size": "100g",
+   "alias": "lahsun chutney garlic chutney tadka लहसुन चटनी",
+   "cat": "kirana",
+   "sub": "achar",
+   "unit": "pc",
+   "barcode": "8908013486052",
+   "mrp": 40,
+   "sale": 39,
+   "ph": "1e9001b0",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "k1032",
+   "name": "SURF EXCEL 65G",
+   "short": "SURF EXCEL 65G",
+   "unit": "pc",
+   "inq": 9,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-gud-500-g",
+   "name": "GUD JAGGERY 500 G",
+   "short": "GUD JAGGERY 500G",
+   "hi": "गुड़ 500 ग्राम",
+   "size": "500g",
+   "alias": "gud gur jaggery gudh गुड़ गुड",
+   "cat": "kirana",
+   "sub": "sugar",
+   "unit": "pc",
+   "barcode": "2000000137506",
+   "mrp": 38,
+   "sale": 38,
+   "ph": "eab9c3e9",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  }
+ ]
+}
