@@ -1,0 +1,233 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261228-04",
+ "date": "2026-12-28",
+ "by": "विक्रम जी",
+ "note": "एक संस्था, एक भाव: 13 सामान का बिक्री भाव 177 MH के बराबर (विक्रम जी की हाँ, 28-12)",
+ "items": [
+  {
+   "id": "b0648564085172",
+   "name": "GAJVAR SAMRAT SEEDLESS DATES 500G",
+   "short": "GAJVAR SAMRAT DATES 500G",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      110
+     ],
+     "to": 109,
+     "at": "S-20261228-04"
+    },
+    "name": {
+     "from": [
+      "GAJVAR SAMRAT SEEDLESS DATES (KHAJOOR) 500 G"
+     ],
+     "to": "GAJVAR SAMRAT SEEDLESS DATES 500G",
+     "at": "S-20261228-04"
+    },
+    "short": {
+     "from": [
+      "SEEDLESS DATES 500G"
+     ],
+     "to": "GAJVAR SAMRAT DATES 500G",
+     "at": "S-20261228-04"
+    }
+   }
+  },
+  {
+   "id": "b0648564085219",
+   "name": "GAJVAR KING'S DATES 500G",
+   "short": "GAJVAR KINGS DATES 500G",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      95
+     ],
+     "to": 99,
+     "at": "S-20261228-04"
+    },
+    "name": {
+     "from": [
+      "GAJVAR KING'S PREMIUM DATES WITH SEED (KHAJOOR) 500 G"
+     ],
+     "to": "GAJVAR KING'S DATES 500G",
+     "at": "S-20261228-04"
+    },
+    "short": {
+     "from": [
+      "KING'S DATES 500G"
+     ],
+     "to": "GAJVAR KINGS DATES 500G",
+     "at": "S-20261228-04"
+    }
+   }
+  },
+  {
+   "id": "b8906079510001",
+   "name": "20-20 CALIFORNIA ALMONDS GLUTEN FREE SNACK 250 G (BLUE POUCH)",
+   "short": "20-20 ALMOND 250G BLUE",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      349
+     ],
+     "to": 330,
+     "at": "S-20261228-04"
+    }
+   }
+  },
+  {
+   "id": "b8906079510872",
+   "name": "20-20 BRAIN NUT WALNUT KERNELS 250 G BOX",
+   "short": "20-20 WALNUT KERNEL 250G",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      413
+     ],
+     "to": 380,
+     "at": "S-20261228-04"
+    }
+   }
+  },
+  {
+   "id": "bmwlplgaj",
+   "name": "20-20 CHIA SEED 200G",
+   "short": "20-20 CHIA SEED 200G",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      218
+     ],
+     "to": 198
+    }
+   }
+  },
+  {
+   "id": "bmwm6b4wz",
+   "name": "GOLD FLAKE SUPER STAR MINT 10 पैक",
+   "short": "GOLD FLAKE SUPER STAR MI",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      100
+     ],
+     "to": 95
+    }
+   }
+  },
+  {
+   "id": "g-royal-german-cream-roll-box-10",
+   "name": "ROYAL GERMAN BAKE CREAM ROLL BOX (10 PC)",
+   "short": "CREAM ROLL BOX 10PC",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      150
+     ],
+     "to": 120,
+     "at": "S-20261228-04"
+    },
+    "short": {
+     "from": [
+      "ROYAL GERMAN BAKE CREAM "
+     ],
+     "to": "CREAM ROLL BOX 10PC",
+     "at": "S-20261228-04"
+    }
+   }
+  },
+  {
+   "id": "k1010",
+   "name": "20-20 PISTA 250G",
+   "short": "20-20 PISTA 250G",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      425
+     ],
+     "to": 598
+    }
+   }
+  },
+  {
+   "id": "k1011",
+   "name": "20-20 BADAM 250G",
+   "short": "20-20 BADAM 250G",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      375
+     ],
+     "to": 320
+    }
+   }
+  },
+  {
+   "id": "k1017",
+   "name": "20-20 KAJU 250G",
+   "short": "20-20 KAJU 250G",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      599
+     ],
+     "to": 325
+    }
+   }
+  },
+  {
+   "id": "k1020",
+   "name": "RB MIRCHI ACHAR 200G",
+   "short": "RB MIRCHI ACHAR 200G",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      70
+     ],
+     "to": 72
+    }
+   }
+  },
+  {
+   "id": "k1022",
+   "name": "GAYATRI KER SANGRI 500G",
+   "short": "GAYATRI KER SANGRI 500G",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      320
+     ],
+     "to": 298
+    }
+   }
+  },
+  {
+   "id": "k1023",
+   "name": "RB AAM ACHAR 500G",
+   "short": "RB AAM ACHAR 500G",
+   "unit": "pc",
+   "upd": {
+    "sale": {
+     "from": [
+      130
+     ],
+     "to": 120
+    }
+   }
+  }
+ ]
+}
