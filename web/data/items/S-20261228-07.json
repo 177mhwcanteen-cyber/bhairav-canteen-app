@@ -1,0 +1,36 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261228-07",
+ "date": "2026-12-28",
+ "by": "Claude",
+ "note": "28-12: सेवर स्पाइस वैली काली मिर्च ₹10 — 3 पीस (नया)",
+ "items": [
+  {
+   "id": "b8906020730755",
+   "name": "SAVOUR SPICE VALLEY KALI MIRCH ₹10",
+   "short": "SPICE VALLEY KALI MIRCH",
+   "hi": "स्पाइस वैली काली मिर्च ₹10",
+   "brand": "SAVOUR",
+   "alias": "kali mirch black pepper savour spice valley काली मिर्च",
+   "cat": "kirana",
+   "sub": "masala",
+   "unit": "pc",
+   "barcode": "8906020730755",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "dda61385",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  }
+ ]
+}
