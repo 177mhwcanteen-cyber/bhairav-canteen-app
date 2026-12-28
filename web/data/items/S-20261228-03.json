@@ -1,0 +1,58 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261228-03",
+ "date": "2026-12-28",
+ "by": "विक्रम जी",
+ "note": "177 बिल L27-73 के रेज़र: जिलेट गार्ड कार्ट्रिज; हैंडल वाले रेज़र की गिनती बाकी",
+ "items": [
+  {
+   "id": "b4987176280596",
+   "name": "GILLETTE GUARD CARTRIDGE 1 PC",
+   "short": "GILLETTE GUARD CARTRIDGE",
+   "hi": "जिलेट गार्ड ब्लेड कार्ट्रिज",
+   "brand": "GILLETTE",
+   "alias": "gillette guard cartridge blade refill razor जिलेट ब्लेड",
+   "cat": "daily",
+   "sub": "personal",
+   "unit": "pc",
+   "barcode": "4987176280596",
+   "mrp": 15,
+   "sale": 15,
+   "ph": "62cbe8e5",
+   "inq": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b4987176332592",
+   "name": "GILLETTE GUARD RAZOR WITH BLADE 1 PC",
+   "short": "GILLETTE GUARD RAZOR",
+   "hi": "जिलेट गार्ड रेज़र (हैंडल + ब्लेड)",
+   "brand": "GILLETTE",
+   "alias": "gillette guard razor rejar rejer handle hendal shaving जिलेट रेज़र हैंडल उस्तरा",
+   "cat": "daily",
+   "sub": "personal",
+   "unit": "pc",
+   "barcode": "4987176332592",
+   "mrp": 28,
+   "sale": 28,
+   "ph": "e0f892be",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  }
+ ]
+}

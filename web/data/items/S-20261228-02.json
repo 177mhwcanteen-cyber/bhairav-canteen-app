@@ -1,0 +1,121 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261228-02",
+ "date": "2026-12-28",
+ "by": "विक्रम जी",
+ "note": "177 बिल L25-11 (25-12) से भैरव आया माल — स्टॉक ट्रांसफ़र; प्रियागोल्ड ऑरेंज S-20261225-01 में पहले चढ़ चुका",
+ "items": [
+  {
+   "id": "g-tansen-blues-pc",
+   "name": "TANSEN BLUES PAN MASALA 9G 1 PC",
+   "short": "TANSEN BLUES 1PC",
+   "unit": "pc",
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-02"
+    }
+   }
+  },
+  {
+   "id": "g-royal-german-cream-roll-pc",
+   "name": "ROYAL GERMAN BAKE CREAM ROLL 1 PC",
+   "short": "CREAM ROLL 1 PC",
+   "unit": "pc",
+   "inq": 30,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-02"
+    },
+    "short": {
+     "from": [
+      "ROYAL GERMAN BAKE CREAM "
+     ],
+     "to": "CREAM ROLL 1 PC",
+     "at": "S-20261228-02"
+    }
+   }
+  },
+  {
+   "id": "g-gayatri-lahsun-achar-garlic-pickle-300-g",
+   "name": "GAYATRI LAHSUN ACHAR (GARLIC PICKLE) 300 G JAR",
+   "short": "GAYATRI LAHSUN PKL 300G",
+   "unit": "pc",
+   "inq": 3,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-02"
+    }
+   }
+  },
+  {
+   "id": "g-punjabi-chikki-200-g",
+   "name": "PUNJABI CHIKKI 200 G",
+   "short": "PUNJABI CHIKKI 200G",
+   "unit": "pc",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-02"
+    }
+   }
+  },
+  {
+   "id": "g-502-bidi-bundle-pc",
+   "name": "502 PATAKA BIDI BUNDLE 1 PC",
+   "short": "502 BIDI BUNDLE",
+   "unit": "pc",
+   "inq": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-02"
+    },
+    "short": {
+     "from": [
+      "502 PATAKA BIDI BUNDLE 1"
+     ],
+     "to": "502 BIDI BUNDLE",
+     "at": "S-20261228-02"
+    }
+   }
+  },
+  {
+   "id": "b8901652140156",
+   "name": "PRIYAGOLD COCONUT CRUNCH GOLD COOKIES 65G",
+   "short": "PRIYAGOLD COCONUT 65G",
+   "unit": "pc",
+   "inq": 10,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-02"
+    }
+   }
+  }
+ ]
+}

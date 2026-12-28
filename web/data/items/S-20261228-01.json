@@ -1,0 +1,259 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261228-01",
+ "date": "2026-12-28",
+ "by": "विक्रम जी",
+ "note": "177 बिल L21-72 (21-12) से भैरव आया माल — स्टॉक ट्रांसफ़र",
+ "items": [
+  {
+   "id": "g-tansen-blues-pc",
+   "name": "TANSEN BLUES PAN MASALA 9G 1 PC",
+   "short": "TANSEN BLUES 1PC",
+   "unit": "pc",
+   "inq": 24,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-01"
+    }
+   }
+  },
+  {
+   "id": "g-502-bidi-bundle-pc",
+   "name": "502 PATAKA BIDI BUNDLE 1 PC",
+   "short": "502 BIDI BUNDLE",
+   "unit": "pc",
+   "inq": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-01"
+    },
+    "short": {
+     "from": [
+      "502 PATAKA BIDI BUNDLE 1"
+     ],
+     "to": "502 BIDI BUNDLE",
+     "at": "S-20261228-01"
+    }
+   }
+  },
+  {
+   "id": "g-wills-classic-connect",
+   "name": "WILLS CLASSIC CONNECT",
+   "short": "WILLS CLASSIC CONNECT",
+   "unit": "pc",
+   "inq": 100,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-01"
+    }
+   }
+  },
+  {
+   "id": "g-wills-classic-double-burst",
+   "name": "WILLS CLASSIC DOUBLE BURST",
+   "short": "WILLS CLASSIC DBL BURST",
+   "unit": "pc",
+   "inq": 40,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-01"
+    }
+   }
+  },
+  {
+   "id": "bmwksx4bk",
+   "name": "BIKANERI BHUJIYA",
+   "short": "BIKANERI BHUJIYA",
+   "unit": "pc",
+   "inq": 130,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901652140200",
+   "name": "PRIYAGOLD CLASSIC CREME CHOCO BISCUIT",
+   "short": "PRIYAGOLD CLASSIC CHOCO",
+   "unit": "pc",
+   "inq": 30,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-01"
+    }
+   }
+  },
+  {
+   "id": "b8906020732698",
+   "name": "SAVOUR SPICE VALLEY CLOVES",
+   "short": "SAVOUR CLOVES 10",
+   "unit": "pc",
+   "inq": 27,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-savour-spice-valley-jeera-10",
+   "name": "SAVOUR SPICE VALLEY JEERA ₹10",
+   "short": "SPICE VALLEY JEERA ₹10",
+   "hi": "स्पाइस वैली जीरा ₹10",
+   "brand": "SAVOUR",
+   "alias": "jeera cumin whole savour spice valley जीरा",
+   "cat": "kirana",
+   "sub": "masala",
+   "unit": "pc",
+   "barcode": "2000000143804,8906020730762",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "74aedf20",
+   "inq": 20,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-gold-flake-premium-mint-switch",
+   "name": "GOLD FLAKE PREMIUM MINT SWITCH",
+   "short": "GF PREMIUM MINT",
+   "unit": "pc",
+   "inq": 50,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-01"
+    },
+    "short": {
+     "from": [
+      "GOLD FLAKE PREMIUM MINT "
+     ],
+     "to": "GF PREMIUM MINT",
+     "at": "S-20261228-01"
+    }
+   }
+  },
+  {
+   "id": "bmwlos0qi",
+   "name": "SPRITE 250ML",
+   "short": "SPRITE 250ML",
+   "unit": "pc",
+   "inq": 28,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8901207032103",
+   "name": "REAL FRUIT POWER GUAVA 180ML",
+   "short": "REAL GUAVA 180ML",
+   "unit": "pc",
+   "inq": 30,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-01"
+    }
+   }
+  },
+  {
+   "id": "bmwlou0yc",
+   "name": "THUMS UP 250ML",
+   "short": "THUMS UP 250ML",
+   "unit": "pc",
+   "inq": 28,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-silver-dona-pack-40",
+   "name": "SILVER FOIL DONA BOWL PACKET (40 PC)",
+   "short": "SILVER DONA PKT 40",
+   "hi": "सिल्वर दोना कटोरी पैकेट (40 पीस)",
+   "alias": "silver dona bowl katori disposable foil दोना कटोरी",
+   "cat": "kirana",
+   "sub": "disposal",
+   "unit": "pc",
+   "barcode": "2000000143507",
+   "sale": 20,
+   "ph": "73c66015",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-gur-sing-chikki-250-g-box",
+   "name": "GUR SING CHIKKI 250 G (JAY KISAN)",
+   "short": "GUR SING CHIKKI 250G",
+   "unit": "pc",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-01"
+    }
+   }
+  }
+ ]
+}
