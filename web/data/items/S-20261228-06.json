@@ -1,0 +1,49 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261228-06",
+ "date": "2026-12-28",
+ "by": "Claude",
+ "note": "28-12: विक्रम जी — नाम SIGNATURE (पान मसाला नहीं)",
+ "items": [
+  {
+   "id": "g-db-siggnature-pan-masala-4g-pc",
+   "name": "DB SIGNATURE 4G 1 PC",
+   "short": "DB SIGNATURE 4G",
+   "hi": "डीबी सिग्नेचर (1 पाउच)",
+   "sub": "tob",
+   "barcode": "8908025244039",
+   "mrp": 15,
+   "sale": 15,
+   "secret": "115",
+   "upd": {
+    "name": {
+     "from": [
+      "DB SIGGNATURE PAN MASALA 4G 1 PC"
+     ],
+     "to": "DB SIGNATURE 4G 1 PC",
+     "at": "S-20261228-06"
+    },
+    "short": {
+     "from": [
+      "DB SIGGNATURE 1PC",
+      "DB SIGGNATURE PAN MASALA"
+     ],
+     "to": "DB SIGNATURE 4G",
+     "at": "S-20261228-06"
+    },
+    "hi": {
+     "from": [
+      "डीबी सिग्नेचर पान मसाला (खुला पाउच)",
+      null,
+      "",
+      0
+     ],
+     "to": "डीबी सिग्नेचर (1 पाउच)",
+     "at": "S-20261228-06"
+    }
+   }
+  }
+ ]
+}
