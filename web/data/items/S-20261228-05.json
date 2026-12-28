@@ -1,0 +1,37 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20261228-05",
+ "date": "2026-12-28",
+ "by": "Claude",
+ "note": "28-12 सुबह: DB SIGGNATURE पान मसाला पाउच का कंपनी बारकोड + MRP 15",
+ "items": [
+  {
+   "id": "g-db-siggnature-pan-masala-4g-pc",
+   "name": "DB SIGGNATURE PAN MASALA 4G 1 PC",
+   "short": "DB SIGGNATURE PAN MASALA",
+   "sub": "tob",
+   "barcode": "8908025244039",
+   "mrp": 15,
+   "sale": 15,
+   "secret": "115",
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20261228-05"
+    },
+    "short": {
+     "from": [
+      "DB SIGGNATURE 1PC"
+     ],
+     "to": "DB SIGGNATURE PAN MASALA",
+     "at": "S-20261228-05"
+    }
+   }
+  }
+ ]
+}
