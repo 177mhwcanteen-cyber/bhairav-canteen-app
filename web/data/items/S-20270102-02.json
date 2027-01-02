@@ -1,0 +1,296 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20270102-02",
+ "date": "2027-01-02",
+ "by": "विक्रम जी",
+ "note": "177 बिल L29-28 (29-12) से भैरव आया माल — स्टॉक उसी तारीख़ में",
+ "items": [
+  {
+   "id": "g-gud-500-g",
+   "name": "GUD JAGGERY 500 G",
+   "short": "GUD JAGGERY 500G",
+   "unit": "pc",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-02"
+    }
+   }
+  },
+  {
+   "id": "g-moongfali-dana-raw-peanuts-500-g-loose-p",
+   "name": "MOONGFALI DANA (RAW PEANUTS) 500 G LOOSE PACK",
+   "short": "MOONGFALI DANA 500G",
+   "unit": "pc",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-02"
+    }
+   }
+  },
+  {
+   "id": "b8901764032271",
+   "name": "SPRITE 750 ML",
+   "short": "SPRITE 750ML",
+   "unit": "pc",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-02"
+    },
+    "name": {
+     "from": [
+      "SPRITE LEMON-LIME 750ML"
+     ],
+     "to": "SPRITE 750 ML",
+     "at": "S-20270102-02"
+    }
+   }
+  },
+  {
+   "id": "g-coca-cola-medium",
+   "name": "COCA-COLA MEDIUM BOTTLE",
+   "short": "COCA-COLA MEDIUM",
+   "hi": "कोका-कोला मीडियम बोतल",
+   "brand": "COCA-COLA",
+   "alias": "coca cola coke medium bottle kola कोक",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "2000000144108,8901764012273",
+   "mrp": 40,
+   "sale": 40,
+   "ph": "292f51b0",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "b8901764042270",
+   "name": "THUMS UP 750 ML",
+   "short": "THUMS UP 750ML",
+   "unit": "pc",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-02"
+    },
+    "name": {
+     "from": [
+      "THUMS UP 750ML"
+     ],
+     "to": "THUMS UP 750 ML",
+     "at": "S-20270102-02"
+    }
+   }
+  },
+  {
+   "id": "g-gold-flake-premium-mint-switch",
+   "name": "GOLD FLAKE PREMIUM MINT SWITCH",
+   "short": "GF PREMIUM MINT",
+   "unit": "pc",
+   "inq": 100,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-02"
+    },
+    "short": {
+     "from": [
+      "GOLD FLAKE PREMIUM MINT "
+     ],
+     "to": "GF PREMIUM MINT",
+     "at": "S-20270102-02"
+    }
+   }
+  },
+  {
+   "id": "g-kala-chana-500",
+   "name": "KALA CHANA 500G",
+   "short": "KALA CHANA 500G",
+   "unit": "pc",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    },
+    "sale": {
+     "from": [
+      55
+     ],
+     "to": 60
+    }
+   }
+  },
+  {
+   "id": "g-hing-jeera-chana-500-g-shraddha",
+   "name": "HING JEERA CHANA 500 G (SHRADDHA BITES)",
+   "short": "HING JEERA CHANA 500G",
+   "unit": "pc",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-02"
+    }
+   }
+  },
+  {
+   "id": "k1020",
+   "name": "RAM BANDHU CHILLI PICKLE 200 G JAR",
+   "short": "RAMBANDHU MIRCH PKL 200G",
+   "hi": "राम बंधु मिर्च का अचार 200 ग्राम",
+   "brand": "RAM BANDHU",
+   "size": "200g",
+   "alias": "mirchi achar chilli pickle hari mirch ram bandhu मिर्च अचार",
+   "cat": "kirana",
+   "sub": "achar",
+   "unit": "pc",
+   "mrp": 75,
+   "sale": 72,
+   "ph": "36f70151",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-02"
+    },
+    "sale": {
+     "from": [
+      70
+     ],
+     "to": 72,
+     "at": "S-20270102-02"
+    },
+    "name": {
+     "from": [
+      "RB Mirchi Achar 200g",
+      "RB MIRCHI ACHAR 200G"
+     ],
+     "to": "RAM BANDHU CHILLI PICKLE 200 G JAR",
+     "at": "S-20270102-02"
+    },
+    "ph": {
+     "from": [
+      null,
+      "",
+      0
+     ],
+     "to": "36f70151",
+     "at": "S-20270102-02"
+    },
+    "short": {
+     "from": [
+      "RB MIRCHI ACHAR 200G"
+     ],
+     "to": "RAMBANDHU MIRCH PKL 200G",
+     "at": "S-20270102-02"
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "b8901262151306",
+   "name": "AMUL KOOL CAFE CLASSIC 200 ML CAN",
+   "short": "AMUL KOOL CAFE 200ML",
+   "hi": "अमूल कूल कैफ़े 200 ml",
+   "brand": "AMUL",
+   "size": "200ml",
+   "alias": "kool cafe cold coffee amul कोल्ड कॉफी",
+   "cat": "kirana",
+   "sub": "drinks",
+   "unit": "pc",
+   "barcode": "8901262151306",
+   "mrp": 35,
+   "sale": 35,
+   "ph": "dbcc9c6d",
+   "inq": 22,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "g-roasted-peanuts-500g",
+   "name": "ROASTED PEANUTS 500 G",
+   "short": "ROASTED PEANUTS 500G",
+   "hi": "भुनी मूंगफली (रोस्टेड) 500 ग्राम",
+   "alias": "roasted peanuts moongfali bhuni mungfali salted peanut मूंगफली दाना",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "2000000145006",
+   "sale": 120,
+   "ph": "75e660c6",
+   "inq": 1,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-02"
+    },
+    "ph": {
+     "from": [
+      0,
+      null,
+      "",
+      0
+     ],
+     "to": "75e660c6",
+     "at": "S-20270102-02"
+    }
+   }
+  }
+ ],
+ "min": "1.217",
+ "aaya": {
+  "no": "L29-28",
+  "date": "2026-12-29",
+  "ts": 1798525601531
+ }
+}

@@ -1,0 +1,468 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20270102-01",
+ "date": "2027-01-02",
+ "by": "विक्रम जी",
+ "note": "177 बिल L31-97 (31-12) से भैरव आया माल — स्टॉक उसी तारीख़ में",
+ "items": [
+  {
+   "id": "g-roasted-peanuts-500g",
+   "name": "ROASTED PEANUTS 500 G",
+   "short": "ROASTED PEANUTS 500G",
+   "hi": "भुनी मूंगफली (रोस्टेड) 500 ग्राम",
+   "alias": "roasted peanuts moongfali bhuni mungfali salted peanut मूंगफली दाना",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "2000000145006",
+   "sale": 120,
+   "ph": "75e660c6",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-01"
+    },
+    "ph": {
+     "from": [
+      0,
+      null,
+      "",
+      0
+     ],
+     "to": "75e660c6",
+     "at": "S-20270102-01"
+    }
+   },
+   "biq": {
+    "q": 2,
+    "why": "31-12 को XYZ में 'रोस्टर मूंगफली' नाम से बिकी"
+   }
+  },
+  {
+   "id": "b4987176177490",
+   "name": "ARIEL MATIC 1 KG",
+   "short": "ARIEL MATIC 1KG",
+   "hi": "एरियल मशीन एक्सपर्ट 1 किलो",
+   "brand": "ARIEL",
+   "size": "1kg",
+   "alias": "ariel matic 1 kg एरियल मशीन एक्सपर्ट 1 किलो",
+   "cat": "daily",
+   "sub": "clean",
+   "unit": "pc",
+   "barcode": "4987176177490",
+   "mrp": 290,
+   "sale": 250,
+   "ph": "f1298988",
+   "inq": 5,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "b8906160933146",
+   "name": "CAKKIES MIXED FRUIT FLAVOUR CAKE 55G",
+   "short": "CAKKIES FRUIT CAKE 55G",
+   "unit": "pc",
+   "inq": 10,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-01"
+    }
+   }
+  },
+  {
+   "id": "b8909106089426",
+   "name": "LUX GLOW VITAMIN C+E JASMINE SOAP ₹10",
+   "short": "LUX GLOW JASMINE ₹10",
+   "unit": "pc",
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-01"
+    }
+   }
+  },
+  {
+   "id": "b8909106080379",
+   "name": "LIFEBUOY GERM GUARD PRO SOAP ₹10",
+   "short": "LIFEBUOY GERM GUARD ₹10",
+   "hi": "लाइफबॉय जर्म गार्ड प्रो साबुन ₹10",
+   "brand": "LIFEBUOY",
+   "alias": "lifebuoy germ guard pro soap sabun लाइफबॉय साबुन",
+   "cat": "daily",
+   "sub": "clean",
+   "unit": "pc",
+   "barcode": "8909106080379",
+   "mrp": 10,
+   "sale": 10,
+   "ph": "3a21afab",
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "k1007",
+   "name": "SABUT MOONG (WHOLE GREEN GRAM) 500 G LOOSE PACK",
+   "short": "SABUT MOONG 500G",
+   "hi": "साबुत मूंग 500 ग्राम (खुला पैक)",
+   "size": "500g",
+   "alias": "moong mung sabut green gram मूंग",
+   "cat": "kirana",
+   "sub": "rashan",
+   "unit": "pc",
+   "sale": 66,
+   "ph": "62e8932c",
+   "inq": 4,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    },
+    "sale": {
+     "from": [
+      65
+     ],
+     "to": 66
+    },
+    "name": {
+     "from": [
+      "Moong Sabut 500g",
+      "MOONG SABUT 500G"
+     ],
+     "to": "SABUT MOONG (WHOLE GREEN GRAM) 500 G LOOSE PACK"
+    }
+   }
+  },
+  {
+   "id": "b8905950003434",
+   "name": "BIKAJI BIKANERI BHUJIA 400 G",
+   "short": "BIKAJI BHUJIA 400G",
+   "unit": "pc",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "g-tansen-blues-pc",
+   "name": "TANSEN BLUES PAN MASALA 9G 1 PC",
+   "short": "TANSEN BLUES 1PC",
+   "unit": "pc",
+   "inq": 24,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-01"
+    }
+   }
+  },
+  {
+   "id": "g-gur-sing-chikki-250-g-box",
+   "name": "GUR SING CHIKKI 250 G (JAY KISAN)",
+   "short": "GUR SING CHIKKI 250G",
+   "unit": "pc",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-01"
+    }
+   }
+  },
+  {
+   "id": "b8906010500283",
+   "name": "BALAJI SHING BHUJIA 48G",
+   "short": "BALAJI SHING BHUJIA 48G",
+   "hi": "बालाजी शिंग भुजिया 48 ग्राम",
+   "brand": "BALAJI",
+   "size": "48g",
+   "alias": "balaji shing sing bhujia peanut मूंगफली भुजिया",
+   "cat": "kirana",
+   "sub": "namkeen",
+   "unit": "pc",
+   "barcode": "8906010500283",
+   "mrp": 10,
+   "sale": 10,
+   "inq": 7,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "b8906007284011",
+   "name": "KING'S REFINED SOYABEAN OIL BOTTLE",
+   "short": "KING'S SOYA OIL BOTTLE",
+   "hi": "किंग्स सोयाबीन तेल बोतल",
+   "brand": "KING'S",
+   "alias": "kings soyabean soya oil tel सोया तेल रिफाइंड",
+   "cat": "kirana",
+   "sub": "oil",
+   "unit": "pc",
+   "barcode": "8906007284011",
+   "sale": 95,
+   "ph": "d4960436",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8906007288095",
+   "name": "FORTUNE KACHI GHANI MUSTARD OIL 1 L",
+   "short": "FORTUNE KACHI GHANI 1L",
+   "hi": "फॉर्च्यून कच्ची घानी सरसों तेल 1 लीटर",
+   "brand": "FORTUNE",
+   "size": "1L",
+   "alias": "fortune kachi ghani mustard oil sarson tel फॉर्च्यून सरसों तेल",
+   "cat": "kirana",
+   "sub": "oil",
+   "unit": "pc",
+   "barcode": "8906007288095",
+   "mrp": 230,
+   "sale": 230,
+   "ph": "99f56959",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "b8906060950649",
+   "name": "PELICAN DOODH ELAICHI CANDY PACKET",
+   "short": "PELICAN DOODH ELAICHI PK",
+   "hi": "पेलिकन दूध इलायची टॉफी पैकेट",
+   "brand": "PELICAN",
+   "alias": "pelican doodh elaichi toffee candy packet टॉफी",
+   "cat": "kirana",
+   "sub": "sweet",
+   "unit": "pc",
+   "barcode": "8906060950649",
+   "mrp": 50,
+   "sale": 50,
+   "ph": "630a9b13",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "bmwlos0qi",
+   "name": "SPRITE 250ML",
+   "short": "SPRITE 250ML",
+   "unit": "pc",
+   "inq": 28,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-01"
+    }
+   }
+  },
+  {
+   "id": "b89002940",
+   "name": "PARACHUTE COCONUT OIL SMALL",
+   "short": "PARACHUTE OIL SMALL",
+   "hi": "पैराशूट नारियल तेल छोटा",
+   "brand": "PARACHUTE",
+   "alias": "parachute coconut oil small पैराशूट नारियल तेल छोटा",
+   "cat": "daily",
+   "sub": "hair",
+   "unit": "pc",
+   "barcode": "89002940",
+   "mrp": 60,
+   "sale": 60,
+   "ph": "a771577c",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "g-wills-navy-cut-pc",
+   "name": "WILLS NAVY CUT DELUXE FILTER 1 PC",
+   "short": "WILLS NAVY CUT 1 PC",
+   "unit": "pc",
+   "inq": 50,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-01"
+    }
+   }
+  },
+  {
+   "id": "b89008720",
+   "name": "DABUR SARSON AMLA KESH TEL 62ML",
+   "short": "DABUR SARSON AMLA 62ML",
+   "hi": "डाबर सरसों आँवला केश तेल 62 मि.ली.",
+   "brand": "DABUR",
+   "size": "62ml",
+   "alias": "dabur sarson amla hair oil kesh tel सरसों आँवला तेल",
+   "cat": "daily",
+   "sub": "hair",
+   "unit": "pc",
+   "barcode": "89008720",
+   "mrp": 20,
+   "sale": 20,
+   "ph": "ed355bf4",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "b8908013486021",
+   "name": "GAYATRI ATHANA MIRCHI ACHAR (GREEN) 200 G POUCH",
+   "short": "GAYATRI ATHANA HARI 200G",
+   "hi": "गायत्री अथाना मिर्ची अचार (हरी) 200 ग्राम",
+   "brand": "GAYATRI",
+   "size": "200g",
+   "alias": "athana mirchi bharwa mirch achar भरवां मिर्च अथाना",
+   "cat": "kirana",
+   "sub": "achar",
+   "unit": "pc",
+   "barcode": "8908013486021",
+   "mrp": 55,
+   "sale": 50,
+   "ph": "96edeb8b",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  },
+  {
+   "id": "g-transparent-tape-small-roll",
+   "name": "TRANSPARENT TAPE SMALL ROLL",
+   "short": "TRANSPARENT TAPE SMALL",
+   "cat": "stationery",
+   "unit": "pc",
+   "barcode": "2000000809908",
+   "sale": 25,
+   "ph": "3bfe402f",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   }
+  },
+  {
+   "id": "b8908000034457",
+   "name": "DOMS COLOUR PENCILS 12 SHADES",
+   "short": "DOMS COLOUR PENCIL 12",
+   "brand": "DOMS",
+   "cat": "stationery",
+   "unit": "pc",
+   "barcode": "8908000034457",
+   "mrp": 59,
+   "sale": 55,
+   "ph": "b6fc16d1",
+   "inq": 2,
+   "upd": {
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true
+    }
+   },
+   "mrpOk": 1
+  }
+ ],
+ "min": "1.217",
+ "aaya": {
+  "no": "L31-97",
+  "date": "2026-12-31",
+  "ts": 1798710206307
+ }
+}
