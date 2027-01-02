@@ -1,0 +1,155 @@
+{
+ "app": "mh177-pack",
+ "org": "bhairav",
+ "v": 5,
+ "id": "S-20270102-03",
+ "date": "2027-01-02",
+ "by": "विक्रम जी",
+ "note": "दोहरे नाम एक: SPRITE/SPRIT, SPRITE 750, THUMS UP/THUMSUP",
+ "items": [
+  {
+   "id": "bmwlos0qi",
+   "name": "SPRITE 250ML",
+   "short": "SPRITE 250ML",
+   "unit": "pc",
+   "ph": "c0cae898",
+   "upd": {
+    "barcode": {
+     "from": [
+      "8901764032912"
+     ],
+     "to": "8901764032912,3948764032912",
+     "at": "S-20270102-03"
+    },
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-03"
+    },
+    "ph": {
+     "from": [
+      null,
+      "",
+      0
+     ],
+     "to": "c0cae898",
+     "at": "S-20270102-03"
+    }
+   },
+   "jodo": [
+    "bmwmdxrkw"
+   ]
+  },
+  {
+   "id": "bmwmdxrkw",
+   "name": "SPRIT",
+   "short": "SPRIT",
+   "unit": "pc",
+   "upd": {
+    "active": {
+     "from": [
+      true
+     ],
+     "to": false
+    },
+    "barcode": {
+     "rm": "3948764032912"
+    }
+   }
+  },
+  {
+   "id": "b8901764032271",
+   "name": "SPRITE 750 ML",
+   "short": "SPRITE 750ML",
+   "unit": "pc",
+   "upd": {
+    "barcode": {
+     "from": [
+      "8901764032271"
+     ],
+     "to": "8901764032271,3948764032271",
+     "at": "S-20270102-03"
+    },
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-03"
+    },
+    "name": {
+     "from": [
+      "SPRITE LEMON-LIME 750ML"
+     ],
+     "to": "SPRITE 750 ML",
+     "at": "S-20270102-03"
+    }
+   },
+   "jodo": [
+    "bmx02hqsi"
+   ]
+  },
+  {
+   "id": "bmx02hqsi",
+   "name": "SPRITE",
+   "short": "SPRITE",
+   "unit": "pc",
+   "upd": {
+    "active": {
+     "from": [
+      true
+     ],
+     "to": false
+    },
+    "barcode": {
+     "rm": "3948764032271"
+    }
+   }
+  },
+  {
+   "id": "bmwlou0yc",
+   "name": "THUMS UP 250ML",
+   "short": "THUMS UP 250ML",
+   "unit": "pc",
+   "upd": {
+    "barcode": {
+     "from": [
+      "8901764042911"
+     ],
+     "to": "8901764042911,3948764042911",
+     "at": "S-20270102-03"
+    },
+    "active": {
+     "from": [
+      false
+     ],
+     "to": true,
+     "at": "S-20270102-03"
+    }
+   },
+   "jodo": [
+    "bmwmdzut1"
+   ]
+  },
+  {
+   "id": "bmwmdzut1",
+   "name": "THUMSUP",
+   "short": "THUMSUP",
+   "unit": "pc",
+   "upd": {
+    "active": {
+     "from": [
+      true
+     ],
+     "to": false
+    },
+    "barcode": {
+     "rm": "3948764042911"
+    }
+   }
+  }
+ ],
+ "min": "1.218"
+}
